@@ -1,0 +1,26 @@
+# Dependencias local (lo más importante)
+node_modules
+npm-debug.log
+
+# Carpetas de compilación local
+.next
+out
+build
+
+# Archivos de entorno y secretos
+.env
+.env.local
+.env.production
+.env*.local
+
+# Git
+.git
+.gitignore
+
+# Archivos de sistema y editores
+.DS_Store
+.vscode
+.idea
+*.suo
+*.ntvs*
+*.njsproj

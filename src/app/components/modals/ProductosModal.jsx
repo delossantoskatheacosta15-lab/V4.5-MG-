@@ -1,0 +1,823 @@
+"use client";
+
+import {
+  Box,
+  Button,
+  IconButton,
+  InputAdornment,
+  Modal,
+  TextField,
+  Typography,
+  useMediaQuery,
+  CircularProgress,
+} from "@mui/material";
+import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { useCallback, useEffect, useState, useRef } from "react";
+import Swal from "sweetalert2";
+import { Conexion } from "@/conexion";
+
+const modalStyle = {
+  position: "absolute",
+  top: "50%",
+  left: "50%",
+  transform: "translate(-50%, -50%)",
+  maxHeight: "90vh",
+  maxWidth: "90vw",
+  width: "90vw",
+  overflowY: "auto",
+  overflowX: "hidden",
+  padding: "16px",
+  bgcolor: "#fff",
+  border: "2px solid #000",
+  boxShadow: 24,
+};
+
+const formatColombianNumber = (value) => {
+  if (value === null || value === undefined || value === "") return "";
+  const num =
+    typeof value === "string"
+      ? parseFloat(value.replace(",", "."))
+      : Number(value);
+  if (isNaN(num)) return "";
+  return Math.round(num).toLocaleString("es-CO");
+};
+
+const ProductosModal = ({
+  open,
+  onClose,
+  setOpen,
+  addArticlesToOrder,
+  setSelectedArticles,
+  setSubTotal,
+  setTotal,
+  selectedArticles = [],
+}) => {
+  const [productsData, setProductsData] = useState([]);
+  const [quantities, setQuantities] = useState({});
+  const [prices, setPrices] = useState({});
+  const [discounts, setDiscounts] = useState({});
+  const [busqueda, setBusqueda] = useState("");
+  const [terminoBusqueda, setTerminoBusqueda] = useState("");
+  const [selectedProductRows, setSelectedProductRows] = useState([]);
+  const [cargando, setCargando] = useState(false);
+  const [errorCarga, setErrorCarga] = useState(false);
+  const [totalProductos, setTotalProductos] = useState(0);
+
+  const [paginationModel, setPaginationModel] = useState({
+    page: 0,
+    pageSize: 12,
+  });
+
+  // Usar useRef para almacenar los valores temporales sin causar re-renderizados
+  const tempValuesRef = useRef({});
+  const isRestoringRef = useRef(false);
+
+  const inputRef = useRef(null);
+  const isFirstLoad = useRef(true);
+  const isSmallScreen = useMediaQuery("(max-width:600px)");
+
+  const getExistingArticleCodes = useCallback(() => {
+    return new Set(selectedArticles.map((article) => article.ARTICULO));
+  }, [selectedArticles]);
+
+  const productModalColumns = [
+    { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
+    { field: "DESCRIPCION", headerName: "REFERENCIA", width: 500 },
+    {
+      field: "CANTIDAD",
+      headerName: "CANT",
+      width: 120,
+      renderCell: (params) => (
+        <TextField
+          value={quantities[params.id] ?? ""}
+          onChange={(e) => {
+            let raw = e.target.value.replace(",", ".");
+            if (/^\d*\.?\d*$/.test(raw)) {
+              setQuantities((prev) => ({ ...prev, [params.id]: raw }));
+              // Guardar en ref sin causar re-render
+              if (!tempValuesRef.current[params.id]) {
+                tempValuesRef.current[params.id] = {};
+              }
+              tempValuesRef.current[params.id].quantity = raw;
+              tempValuesRef.current[params.id].product = params.row;
+            }
+          }}
+          onBlur={(e) => {
+            let raw = e.target.value.replace(",", ".");
+            let num = parseFloat(raw);
+            if (isNaN(num) || num < 0) {
+              setQuantities((prev) => ({ ...prev, [params.id]: "" }));
+              if (tempValuesRef.current[params.id]) {
+                delete tempValuesRef.current[params.id].quantity;
+                if (
+                  Object.keys(tempValuesRef.current[params.id]).length === 0
+                ) {
+                  delete tempValuesRef.current[params.id];
+                }
+              }
+            } else {
+              setQuantities((prev) => ({ ...prev, [params.id]: num }));
+              if (!tempValuesRef.current[params.id]) {
+                tempValuesRef.current[params.id] = {};
+              }
+              tempValuesRef.current[params.id].quantity = num;
+              tempValuesRef.current[params.id].product = params.row;
+            }
+          }}
+          sx={{ width: "110px" }}
+          variant="outlined"
+          size="small"
+          type="number"
+          inputProps={{
+            inputMode: "decimal",
+            step: "0.1",
+            min: 0,
+          }}
+        />
+      ),
+    },
+    {
+      field: "PRECIO",
+      headerName: "PRECIO",
+      width: 140,
+      renderCell: (params) => (
+        <TextField
+          value={
+            prices[params.id] !== undefined
+              ? prices[params.id]
+              : formatColombianNumber(params.row.PRECIO)
+          }
+          onChange={(e) => {
+            let raw = e.target.value.replace(/\./g, "");
+            if (/^\d*$/.test(raw)) {
+              setPrices((prev) => ({ ...prev, [params.id]: raw }));
+              if (!tempValuesRef.current[params.id]) {
+                tempValuesRef.current[params.id] = {};
+              }
+              tempValuesRef.current[params.id].price = raw;
+              tempValuesRef.current[params.id].product = params.row;
+            }
+          }}
+          onBlur={(e) => {
+            let raw = e.target.value.replace(/\./g, "");
+            let num = parseInt(raw, 10);
+            if (isNaN(num) || num < 0) {
+              setPrices((prev) => {
+                const updated = { ...prev };
+                delete updated[params.id];
+                return updated;
+              });
+              if (tempValuesRef.current[params.id]) {
+                delete tempValuesRef.current[params.id].price;
+                if (
+                  Object.keys(tempValuesRef.current[params.id]).length === 0
+                ) {
+                  delete tempValuesRef.current[params.id];
+                }
+              }
+            } else {
+              setPrices((prev) => ({ ...prev, [params.id]: num }));
+              if (!tempValuesRef.current[params.id]) {
+                tempValuesRef.current[params.id] = {};
+              }
+              tempValuesRef.current[params.id].price = num;
+              tempValuesRef.current[params.id].product = params.row;
+            }
+          }}
+          onFocus={(e) => {
+            const value =
+              prices[params.id] !== undefined
+                ? prices[params.id]
+                : params.row.PRECIO
+                  ? Math.round(parseFloat(params.row.PRECIO))
+                  : "";
+            e.target.value = value;
+          }}
+          sx={{ width: "130px" }}
+          variant="outlined"
+          size="small"
+          inputProps={{
+            inputMode: "numeric",
+            min: 0,
+          }}
+        />
+      ),
+    },
+    {
+      field: "PORC_DCTO",
+      headerName: "%D1",
+      width: 100,
+      renderCell: (params) => (
+        <TextField
+          value={discounts[params.id] ?? params.row.PORC_DCTO ?? ""}
+          onChange={(e) => {
+            let raw = e.target.value.replace(",", ".");
+            if (/^\d*\.?\d*$/.test(raw)) {
+              setDiscounts((prev) => ({ ...prev, [params.id]: raw }));
+              if (!tempValuesRef.current[params.id]) {
+                tempValuesRef.current[params.id] = {};
+              }
+              tempValuesRef.current[params.id].discount = raw;
+              tempValuesRef.current[params.id].product = params.row;
+            }
+          }}
+          onBlur={(e) => {
+            let raw = e.target.value.replace(",", ".");
+            let num = parseFloat(raw);
+            if (isNaN(num)) {
+              setDiscounts((prev) => ({ ...prev, [params.id]: "" }));
+              if (tempValuesRef.current[params.id]) {
+                delete tempValuesRef.current[params.id].discount;
+                if (
+                  Object.keys(tempValuesRef.current[params.id]).length === 0
+                ) {
+                  delete tempValuesRef.current[params.id];
+                }
+              }
+            } else {
+              if (num > 100) num = 100;
+              if (num < 0) num = 0;
+              setDiscounts((prev) => ({ ...prev, [params.id]: num }));
+              if (!tempValuesRef.current[params.id]) {
+                tempValuesRef.current[params.id] = {};
+              }
+              tempValuesRef.current[params.id].discount = num;
+              tempValuesRef.current[params.id].product = params.row;
+            }
+          }}
+          sx={{ width: "90px" }}
+          variant="outlined"
+          size="small"
+          type="number"
+          inputProps={{
+            inputMode: "decimal",
+            step: "0.1",
+            min: 0,
+            max: 100,
+          }}
+        />
+      ),
+    },
+    { field: "UNIDAD_EMPAQUE", headerName: "EMP", width: 110 },
+    {
+      field: "TOTAL_DISP",
+      headerName: "DISP",
+      width: 110,
+      valueFormatter: (value) => formatColombianNumber(value),
+    },
+    {
+      field: "EXIST_REAL",
+      headerName: "EXIST-REAL",
+      width: 120,
+      valueFormatter: (value) => formatColombianNumber(value),
+    },
+    {
+      field: "PORC_IMPUESTO",
+      headerName: "%IVA",
+      width: 100,
+      valueFormatter: (value) => formatColombianNumber(value),
+    },
+    {
+      field: "PRECIOMASIVA",
+      headerName: "MASIVA",
+      width: 130,
+      valueFormatter: (value) => formatColombianNumber(value),
+    },
+  ];
+
+  const obtenerProductos = useCallback(
+    async (page = 0, pageSize = paginationModel.pageSize, search = "") => {
+      try {
+        setCargando(true);
+        setErrorCarga(false);
+
+        const limit = Math.min(pageSize, 1000);
+        const skip = page * limit;
+
+        const params = new URLSearchParams({
+          skip: String(skip),
+          limit: String(limit),
+        });
+
+        if (search && search.trim() !== "") {
+          params.append("search", search.trim());
+        }
+
+        const url = `${Conexion.url}/productos/listar_solo_para_mg/paginacion?${params}`;
+        console.log("URL productos:", url);
+
+        const response = await fetch(url, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        });
+
+        if (!response.ok) {
+          throw new Error(`Error HTTP: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Datos productos recibidos:", data);
+
+        let productos = [];
+        let totalRegistros = 0;
+
+        if (Array.isArray(data)) {
+          productos = data;
+          totalRegistros =
+            data.length < limit ? skip + data.length : skip + limit + 1;
+        } else if (data.products && Array.isArray(data.products)) {
+          productos = data.products;
+          totalRegistros = data.total || data.products.length;
+        } else if (data.data && Array.isArray(data.data)) {
+          productos = data.data;
+          totalRegistros = data.total || data.data.length;
+        } else {
+          productos = data.data || data;
+          totalRegistros = Array.isArray(productos) ? productos.length : 0;
+        }
+
+        const sanitizedData = productos.map((product) => ({
+          ...product,
+          id: product.ARTICULO || product.id || product.codigo,
+          PRECIO: parseFloat(product.PRECIO) || 0,
+          PORC_IMPUESTO: parseFloat(product.PORC_IMPUESTO) || 0,
+          PORC_DCTO: parseFloat(product.PORC_DCTO) || 0,
+          TOTAL_DISP: parseFloat(product.TOTAL_DISP) || 0,
+          EXIST_REAL: parseFloat(product.EXIST_REAL) || 0,
+          PRECIOMASIVA: parseFloat(product.PRECIOMASIVA) || 0,
+        }));
+
+        setProductsData(sanitizedData);
+        setTotalProductos(totalRegistros);
+        setErrorCarga(false);
+
+        if (!isRestoringRef.current) {
+          isRestoringRef.current = true;
+
+          const newQuantities = {};
+          const newPrices = {};
+          const newDiscounts = {};
+
+          Object.entries(tempValuesRef.current).forEach(([productId, data]) => {
+            if (data.quantity !== undefined && data.quantity !== "") {
+              newQuantities[productId] = data.quantity;
+            }
+            if (data.price !== undefined && data.price !== "") {
+              newPrices[productId] = data.price;
+            }
+            if (data.discount !== undefined && data.discount !== "") {
+              newDiscounts[productId] = data.discount;
+            }
+          });
+
+          setQuantities(newQuantities);
+          setPrices(newPrices);
+          setDiscounts(newDiscounts);
+          setTimeout(() => {
+            isRestoringRef.current = false;
+          }, 100);
+        }
+      } catch (error) {
+        console.error("Error al encontrar los productos:", error);
+        setErrorCarga(true);
+        Swal.fire({
+          title: "Error de conexión",
+          text: "No se pudieron cargar los productos: " + error.message,
+          icon: "error",
+          confirmButtonColor: "#808080",
+        });
+      } finally {
+        setCargando(false);
+      }
+    },
+    [paginationModel.pageSize],
+  );
+
+  useEffect(() => {
+    if (open) {
+      // Limpiar todo al abrir el modal
+      setQuantities({});
+      setPrices({});
+      setDiscounts({});
+      setBusqueda("");
+      setTerminoBusqueda("");
+      setSelectedProductRows([]);
+      tempValuesRef.current = {};
+      isRestoringRef.current = false;
+      setPaginationModel((prev) => ({ ...prev, page: 0 }));
+      obtenerProductos(0, paginationModel.pageSize, "");
+      isFirstLoad.current = true;
+    }
+  }, [open, paginationModel.pageSize]);
+
+  useEffect(() => {
+    if (open && !isFirstLoad.current) {
+      obtenerProductos(
+        paginationModel.page,
+        paginationModel.pageSize,
+        terminoBusqueda,
+      );
+    }
+    if (isFirstLoad.current) {
+      isFirstLoad.current = false;
+    }
+  }, [
+    open,
+    paginationModel.page,
+    paginationModel.pageSize,
+    terminoBusqueda,
+    obtenerProductos,
+  ]);
+
+  useEffect(() => {
+    if (open && selectedArticles.length > 0) {
+      const newPrices = {};
+      const newDiscounts = {};
+
+      selectedArticles.forEach((article) => {
+        newPrices[article.ARTICULO] = article.PRECIO;
+        newDiscounts[article.ARTICULO] = article.PORC_DCTO;
+      });
+
+      setPrices(newPrices);
+      setDiscounts(newDiscounts);
+    }
+  }, [open, selectedArticles]);
+
+  useEffect(() => {
+    if (open && !cargando && inputRef.current) {
+      const timer = setTimeout(() => {
+        inputRef.current.focus();
+        if (inputRef.current.value) {
+          inputRef.current.setSelectionRange(0, inputRef.current.value.length);
+        }
+      }, 100);
+
+      return () => clearTimeout(timer);
+    }
+  }, [open, cargando]);
+
+  const handleChange = (e) => {
+    setBusqueda(e.target.value);
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      realizarBusqueda();
+    }
+  };
+
+  const realizarBusqueda = () => {
+    setTerminoBusqueda(busqueda);
+    setPaginationModel((prev) => ({ ...prev, page: 0 }));
+  };
+
+  const handleClear = () => {
+    setBusqueda("");
+    setTerminoBusqueda("");
+    setPaginationModel((prev) => ({ ...prev, page: 0 }));
+    inputRef.current?.focus();
+  };
+
+  const handlePaginationModelChange = (newModel) => {
+    setPaginationModel(newModel);
+  };
+
+  const handleAddSelectedProducts = useCallback(async () => {
+    console.log("ProductosModal - handleAddSelectedProducts llamado");
+
+    const existingArticleCodes = getExistingArticleCodes();
+    const articlesToAdd = [];
+    const articlesToConfirm = [];
+
+    Object.keys(quantities).forEach((articuloId) => {
+      const cantidad = parseFloat(quantities[articuloId]);
+
+      if (cantidad && cantidad > 0) {
+        // Buscar el producto en productsData o en tempValuesRef
+        let producto = productsData.find(
+          (prod) => prod.ARTICULO === articuloId,
+        );
+
+        if (!producto && tempValuesRef.current[articuloId]?.product) {
+          producto = tempValuesRef.current[articuloId].product;
+        }
+
+        if (producto) {
+          const precioNum =
+            prices[articuloId] !== undefined
+              ? parseInt(prices[articuloId], 10)
+              : Math.round(parseFloat(producto.PRECIO));
+
+          const productData = {
+            ...producto,
+            cantped: cantidad,
+            cantidad: cantidad,
+            PRECIO: precioNum,
+            precioUnitario: precioNum,
+            PORC_DCTO: parseFloat(discounts[articuloId] ?? producto.PORC_DCTO),
+            descuento: parseFloat(discounts[articuloId] ?? producto.PORC_DCTO),
+          };
+
+          if (existingArticleCodes.has(articuloId)) {
+            const yaConfirmado = articlesToConfirm.some(
+              (art) => art.ARTICULO === articuloId,
+            );
+
+            if (!yaConfirmado) {
+              articlesToConfirm.push(productData);
+            }
+          } else {
+            articlesToAdd.push(productData);
+          }
+        }
+      }
+    });
+
+    if (articlesToAdd.length === 0 && articlesToConfirm.length === 0) {
+      Swal.fire({
+        icon: "warning",
+        title: "Atención",
+        text: "Por favor, ingresa una cantidad válida para al menos un producto.",
+      });
+      return;
+    }
+
+    if (articlesToAdd.length === 0 && articlesToConfirm.length > 0) {
+      const idsDuplicados = articlesToConfirm.map((prod) => prod.ARTICULO);
+
+      await Swal.fire({
+        title: "Producto(s) duplicado(s)",
+        text: "Los productos seleccionados ya existen en el pedido y no se pueden volver a agregar",
+        icon: "warning",
+        confirmButtonColor: "#3085d6",
+        confirmButtonText: "Entendido",
+      });
+
+      setQuantities((prev) => {
+        const newQuantities = { ...prev };
+        idsDuplicados.forEach((id) => {
+          delete newQuantities[id];
+        });
+        return newQuantities;
+      });
+
+      setPrices((prev) => {
+        const newPrices = { ...prev };
+        idsDuplicados.forEach((id) => {
+          delete newPrices[id];
+        });
+        return newPrices;
+      });
+
+      setDiscounts((prev) => {
+        const newDiscounts = { ...prev };
+        idsDuplicados.forEach((id) => {
+          delete newDiscounts[id];
+        });
+        return newDiscounts;
+      });
+
+      // Limpiar valores temporales de los productos duplicados
+      idsDuplicados.forEach((id) => {
+        delete tempValuesRef.current[id];
+      });
+      return;
+    }
+
+    const allProductsToProcess = [...articlesToAdd, ...articlesToConfirm];
+    const tieneReemplazos = articlesToConfirm.length > 0;
+
+    if (typeof addArticlesToOrder !== "function") {
+      console.error(
+        "addArticlesToOrder no es una función:",
+        addArticlesToOrder,
+      );
+      Swal.fire({
+        icon: "error",
+        title: "Error del sistema",
+        text: "La función para agregar productos no está disponible",
+        timer: 3000,
+      });
+      return;
+    }
+
+    try {
+      console.log("Llamando a addArticlesToOrder con:", {
+        productos: allProductsToProcess,
+        tieneReemplazos,
+      });
+
+      await addArticlesToOrder(allProductsToProcess, tieneReemplazos);
+
+      // Limpiar después de agregar exitosamente
+      setQuantities({});
+      setPrices({});
+      setDiscounts({});
+      tempValuesRef.current = {};
+      isRestoringRef.current = false;
+    } catch (error) {
+      console.error("Error al llamar addArticlesToOrder:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "No se pudieron agregar los productos: " + error.message,
+        timer: 3000,
+      });
+    }
+  }, [
+    productsData,
+    quantities,
+    prices,
+    discounts,
+    addArticlesToOrder,
+    getExistingArticleCodes,
+  ]);
+
+  return (
+    <Modal
+      sx={{ zIndex: 1000 }}
+      open={open}
+      onClose={onClose}
+      aria-labelledby="product-modal-title"
+      disableAutoFocus
+    >
+      <Box sx={modalStyle}>
+        <Box
+          sx={{
+            padding: 2,
+            display: "flex",
+            flexDirection: "column",
+            gap: 2,
+            flex: 1,
+            minHeight: "600px",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: isSmallScreen ? "column" : "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 2,
+            }}
+          >
+            <Typography variant="h5" sx={{ fontWeight: "bold" }}>
+              PRODUCTOS
+            </Typography>
+            <Box display="flex" gap={1}>
+              <Button
+                type="button"
+                variant="contained"
+                onClick={handleAddSelectedProducts}
+                title="Agregar productos seleccionados"
+              >
+                Agregar
+              </Button>
+              <Button
+                variant="contained"
+                sx={{
+                  color: "#ffffff",
+                  bgcolor: "#f13c3c",
+                  "&:hover": { bgcolor: "#ec1c27" },
+                }}
+                onClick={() => {
+                  Swal.fire({
+                    text: "¿Estás seguro de que deseas cerrar? Los cambios no guardados se perderán.",
+                    icon: "question",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#ec1c27",
+                    confirmButtonText: "Sí, cerrar",
+                    cancelButtonText: "Cancelar",
+                    focusCancel: true,
+                    didOpen: () => {
+                      const popup = Swal.getPopup();
+                      popup.style.border = "2px solid #000000";
+                      popup.style.borderRadius = "10px";
+                    },
+                  }).then((result) => {
+                    if (result.isConfirmed) {
+                      onClose();
+                      setQuantities({});
+                      setPrices({});
+                      setDiscounts({});
+                      tempValuesRef.current = {};
+                      isRestoringRef.current = false;
+                    }
+                  });
+                }}
+                title="Cerrar sin guardar"
+              >
+                Cerrar
+              </Button>
+            </Box>
+          </Box>
+
+          <TextField
+            label="Buscar por código o descripción... (Enter para buscar)"
+            variant="outlined"
+            value={busqueda}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            fullWidth
+            disabled={cargando}
+            inputRef={inputRef}
+            InputProps={{
+              endAdornment: busqueda && !cargando && (
+                <InputAdornment position="end">
+                  <IconButton onClick={handleClear} edge="end">
+                    <GridCloseIcon />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          <Box sx={{ flex: 1, width: "100%", height: "500px" }}>
+            <DataGrid
+              rows={productsData}
+              columns={productModalColumns}
+              loading={cargando}
+              paginationModel={paginationModel}
+              onPaginationModelChange={handlePaginationModelChange}
+              pageSizeOptions={[12, 20, 30]}
+              rowCount={totalProductos}
+              paginationMode="server"
+              onRowSelectionModelChange={(newSelectionModel) =>
+                setSelectedProductRows(newSelectionModel)
+              }
+              rowSelectionModel={selectedProductRows}
+              getRowId={(row) => row.ARTICULO || row.id}
+              sx={{
+                "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
+                "& .MuiDataGrid-virtualScroller": {
+                  overflow: "hidden !important",
+                },
+              }}
+              slots={{
+                toolbar: GridToolbar,
+                noRowsOverlay: () => {
+                  if (cargando) {
+                    return (
+                      <Box
+                        sx={{
+                          height: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          flexDirection: "column",
+                          gap: 2,
+                        }}
+                      >
+                        <CircularProgress size={40} />
+                        <Typography variant="h6" sx={{ color: "#1976d2" }}>
+                          Cargando productos...
+                        </Typography>
+                      </Box>
+                    );
+                  }
+                  if (errorCarga) {
+                    return (
+                      <Box
+                        sx={{
+                          height: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: "1rem",
+                          color: "#ff0000",
+                        }}
+                      >
+                        Error de conexión. No se cargaron los datos
+                      </Box>
+                    );
+                  }
+                  return (
+                    <Box
+                      sx={{
+                        height: "100%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: "1rem",
+                        color: "#ff0000",
+                        fontWeight: "bold",
+                      }}
+                    >
+                      No se encontraron resultados
+                    </Box>
+                  );
+                },
+              }}
+              autoHeight
+            />
+          </Box>
+        </Box>
+      </Box>
+    </Modal>
+  );
+};
+
+export default ProductosModal;

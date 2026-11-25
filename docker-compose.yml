@@ -1,0 +1,10 @@
+services:
+  nextjs-app:
+    build: .
+    container_name: mg-local-2026
+    ports:
+      - "3001:3001"
+    restart: always  # <--- Esta es la clave
+    environment:
+      - NODE_ENV=production
+      - PORT=3001

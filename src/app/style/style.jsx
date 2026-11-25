@@ -1,0 +1,40 @@
+"use client";
+
+import { createTheme } from "@mui/material";
+
+const baseTheme = createTheme({
+  breakpoints: {
+    values: {
+      xs: 0,
+      sm: 600,
+      md: 900,
+      lg: 1200,
+      xl: 1536,
+    },
+  },
+  palette: {
+    primary: {
+      main: "#00796b",
+    },
+    secondary: {
+      main: "#9bddcd",
+    },
+    text: {
+      primary: "#000000",
+      secondary: "#555555", // Un color gris oscuro para texto secundario
+      tertiary: "#fa0000", // Un ejemplo de un nuevo color 'tertiary'
+      info: "#0549f5", // Otro ejemplo: un color 'info' azul
+    },
+    background: {
+      default: "#ffffff",
+    },
+  },
+  typography: {
+    fontFamily: "Sora",
+  },
+  fontSize: 25,
+});
+
+export default baseTheme;
+
+/* https://fonts.google.com/specimen/Sora?query=sora */

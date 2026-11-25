@@ -1,0 +1,358 @@
+@import "tailwindcss";
+
+/* Estilo para resaltar la fila recién recibida */
+.fila-recien-recibida {
+  background-color: rgba(76, 175, 80, 0.2) !important; /* Verde suave (MUI success light) con opacidad */
+  transition: background-color 0.5s ease; /* Animación suave al aparecer */
+}
+
+/* Opcional: Cambiar el color al pasar el mouse sobre la fila resaltada */
+.fila-recien-recibida:hover {
+  background-color: rgba(76, 175, 80, 0.3) !important;
+}
+
+/* TUS ESTILOS EXISTENTES SE MANTIENEN IGUAL */
+html,
+body,
+#__next {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  width: auto;
+  height: auto;
+  display: auto;
+  justify-content: center;
+  margin: 1%;
+  align-items: center;
+  padding: auto;
+}
+
+.containers {
+  display: flex;
+  justify-content: center;
+  margin: 2%;
+  align-items: center;
+  padding: auto;
+}
+
+.MuiDataGrid-columnHeaders {
+  background-color: #e9ecef;
+  color: rgb(0, 0, 0);
+}
+
+.MuiDataGrid-footerContainer {
+  background-color: #9b0b0b00;
+}
+
+.navlink {
+  font-weight: bold;
+}
+
+.color {
+  color: #d8e8f7;
+}
+
+.login-content {
+  background-color: #eeeeee;
+  height: 1120px;
+}
+
+.column {
+  width: 100%;
+}
+
+@media (min-width: 600px) {
+  .column {
+    width: 50%;
+  }
+}
+
+.total-cell {
+  color: #3ae92a;
+}
+
+.pedido-cell {
+  color: #0549f5;
+}
+
+.autor-cell {
+  color: #0e3ab4;
+}
+
+.plazo-cell {
+  color: #ec1c27;
+}
+
+.header-bold {
+  font-weight: bold;
+  font-size: large;
+  font-family: "Sora";
+}
+
+img {
+  width: 100%;
+  border-radius: 15px;
+}
+
+.fila-animada {
+  animation: entradaSuave 0.8s ease-out;
+  transform-origin: center;
+}
+
+.swal-top {
+  z-index: 2000 !important;
+}
+
+@keyframes entradaSuave {
+  0% {
+    transform: scale(1.05);
+    box-shadow: 0 0 12px rgba(0, 200, 255, 0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.01);
+    box-shadow: 0 0 6px rgba(0, 200, 255, 0.3);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: none;
+  }
+}
+
+/* PROTEGER TUS ESTILOS EXISTENTES DE TAILWIND */
+.container:not(.dashboard-container):not(.dashboard-card):not(
+    .dashboard-chart-container
+  ) {
+  width: auto !important;
+  height: auto !important;
+  display: auto !important;
+  justify-content: center !important;
+  margin: 1% !important;
+  align-items: center !important;
+  padding: auto !important;
+  max-width: none !important;
+}
+
+.containers:not(.dashboard-metrics):not(.dashboard-content) {
+  display: flex !important;
+  justify-content: center !important;
+  margin: 2% !important;
+  align-items: center !important;
+  padding: auto !important;
+}
+
+/* Asegurar que el dashboard use todo el ancho */
+.dashboard-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Reset específico para contenedores que NO son del dashboard */
+body .container:not(.dashboard-container),
+body #__next .container:not(.dashboard-container),
+html .container:not(.dashboard-container) {
+  width: auto !important;
+  max-width: none !important;
+}
+/* GARANTIZAR QUE TODO EL CONTENIDO DEL DASHBOARD USE 100% DE ANCHO */
+.dashboard-container,
+.dashboard-container *:not(button):not(input):not(textarea):not(select) {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+/* CONTENEDORES PRINCIPALES - 100% DE ANCHO */
+.dashboard-container,
+.dashboard-header,
+.dashboard-metrics,
+.dashboard-content,
+.dashboard-actions {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* GRIDS Y FLEXBOX - EXPANDIR COMPLETAMENTE */
+.dashboard-metrics,
+.dashboard-content {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* CADA SECCIÓN INTERNA */
+.dashboard-card,
+.dashboard-chart-container,
+.dashboard-inventory,
+.dashboard-product-card {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* ELEMENTOS DE GRID - FORZAR EXPANSIÓN */
+.dashboard-metrics > *,
+.dashboard-content > * {
+  width: 100% !important;
+  min-width: 0 !important; /* Permite que se reduzcan en grid */
+}
+
+/* BARRAS DE PROGRESO Y ELEMENTOS DE GRÁFICOS */
+.dashboard-chart > div {
+  width: 100% !important;
+}
+
+.dashboard-chart > div > div:nth-child(2) {
+  /* La barra de progreso */
+  flex: 1 !important;
+  min-width: 0 !important;
+}
+
+/* BOTONES DEL DASHBOARD */
+.dashboard-btn {
+  width: 100% !important;
+}
+
+/* RESPONSIVE - ASEGURAR COMPORTAMIENTO EN DIFERENTES PANTALLAS */
+@media (min-width: 768px) {
+  .dashboard-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-actions > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* RESET ESPECÍFICO PARA ELEMENTOS QUE PODRÍAN ESTAR LIMITADOS */
+.dashboard-container div[class*="grid"] {
+  width: 100% !important;
+}
+
+.dashboard-container div[class*="flex"] {
+  width: auto !important; /* Flex containers se ajustan al contenido */
+}
+
+/* ASEGURAR QUE LOS TEXTOS Y CONTENIDOS NO SE CORTEN */
+.dashboard-container * {
+  overflow-wrap: break-word !important;
+  word-wrap: break-word !important;
+}
+
+/* PROTEGER TUS CONTENEDORES EXISTENTES (MANTENER ESTO) */
+.container:not(.dashboard-container):not(.dashboard-card):not(
+    .dashboard-chart-container
+  ) {
+  width: auto !important;
+  height: auto !important;
+  display: auto !important;
+  justify-content: center !important;
+  margin: 1% !important;
+  align-items: center !important;
+  padding: auto !important;
+  max-width: none !important;
+}
+
+.containers:not(.dashboard-metrics):not(.dashboard-content) {
+  display: flex !important;
+  justify-content: center !important;
+  margin: 2% !important;
+  align-items: center !important;
+  padding: auto !important;
+}
+/* RESET PARA PROTEGER TUS CONTENEDORES EXISTENTES */
+.container {
+  width: auto !important;
+  height: auto !important;
+  display: auto !important;
+  justify-content: center !important;
+  margin: 1% !important;
+  align-items: center !important;
+  padding: auto !important;
+  max-width: none !important;
+}
+
+.containers {
+  display: flex !important;
+  justify-content: center !important;
+  margin: 2% !important;
+  align-items: center !important;
+  padding: auto !important;
+}
+
+/* ESTILOS ESPECÍFICOS PARA EL DASHBOARD - 100% DE ANCHO */
+.dashboard-container {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.dashboard-container > * {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+
+/* FORZAR EXPANSIÓN COMPLETA DE TODOS LOS ELEMENTOS INTERNOS */
+.dashboard-header,
+.dashboard-metrics,
+.dashboard-content,
+.dashboard-actions,
+.dashboard-card,
+.dashboard-chart-container,
+.dashboard-inventory {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* GRIDS - ASEGURAR QUE USEN TODO EL ESPACIO */
+.dashboard-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+  width: 100% !important;
+}
+
+.dashboard-content {
+  display: grid !important;
+  grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  gap: 1.5rem !important;
+  width: 100% !important;
+}
+
+/* RESPONSIVE */
+@media (min-width: 768px) {
+  .dashboard-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-actions > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dashboard-metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .dashboard-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ... el resto de tus estilos personalizados existentes */
