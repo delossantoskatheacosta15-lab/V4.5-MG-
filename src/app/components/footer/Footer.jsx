@@ -6,7 +6,6 @@ import Slide from "@mui/material/Slide";
 import Container from "@mui/material/Container";
 import CssBaseline from "@mui/material/CssBaseline";
 import Typography from "@mui/material/Typography";
-import Version from "../version/Version";
 
 const Footer = () => {
   const [checked, setChecked] = useState(false);
@@ -57,12 +56,9 @@ const Footer = () => {
               color="#ffffff"
               textAlign="center"
             >
-              © {new Date().getFullYear()} Miguel Gómez & Cía. Todos los
-              derechos reservados.
+              © 2026 Miguel Gómez & Cía. Todos los derechos reservados.
               <br />
-              Departamento de Sistemas MG - Versión 4.0
-              <br />
-              <Version />
+              Departamento de Sistemas MG - Versión 4.5
             </Typography>
           </Container>
         </Box>
