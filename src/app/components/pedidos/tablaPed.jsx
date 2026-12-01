@@ -849,7 +849,7 @@ const TablaPed = ({
                   <TableCell colSpan={13} align="center" sx={{ py: 8 }}>
                     <Typography variant="h6">No hay productos</Typography>
                     <Typography variant="body2">
-                      Haz clic en "Agregar un producto"
+                      Haz clic en &quot;Agregar un producto&quot;
                     </Typography>
                   </TableCell>
                 </TableRow>

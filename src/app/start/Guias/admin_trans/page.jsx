@@ -1,12 +1,12 @@
 "use client";
 
 import Swal from "sweetalert2";
-import { Conexion } from "@/conexion";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CloseIcon from "@mui/icons-material/Close"; // <-- NUEVO
 import Grid2 from "@mui/material/Grid2";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -15,6 +15,7 @@ import {
   InputAdornment,
   LinearProgress,
   Modal,
+  NoSsr,
   TextField,
   useMediaQuery,
 } from "@mui/material";
@@ -58,7 +59,7 @@ const RegistroTransportador = ({ onClose }) => {
 
     try {
       setCargando(true);
-      const response = await fetch(`${Conexion.url}/guias/transportadores/`, {
+      const response = await fetch("/internal-api/guias/transportadores/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -188,7 +189,7 @@ const ActualizarTransportador = ({ transportador, onClose }) => {
     try {
       setCargando(true);
       const response = await fetch(
-        `${Conexion.url}/guias/transportadores/${formData.codtransportador}`,
+        `/api/guias/transportadores/${formData.codtransportador}`,
         {
           method: "PUT",
           headers: {
@@ -299,10 +300,6 @@ function Transportadores() {
   const [selectedRows, setSelectedRows] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
-  const [paginationModel, setPaginationModel] = useState({
-    page: 0,
-    pageSize: 12,
-  });
   const [OpenGuia, setOpenGuia] = useState(false);
 
   const isSmallScreen = useMediaQuery("(max-width : 600px)");
@@ -315,7 +312,7 @@ function Transportadores() {
 
     try {
       setCargando(true);
-      const response = await fetch(`${Conexion.url}/guias/transportadores/`, {
+      const response = await fetch("/internal-api/guias/transportadores/", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -333,12 +330,20 @@ function Transportadores() {
         setErrorCarga(false);
       }
     } catch (error) {
-      console.error("❌ Error al cargar datos iniciales:", error);
+      // Un 500 del backend es un error esperado y ya se informa con el diálogo.
+      // Evita console.error aquí: Next.js lo convierte en una pantalla de error
+      // durante el desarrollo aunque la excepción esté capturada.
+      console.warn("No se pudieron cargar los transportadores:", error.message);
       if (isMounted.current) {
         setErrorCarga(true);
+        const detalle = error?.message?.startsWith(
+          "Error en respuesta del servidor:"
+        )
+          ? `${error.message}. El backend respondió, pero falló al consultar los transportadores.`
+          : `No se pudo conectar con el servicio de transportadores. ${error?.message || "Verifique la conexión e intente de nuevo."}`;
         Swal.fire({
           title: "❌ Error al cargar los datos",
-          text: "Por favor, revise su conexión e intente nuevamente.",
+          text: detalle,
           icon: "error",
           confirmButtonColor: "#808080",
           focusConfirm: true,
@@ -370,7 +375,7 @@ function Transportadores() {
 
     try {
       const response = await fetch(
-        `${Conexion.url}/guias/transportadores/${codtransportador}`,
+        `/api/guias/transportadores/${codtransportador}`,
         {
           method: "DELETE",
           headers: {
@@ -520,10 +525,6 @@ function Transportadores() {
       setSelectedRows(selectionModel);
     }
   }, []);
-
-  const handlePaginationModelChange = (newModel) => {
-    setPaginationModel(newModel);
-  };
 
   const columns = [
     {
@@ -758,39 +759,50 @@ function Transportadores() {
                   minHeight: 0,
                 }}
               >
-                <DataGrid
-                  rows={transportadores}
-                  columns={columns}
-                  loading={cargando}
-                  disableRowSelectionOnClick
-                  pagination
-                  paginationMode="client"
-                  pageSizeOptions={[12, 20, 30]}
-                  paginationModel={paginationModel}
-                  onPaginationModelChange={handlePaginationModelChange}
-                  getRowId={(row) => row.codtransportador}
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
-                  slots={{
-                    toolbar: GridToolbar,
-                    noRowsOverlay: errorCarga
-                      ? () => (
-                          <Box
-                            sx={{
-                              height: "100%",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontSize: "1rem",
-                              color: "#ff0000",
-                            }}
-                          >
-                            Error de conexión. No se cargaron los datos
-                          </Box>
-                        )
-                      : undefined,
-                  }}
-                  sx={{
+                <NoSsr
+                  fallback={
+                    <Box sx={{ minHeight: 400, display: "grid", placeItems: "center" }}>
+                      <LinearProgress sx={{ width: "70%" }} />
+                    </Box>
+                  }
+                >
+                  <DataGrid
+                    rows={transportadores}
+                    columns={columns}
+                    localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+                    loading={cargando}
+                    disableRowSelectionOnClick
+                    pagination
+                    paginationMode="client"
+                    pageSizeOptions={[12, 20, 30]}
+                    initialState={{
+                      pagination: {
+                        paginationModel: { page: 0, pageSize: 12 },
+                      },
+                    }}
+                    getRowId={(row) => row.codtransportador}
+                    onRowSelectionModelChange={handleSelection}
+                    rowSelectionModel={selectedRows}
+                    slots={{
+                      toolbar: GridToolbar,
+                      noRowsOverlay: errorCarga
+                        ? () => (
+                            <Box
+                              sx={{
+                                height: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "1rem",
+                                color: "#ff0000",
+                              }}
+                            >
+                              Error de conexión. No se cargaron los datos
+                            </Box>
+                          )
+                        : undefined,
+                    }}
+                    sx={{
                     flexGrow: 1,
                     width: "100%",
                     height: "auto",
@@ -812,8 +824,9 @@ function Transportadores() {
                     "& .MuiDataGrid-columnSeparator": {
                       visibility: "visible",
                     },
-                  }}
-                />
+                    }}
+                  />
+                </NoSsr>
               </Box>
             </Grid2>
           </Grid2>

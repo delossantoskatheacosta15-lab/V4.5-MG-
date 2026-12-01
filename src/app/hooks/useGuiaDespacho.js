@@ -340,7 +340,7 @@ export const useGuiaDespacho = () => {
     setCargandoTiposEmpaque(true);
 
     try {
-      const response = await fetch(`${Conexion.url}/guias/tipo_empaque/`);
+      const response = await fetch("/api/guias/tipo_empaque/");
 
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);
@@ -409,7 +409,7 @@ export const useGuiaDespacho = () => {
       setErrorFactura("Error al cargar las facturas de la guía");
       return [];
     }
-  }, []);
+  }, [formatearFechaISO]);
 
   // Carga los empaques asociados a una guía específica
   const cargarEmpaquesDeGuia = useCallback(
@@ -517,34 +517,60 @@ export const useGuiaDespacho = () => {
     setErrorTransportadores("");
 
     try {
-      const response = await fetch(`${Conexion.url}/guias/transportadores/`);
-
+      const response = await fetch("/internal-api/guias/transportadores/");
       if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
+        const detalle = await response.text();
+        throw new Error(`Error ${response.status}: ${detalle || response.statusText}`);
       }
 
-      const data = await response.json();
+      const respuesta = await response.json();
+      const datos = Array.isArray(respuesta)
+        ? respuesta
+        : respuesta?.data ??
+          respuesta?.results ??
+          respuesta?.transportadores ??
+          respuesta?.items;
 
-      const datosFiltrados = Array.isArray(data)
-        ? data.filter((item) => {
-            const tipo = item.tipotransp;
-            const excluir =
-              tipo === null || tipo === "NULL" || tipo === "INACTIVO";
-            return !excluir;
-          })
-        : [];
+      if (!Array.isArray(datos)) {
+        throw new Error("La API no devolvió una lista de transportadores");
+      }
 
-      const transportadoresFormateados = datosFiltrados.map((t) => ({
-        codigo: t.codtransportador?.toString() || "",
-        nombre: t.nombretransp || "",
-        tipo: t.tipotransp || "",
-      }));
+      const obtenerCampo = (item, ...nombres) => {
+        for (const nombre of nombres) {
+          if (item?.[nombre] !== undefined && item[nombre] !== null) {
+            return item[nombre];
+          }
+        }
+        return "";
+      };
 
-      const conductoresFormateados = datosFiltrados.map((c) => ({
-        codigo: c.codtransportador?.toString() || "",
-        nombre: c.nombretransp || "",
-        tipo: c.tipotransp || "",
-      }));
+      const datosFormateados = datos
+        .map((item) => ({
+          codigo: String(
+            obtenerCampo(item, "codtransportador", "codigo", "CODTRANSPORTADOR")
+          ).trim(),
+          nombre: String(
+            obtenerCampo(item, "nombretransp", "nombre", "NOMBRETRANSP")
+          ).trim(),
+          tipo: String(
+            obtenerCampo(item, "tipotransp", "tipo", "TIPOTRANSP")
+          ).trim(),
+        }))
+        .filter(
+          (item) =>
+            item.codigo &&
+            item.nombre &&
+            item.nombre.toUpperCase() !== "R" &&
+            item.tipo.toUpperCase() !== "INACTIVO" &&
+            item.tipo.toUpperCase() !== "NULL"
+        );
+
+      const transportadoresFormateados = datosFormateados.filter(
+        (item) => item.tipo.toUpperCase() === "EXTERNOS"
+      );
+      const conductoresFormateados = datosFormateados.filter(
+        (item) => item.tipo.toUpperCase() === "PROPIOS"
+      );
 
       setTransportadores(transportadoresFormateados);
       setConductores(conductoresFormateados);
@@ -554,45 +580,13 @@ export const useGuiaDespacho = () => {
         conductores: conductoresFormateados,
       };
     } catch (error) {
-      setErrorTransportadores("Error al cargar transportadores y conductores");
-
-      const TRANSPORTADORES_ESTATICOS = [
-        "TRANSPORTES SALGAR",
-        "TRANSPORTES LA MACARENA",
-        "TRANSPORTES RÁPIDOS DEL NORTE",
-        "TRANSPORTES EL RÁPIDO",
-      ];
-
-      const CONDUCTORES_ESTATICOS = [
-        "JUAN CARLOS PÉREZ",
-        "CARLOS ANDRÉS GÓMEZ",
-        "LUIS FERNANDO RAMÍREZ",
-        "ANDRÉS FELIPE LÓPEZ",
-      ];
-
-      const fallbackTransportadores = TRANSPORTADORES_ESTATICOS.map(
-        (nombre, index) => ({
-          codigo: (index + 1).toString(),
-          nombre,
-          tipo: "EXTERNOS",
-        })
+      console.error("Error al cargar transportadores y conductores:", error);
+      setErrorTransportadores(
+        `Error al cargar transportadores y conductores: ${error.message}`
       );
-
-      const fallbackConductores = CONDUCTORES_ESTATICOS.map(
-        (nombre, index) => ({
-          codigo: (index + 1).toString(),
-          nombre,
-          tipo: "EXTERNOS",
-        })
-      );
-
-      setTransportadores(fallbackTransportadores);
-      setConductores(fallbackConductores);
-
-      return {
-        transportadores: fallbackTransportadores,
-        conductores: fallbackConductores,
-      };
+      setTransportadores([]);
+      setConductores([]);
+      return { transportadores: [], conductores: [] };
     } finally {
       setCargandoTransportadores(false);
     }
@@ -653,7 +647,12 @@ export const useGuiaDespacho = () => {
         setCargandoCliente(false);
       }
     },
-    [todosLosClientes, cargarFacturasDisponibles]
+    [
+      todosLosClientes,
+      cargarFacturasDisponibles,
+      clienteActual,
+      snapshotOriginal,
+    ]
   );
 
   // Busca una factura por su número y valida que no esté duplicada
@@ -769,7 +768,7 @@ export const useGuiaDespacho = () => {
         setCargandoFactura(false);
       }
     },
-    [clienteActual, facturasEnTabla]
+    [clienteActual, facturasEnTabla, formatearFechaISO]
   );
 
   // Busca una guía por su número y carga todos sus datos asociados
@@ -1226,6 +1225,7 @@ export const useGuiaDespacho = () => {
     facturasEnTabla,
     empaques,
     obtenerNombreUsuario,
+    formatearFechaISO,
   ]);
 
   // ==================== FUNCIÓN DE GUARDADO INTELIGENTE ====================
@@ -1749,6 +1749,7 @@ export const useGuiaDespacho = () => {
     setDatosGuia,
     setGuardando,
     setErrorGuardar,
+    formatearFechaISO,
   ]);
 
   // Funciones para el buscador de clientes
@@ -1846,11 +1847,11 @@ export const useGuiaDespacho = () => {
   // Efecto para cargar todos los datos al iniciar
   useEffect(() => {
     const inicializar = async () => {
-      try {
-        await cargarTodosLosClientes();
-        await cargarTransportadoresYConductores();
-        await cargarTiposEmpaque();
-      } catch (error) {}
+      await Promise.allSettled([
+        cargarTodosLosClientes(),
+        cargarTransportadoresYConductores(),
+        cargarTiposEmpaque(),
+      ]);
     };
 
     inicializar();
@@ -2009,6 +2010,7 @@ export const useGuiaDespacho = () => {
     conductores,
     cargandoTransportadores,
     errorTransportadores,
+    setErrorTransportadores,
     mapaTiposEmpaque,
     cargandoTiposEmpaque,
 

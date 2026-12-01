@@ -533,7 +533,7 @@ const DepuracionPendientes = () => {
 
       const url = URL.createObjectURL(blob);
       window.open(url, "xD");
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (error) {
       setSnackbar({
         open: true,

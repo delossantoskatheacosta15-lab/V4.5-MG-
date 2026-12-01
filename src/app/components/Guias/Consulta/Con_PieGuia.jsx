@@ -37,5 +37,6 @@ const PieGuia = React.memo(({ datosGuia }) => {
     </Box>
   );
 });
+PieGuia.displayName = "PieGuiaConsulta";
 
 export default PieGuia;

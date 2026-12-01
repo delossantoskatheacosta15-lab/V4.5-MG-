@@ -36,7 +36,6 @@ function AsignacionPedidos() {
   const [pedidosAsignados, setPedidosAsignados] = useState([]);
   const [errorCarga, setErrorCarga] = useState(false);
   const [errorBusqueda, setErrorBusqueda] = useState(false);
-  const [selectedRows, setSelectedRows] = useState([]);
   const [resaltados, setResaltados] = useState([]);
   const [abrirModal, setAbrirModal] = useState(false);
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null);
@@ -519,9 +518,7 @@ function AsignacionPedidos() {
                 columns: { columnVisibilityModel: { id: false } },
               }}
               pageSizeOptions={[12, 20, 30]}
-              onRowSelectionModelChange={(m) => setSelectedRows(m)}
-              rowSelectionModel={selectedRows}
-              getRowId={(row) => row.ID ?? row.id ?? crypto.randomUUID()}
+              getRowId={(row) => row.ID ?? row.id}
               sx={{
                 "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
                 // 🔹 Estilos para altura automática

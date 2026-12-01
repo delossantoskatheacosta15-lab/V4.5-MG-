@@ -40,13 +40,13 @@ const useGenerarPDF = (
   const fechaPedidoFormateada = clienteP.FECHA_PEDIDO
     ? format(new Date(clienteP.FECHA_PEDIDO), "dd/MM/yyyy hh:mm:ss") // <-- CAMBIO: HH → hh
     : "";
-  const prepararDatosParaTabla = () => {
-    if (!datosImpresion || datosImpresion.length === 0) {
+  const prepararDatosParaTabla = (datosPedido) => {
+    if (!datosPedido || datosPedido.length === 0) {
       console.warn("No hay datos de impresión disponibles");
       return [];
     }
 
-    return datosImpresion.map((item) => {
+    return datosPedido.map((item) => {
       const productoCompleto = productosP.find(
         (prod) =>
           prod.ARTICULO === item.articulo || prod.ARTICULO === item.ARTICULO
@@ -72,9 +72,12 @@ const useGenerarPDF = (
     });
   };
 
-  const generarPDF = () => {
+  const generarPDF = (datosImpresionOverride = datosImpresion) => {
+    const datosPedido = Array.isArray(datosImpresionOverride)
+      ? datosImpresionOverride
+      : [];
     if (typeof window === "undefined") return;
-    if (!datosImpresion || datosImpresion.length === 0) {
+    if (datosPedido.length === 0) {
       console.error("No hay datos de impresión para generar el PDF");
       alert(
         "No hay datos de impresión disponibles. Por favor, cargue los datos primero."
@@ -92,15 +95,15 @@ const useGenerarPDF = (
     let RUBRO2 = "";
     let pendiente = "";
 
-    if (datosImpresion && datosImpresion.length > 0) {
-      telefono = datosImpresion[0].telefono1 || "";
-      usuario_credito = datosImpresion[0].usuario_credito || "";
-      nomvende = datosImpresion[0].nomvende || "";
-      fecha_hora_credito = datosImpresion[0].fecha_hora_credito || "";
-      RUBRO1 = datosImpresion[0].rubro1 || "";
-      RUBRO2 = datosImpresion[0].rubro2 || "";
-      direcembarque = datosImpresion[0].direcembarque || "";
-      pendiente = datosImpresion[0].pendiente || "";
+    if (datosPedido.length > 0) {
+      telefono = datosPedido[0].telefono1 || "";
+      usuario_credito = datosPedido[0].usuario_credito || "";
+      nomvende = datosPedido[0].nomvende || "";
+      fecha_hora_credito = datosPedido[0].fecha_hora_credito || "";
+      RUBRO1 = datosPedido[0].rubro1 || "";
+      RUBRO2 = datosPedido[0].rubro2 || "";
+      direcembarque = datosPedido[0].direcembarque || "";
+      pendiente = datosPedido[0].pendiente || "";
 
       if (fecha_hora_credito) {
         try {
@@ -154,7 +157,7 @@ const useGenerarPDF = (
         maximumFractionDigits: 1,
       });
     }
-    const datosParaImprimir = prepararDatosParaTabla();
+    const datosParaImprimir = prepararDatosParaTabla(datosPedido);
 
     const dataToPrint = datosParaImprimir.map((row) => {
       return columnsParaPDF.map((column) => {
@@ -303,7 +306,7 @@ const useGenerarPDF = (
       const yPos = y + 20;
       const calc = (t) =>
         (pdf.getStringUnitWidth(t) * 12) / pdf.internal.scaleFactor;
-      const num1 = datosImpresion.length.toString();
+      const num1 = datosPedido.length.toString();
       pdf.text(`TOTAL ITEMS: ${num1}`, 349, yPos);
       pdf.line(
         325 + calc("TOTAL ITEMS: "),
@@ -365,7 +368,7 @@ const useGenerarPDF = (
     const pdfBlob = pdf.output("blob");
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   return { generarPDF };

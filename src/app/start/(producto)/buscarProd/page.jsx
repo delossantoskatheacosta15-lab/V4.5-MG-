@@ -2,25 +2,25 @@
 
 import Swal from "sweetalert2";
 import PropTypes from "prop-types";
-import { Conexion } from "@/conexion";
 import Grid from "@mui/material/Grid2";
 import { useRef, useState } from "react";
 import { DataGrid, GridClearIcon } from "@mui/x-data-grid";
-import CheckIcon from "@mui/icons-material/Check";
+import SearchIcon from "@mui/icons-material/Search";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "@/app/hooks/useExportoExcel";
 import {
   Autocomplete,
   Box,
+  Button,
   IconButton,
   Tab,
   Tabs,
   TextField,
-  useMediaQuery,
   useTheme,
   LinearProgress,
   Typography,
   InputAdornment,
+  Tooltip,
 } from "@mui/material";
 
 function CustomTabPanel(props) {
@@ -60,79 +60,84 @@ const fDate = (dateString) => {
   return new Date(dateString).toLocaleDateString("es-ES", options);
 };
 
+const extraerProductos = (respuesta) => {
+  if (Array.isArray(respuesta)) return respuesta;
+  if (Array.isArray(respuesta?.data)) return respuesta.data;
+  if (Array.isArray(respuesta?.products)) return respuesta.products;
+  if (respuesta?.ARTICULO) return [respuesta];
+  return [];
+};
+
+const formatoNumero = (
+  valor,
+  minimoDecimales = 0,
+  maximoDecimales = minimoDecimales,
+) => {
+  if (valor === null || valor === undefined || valor === "") return "—";
+  const numero = Number(valor);
+  if (!Number.isFinite(numero)) return "—";
+  return new Intl.NumberFormat("es-CO", {
+    minimumFractionDigits: minimoDecimales,
+    maximumFractionDigits: maximoDecimales,
+  }).format(numero);
+};
+
 const columns = [
-  { field: "ARTICULO", headerName: "COD", width: 130 },
-  { field: "DESCRIPCION", headerName: "REFERENCIA", width: 700 },
-  { field: "SUBLINEA", headerName: "SUBLINEA", width: 200 },
+  { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
+  { field: "DESCRIPCION", headerName: "REFERENCIA", minWidth: 280, flex: 1 },
+  { field: "SUBLINEA", headerName: "SUBLÍNEA", width: 180 },
   {
     field: "TOTAL_DISP",
-    headerName: "DISP-MG",
+    headerName: "DISPONIBLE MG",
+    description: "Cantidad disponible según el sistema MG.",
     width: 130,
-    valueFormatter: (value) => {
-      const disponible = Number(value).toFixed(0);
-      return `${parseFloat(disponible).toLocaleString()}`;
-    },
+    valueFormatter: (value) => formatoNumero(value),
     type: "number",
   },
   {
     field: "EXIST_REAL",
-    headerName: "EXIST-REAL",
+    headerName: "EXISTENCIA REAL",
+    description: "Existencia real reportada para el producto.",
     width: 130,
-    valueFormatter: (value) => {
-      const existe = Number(value).toFixed(0);
-      return `${parseFloat(existe).toLocaleString()}`;
-    },
+    valueFormatter: (value) => formatoNumero(value),
     type: "number",
   },
   {
     field: "PRECIO",
-    headerName: "PRECIO",
+    headerName: "PRECIO UNITARIO",
     width: 130,
-    valueFormatter: (value) => {
-      const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
-    },
+    valueFormatter: (value) => formatoNumero(value),
     type: "number",
   },
   {
     field: "PORC_IMPUESTO",
-    headerName: "IVA",
+    headerName: "IVA (%)",
     width: 100,
-    valueFormatter: (value) => {
-      const impuesto = Number(value).toFixed(1);
-      return `${parseFloat(impuesto).toLocaleString()}`;
-    },
+    valueFormatter: (value) => formatoNumero(value, 0, 1),
     type: "number",
   },
   {
     field: "PRECIOMASIVA",
-    headerName: "MASIVA",
+    headerName: "PRECIO MASIVO",
+    description: "Precio registrado para ventas masivas.",
     width: 130,
-    valueFormatter: (value) => {
-      const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
-    },
+    valueFormatter: (value) => formatoNumero(value),
     type: "number",
   },
   {
     field: "PORC_DCTO",
-    headerName: "D1",
+    headerName: "DESCUENTO (%)",
+    description: "Porcentaje de descuento 1 registrado para el producto.",
     width: 100,
     type: "number",
-    valueFormatter: (value) => {
-      const numero = Number(value) || 0;
-      return numero % 1 === 0
-        ? numero.toLocaleString("es-CO", {
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-          })
-        : numero.toLocaleString("es-CO", {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1,
-          });
-    },
+    valueFormatter: (value) => formatoNumero(value, 0, 1),
   },
-  { field: "UNIDAD_EMPAQUE", headerName: "EMP", width: 110 },
+  {
+    field: "UNIDAD_EMPAQUE",
+    headerName: "UNIDAD EMPAQUE",
+    description: "Unidad o presentación en la que se empaca el producto.",
+    width: 150,
+  },
 ];
 
 const columnsP = [
@@ -302,6 +307,7 @@ const BuscarProductos = () => {
   const [facturas, setFacturas] = useState([]);
   const [criterio, setCriterio] = useState("CODIGO");
   const [productos, setProductos] = useState([]);
+  const [busquedaRealizada, setBusquedaRealizada] = useState(false);
   const [cargandoArticulos, setCargandoArticulos] = useState(false);
   const [cargandoPedidos, setCargandoPedidos] = useState(false);
   const [cargandoFacturas, setCargandoFacturas] = useState(false);
@@ -313,7 +319,6 @@ const BuscarProductos = () => {
   const [errorCriterio, setErrorCriterio] = useState(false);
   const [errorBusqueda, setErrorBusqueda] = useState(false);
   const theme = useTheme();
-  const isSmallScreen = useMediaQuery(theme.breakpoints.down("sm"));
   const textFieldRef = useRef(null);
 
   const options = [{ label: "CODIGO" }, { label: "REFERENCIA" }];
@@ -348,15 +353,19 @@ const BuscarProductos = () => {
     }
 
     setCargandoArticulos(true);
+    setBusquedaRealizada(true);
     setErrorConexionProductos(false); // reset antes de la búsqueda
 
     try {
       // Si es búsqueda por REFERENCIA, traemos todos y filtramos localmente
       if (criterio === "REFERENCIA") {
-        const response = await fetch("/api/productos/listar_solo_para_mg", {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        });
+        const response = await fetch(
+          "/api/productos/listar_solo_para_mg",
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+          },
+        );
 
         if (!response.ok) throw new Error("Error en la carga de productos");
 
@@ -395,51 +404,67 @@ const BuscarProductos = () => {
           });
         }
       } else {
-        // Búsqueda por CÓDIGO (búsqueda directa al backend)
-        const endpoint = `/api/productos/${valorBusqueda}`;
-        const response = await fetch(endpoint, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        });
+        const codigoBuscado = valorBusqueda.trim();
+        let datos = [];
 
-        if (response.status === 404) {
-          // caso explícito: producto no existe
+        // Conserva la consulta puntual y, si no encuentra el producto,
+        // lo busca en el catálogo paginado de la base de datos.
+        try {
+          const response = await fetch(
+            `/api/productos/${encodeURIComponent(codigoBuscado)}`,
+            {
+              method: "GET",
+              headers: { "Content-Type": "application/json" },
+            },
+          );
+          if (response.ok) datos = extraerProductos(await response.json());
+        } catch (error) {
+          console.warn("No respondió la búsqueda puntual de producto:", error);
+        }
+
+        if (datos.length === 0) {
+          const params = new URLSearchParams({
+            skip: "0",
+            limit: "1000",
+            search: codigoBuscado,
+          });
+          const respuestaCatalogo = await fetch(
+            `/api/productos/listar_solo_para_mg/paginacion?${params}`,
+            {
+              method: "GET",
+              headers: { "Content-Type": "application/json" },
+            },
+          );
+          if (!respuestaCatalogo.ok) {
+            throw new Error(`Error en la búsqueda (${respuestaCatalogo.status})`);
+          }
+
+          const catalogo = extraerProductos(await respuestaCatalogo.json());
+          const coincidencia = catalogo.find(
+            (producto) =>
+              String(producto.ARTICULO || "").trim().toUpperCase() ===
+              codigoBuscado.toUpperCase(),
+          );
+          if (coincidencia) datos = [coincidencia];
+        }
+
+        if (datos.length === 0) {
           setProductos([]);
           setSeleccionarArticulo("");
           setValue(0);
           Swal.fire({
             icon: "warning",
             title: "El código solicitado no existe.",
-            text: "Por favor, intente nuevamente.",
+            text: "No encontramos ese código en el catálogo de productos.",
             confirmButtonColor: "#808080",
-            focusConfirm: true,
             customClass: { container: "swal-top" },
           });
-          return; // evitamos ir al catch
+          return;
         }
 
-        if (!response.ok) {
-          throw new Error(`Error en la búsqueda (${response.status})`);
-        }
-
-        const datos = await response.json();
         setProductos(datos);
-
-        if (datos.length > 0) {
-          setSeleccionarArticulo(datos[0]);
-          setValue(0);
-        } else {
-          // por si acaso el backend devuelve 200 con []
-          setSeleccionarArticulo("");
-          Swal.fire({
-            icon: "warning",
-            title: "El código solicitado no existe.",
-            text: "Por favor, intente nuevamente.",
-            confirmButtonColor: "#808080",
-            focusConfirm: true,
-            customClass: { container: "swal-top" },
-          });
-        }
+        setSeleccionarArticulo(datos[0]);
+        setValue(0);
       }
     } catch (error) {
       setProductos([]);
@@ -473,10 +498,14 @@ const BuscarProductos = () => {
   };
 
   const obtenerPedidos = async (seleccionarArticulo) => {
+    if (!seleccionarArticulo?.ARTICULO) return [];
+
     try {
       const response = await fetch(
-        `/api/productos/pedidos/${seleccionarArticulo.ARTICULO}`,
-        { method: "GET", headers: { "Content-Type": "application/json" } }
+        `/api/productos/pedidos/${encodeURIComponent(
+          seleccionarArticulo.ARTICULO,
+        )}`,
+        { method: "GET", headers: { "Content-Type": "application/json" } },
       );
 
       if (!response.ok) {
@@ -504,10 +533,14 @@ const BuscarProductos = () => {
   };
 
   const obtenerFacturas = async (seleccionarArticulo) => {
+    if (!seleccionarArticulo?.ARTICULO) return [];
+
     try {
       const response = await fetch(
-        `/api/productos/facturas/${seleccionarArticulo.ARTICULO}`,
-        { method: "GET", headers: { "Content-Type": "application/json" } }
+        `/api/productos/facturas/${encodeURIComponent(
+          seleccionarArticulo.ARTICULO,
+        )}`,
+        { method: "GET", headers: { "Content-Type": "application/json" } },
       );
 
       if (!response.ok) {
@@ -628,7 +661,7 @@ const BuscarProductos = () => {
                     renderInput={(params) => (
                       <TextField
                         {...params}
-                        label="Criterio de Busqueda"
+                        label="Criterio de búsqueda"
                         variant="outlined"
                         fullWidth
                         error={errorCriterio}
@@ -655,19 +688,23 @@ const BuscarProductos = () => {
                     <TextField
                       inputRef={textFieldRef}
                       size="small"
-                      label="Buscar..."
+                      label={
+                        criterio === "CODIGO"
+                          ? "Código del producto"
+                          : "Referencia del producto"
+                      }
+                      placeholder={
+                        criterio === "CODIGO" ? "Ej.: ABR002" : "Ej.: lija de agua"
+                      }
                       value={valorBusqueda}
                       onChange={handleValorChange}
-                      onKeyPress={handleKeyPress}
+                      onKeyDown={handleKeyPress}
                       error={errorBusqueda}
                       helperText={
                         errorBusqueda ? "Este valor es requerido" : ""
                       }
                       fullWidth
-                      sx={{
-                        minWidth: { xs: "100%", sm: "45%", md: 200 },
-                        maxWidth: { xs: "100%", sm: "100%", md: 220 },
-                      }}
+                      sx={{ minWidth: { xs: "100%", sm: 240 }, flex: 1 }}
                       // BOTON DE LIMPIAR CAMPO
                       InputProps={{
                         endAdornment: (
@@ -675,9 +712,11 @@ const BuscarProductos = () => {
                             {valorBusqueda && (
                               <InputAdornment position="end">
                                 <IconButton
+                                  aria-label="Limpiar búsqueda"
                                   onClick={() => {
                                     setValorBusqueda("");
                                     setProductos([]);
+                                    setBusquedaRealizada(false);
                                     setSeleccionarArticulo("");
                                     setFacturas([]);
                                     setPedidos([]);
@@ -696,16 +735,20 @@ const BuscarProductos = () => {
                     />
 
                     {/* Botón de búsqueda */}
-                    <IconButton
-                      title="Buscar artículo"
-                      aria-label="Buscar artículo"
+                    <Button
+                      title="Buscar producto"
+                      aria-label="Buscar producto"
                       onClick={consultarArticulo}
+                      disabled={cargandoArticulos}
+                      variant="contained"
+                      startIcon={<SearchIcon />}
+                      sx={{
+                        minWidth: { xs: "100%", sm: "auto" },
+                        mt: { xs: 1, sm: 0 },
+                      }}
                     >
-                      <CheckIcon
-                        sx={{ fontSize: 45 }}
-                        color="success"
-                      />
-                    </IconButton>
+                      Buscar
+                    </Button>
                   </Box>
                 </Box>
               </Box>
@@ -728,9 +771,20 @@ const BuscarProductos = () => {
                     justifyContent: "center",
                   }}
                 >
-                  <h3 style={{ margin: 0, color: "#db2093" }}>
-                    {seleccionarArticulo.ARTICULO} -{" "}
-                    {seleccionarArticulo.DESCRIPCION}
+                  <h3
+                    style={{
+                      margin: 0,
+                      color: "#db2093",
+                      overflowWrap: "anywhere",
+                    }}
+                  >
+                    {seleccionarArticulo?.ARTICULO ? (
+                      `${seleccionarArticulo.ARTICULO} - ${seleccionarArticulo.DESCRIPCION || ""}`
+                    ) : (
+                      <span style={{ color: "#666", fontSize: "0.9rem" }}>
+                        Selecciona un producto para ver sus detalles
+                      </span>
+                    )}
                   </h3>
                 </Box>
 
@@ -742,7 +796,14 @@ const BuscarProductos = () => {
                     width: { xs: "100%", sm: "auto" }, // centrado en móviles
                   }}
                 >
-                  <BotonExcel datos={productos} />
+                  <Tooltip
+                    title={`Exportar los ${productos.length} productos encontrados`}
+                    arrow
+                  >
+                    <span>
+                      <BotonExcel datos={productos} />
+                    </span>
+                  </Tooltip>
                 </Box>
               </Box>
             </Box>
@@ -755,7 +816,16 @@ const BuscarProductos = () => {
               sx={{ width: "100%" }}
             >
               <Box sx={{ width: "100%" }}>
-                <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+                <Box
+                  sx={{
+                    borderBottom: 1,
+                    borderColor: "divider",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 2,
+                  }}
+                >
                   <Tabs
                     value={value}
                     onChange={handleChanges}
@@ -778,6 +848,13 @@ const BuscarProductos = () => {
                       onClick={conseguirFacturas}
                     />
                   </Tabs>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ px: 1, whiteSpace: "nowrap" }}
+                  >
+                    {productos.length} {productos.length === 1 ? "producto" : "productos"}
+                  </Typography>
                 </Box>
 
                 <CustomTabPanel
@@ -803,10 +880,25 @@ const BuscarProductos = () => {
                         },
                       }}
                       sx={{
+                        minHeight: 460,
+                        "& .MuiDataGrid-columnHeaders": {
+                          backgroundColor: "background.paper",
+                        },
                         "& .MuiDataGrid-columnHeaderTitle": {
                           fontWeight: "bold",
                         },
+                        "& .MuiDataGrid-row:hover": {
+                          backgroundColor: "action.hover",
+                        },
+                        "& .MuiDataGrid-row.producto-seleccionado": {
+                          backgroundColor: "action.selected",
+                        },
                       }}
+                      getRowClassName={(params) =>
+                        params.id === seleccionarArticulo?.ARTICULO
+                          ? "producto-seleccionado"
+                          : ""
+                      }
                       slots={{
                         noRowsOverlay: () =>
                           errorConexionProductos ? (
@@ -834,7 +926,11 @@ const BuscarProductos = () => {
                                 color: "#808080",
                               }}
                             >
-                              <h2>No hay artículos seleccionados.</h2>
+                              <h2>
+                                {busquedaRealizada
+                                  ? "No se encontraron productos para esta búsqueda."
+                                  : "Busca por código o referencia para ver productos."}
+                              </h2>
                             </Box>
                           ),
                       }}

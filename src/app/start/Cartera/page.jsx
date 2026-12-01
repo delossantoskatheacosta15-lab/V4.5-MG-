@@ -39,7 +39,6 @@ import Banner from "@/app/components/banner/Banner";
 import ModalDetalleCartera from "@/app/components/modals/Cartera/ModalDetalleCartera";
 import ConfirmarAutorizacionModal from "@/app/components/modals/Cartera/ConfirmarAutorizacionModal";
 import PedidosModal from "@/app/components/modals/Cartera/PedidosModal";
-import { Conexion } from "@/conexion";
 import { useAuth } from "@/context/authContext";
 
 // ------------------------------------------------------------
@@ -144,7 +143,6 @@ function ChipRenderer(params) {
 }
 
 function ObservacionesRenderer(params) {
-  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const contenido = (
     <Typography
       variant="body2"
@@ -159,7 +157,7 @@ function ObservacionesRenderer(params) {
       {params.value}
     </Typography>
   );
-  if (isMobile && params.value?.length > 15) {
+  if (params.value?.length > 15) {
     return (
       <Tooltip
         title={params.value}
@@ -173,23 +171,28 @@ function ObservacionesRenderer(params) {
 }
 
 function AutorizaRenderer(params) {
+  const nombre = params.value || "Pendiente";
+
   return (
-    <Typography
-      variant="body2"
-      sx={{
-        fontSize: { xs: "0.7rem", sm: "0.75rem", md: "0.8rem" },
-        fontWeight: params.value ? "bold" : "normal",
-        color: params.value ? COLORS.success : COLORS.grey,
-        fontStyle: params.value ? "normal" : "italic",
-      }}
-    >
-      {params.value || "Pendiente"}
-    </Typography>
+    <Tooltip title={nombre} arrow enterDelay={500} placement="top">
+      <Typography
+        variant="body2"
+        noWrap
+        sx={{
+          width: "100%",
+          fontSize: { xs: "0.7rem", sm: "0.75rem", md: "0.8rem" },
+          fontWeight: params.value ? "bold" : "normal",
+          color: params.value ? COLORS.success : COLORS.grey,
+          fontStyle: params.value ? "normal" : "italic",
+        }}
+      >
+        {nombre}
+      </Typography>
+    </Tooltip>
   );
 }
 
 function ClienteRenderer(params) {
-  const [hover, setHover] = useState(false);
   return (
     <Box
       sx={{
@@ -198,9 +201,8 @@ function ClienteRenderer(params) {
         gap: 0.5,
         cursor: "pointer",
         "&:hover": { color: COLORS.error, textDecoration: "underline" },
+        "&:hover .cliente-visibility-icon": { opacity: 1 },
       }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
     >
       <Typography
         variant="body2"
@@ -208,14 +210,21 @@ function ClienteRenderer(params) {
       >
         {params.value}
       </Typography>
-      {hover && (
-        <VisibilityIcon sx={{ fontSize: "0.9rem", color: COLORS.error }} />
-      )}
+      <VisibilityIcon
+        className="cliente-visibility-icon"
+        sx={{
+          fontSize: "0.9rem",
+          color: COLORS.error,
+          opacity: 0,
+          transition: "opacity 0.15s ease",
+        }}
+      />
     </Box>
   );
 }
 
-const createAutorizacionCellRenderer = (usuario) => (params) => {
+const createAutorizacionCellRenderer = (usuario) => {
+  function AutorizacionCellRenderer(params) {
   const { value } = params;
   const tienePermiso = usuario?.PERAUTOPED === 1;
   const estaAutorizado = value === "S";
@@ -267,6 +276,9 @@ const createAutorizacionCellRenderer = (usuario) => (params) => {
       />
     </Tooltip>
   );
+  }
+
+  return AutorizacionCellRenderer;
 };
 
 // ------------------------------------------------------------
@@ -393,8 +405,8 @@ const baseColumnsConfig = [
   {
     field: "AUTORIZA",
     headerName: "AUTORIZA",
-    width: { xs: 100, sm: 120, md: 140, lg: 150 },
-    minWidth: { xs: 90, sm: 110, md: 130, lg: 140 },
+    width: { xs: 130, sm: 180, md: 230, lg: 250 },
+    minWidth: { xs: 120, sm: 160, md: 210, lg: 230 },
     renderCell: AutorizaRenderer,
     hideable: false,
   },
@@ -408,6 +420,8 @@ const columnHeaderTooltips = {
   AUT: "Autorización",
 };
 
+const USUARIO_VACIO = Object.freeze({});
+
 // ------------------------------------------------------------
 // HOOK PERSONALIZADO PARA MANEJO DE PEDIDOS
 // ------------------------------------------------------------
@@ -415,16 +429,26 @@ const usePedidos = () => {
   const [pedidos, setPedidos] = useState([]);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState(null);
+  const requestRef = useRef(null);
 
   const cargarPedidos = useCallback(async () => {
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
     setCargando(true);
     setError(null);
     try {
+      // La ruta interna de Next.js consulta la API desde el servidor de la app.
+      // El navegador no intenta conectarse directamente a la IP privada del backend.
       const response = await fetch(
-        `${Conexion.url}/pedidos/seguimiento_autorizar_cartera`
+        "/internal-api/cartera/pedidos",
+        { signal: controller.signal }
       );
       if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
+        const detail = await response.text();
+        throw new Error(
+          `Error ${response.status}: ${detail || response.statusText}`
+        );
       }
       const data = await response.json();
 
@@ -452,15 +476,24 @@ const usePedidos = () => {
 
       setPedidos(transformados);
     } catch (err) {
-      console.error("Error al cargar pedidos:", err);
-      setError(err.message);
+      if (err.name === "AbortError") return;
+      console.warn("No se pudieron cargar los pedidos de Cartera:", err);
+      setError(
+        err instanceof TypeError
+          ? "No se pudo conectar con el servidor. Verifica que la API esté disponible."
+          : err.message
+      );
     } finally {
-      setCargando(false);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setCargando(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     cargarPedidos();
+    return () => requestRef.current?.abort();
   }, [cargarPedidos]);
 
   return { pedidos, cargando, error, cargarPedidos };
@@ -855,15 +888,18 @@ const PedidosPendientesCartera = () => {
   });
 
   const { auth } = useAuth();
-  const usuario = auth || {};
+  const usuario = auth ?? USUARIO_VACIO;
 
   const { pedidos, cargando, error, cargarPedidos } = usePedidos();
 
   const [columns, setColumns] = useState([]);
 
   const autorizacionCellRenderer = useMemo(
-    () => createAutorizacionCellRenderer(usuario),
-    [usuario]
+    () =>
+      createAutorizacionCellRenderer({
+        PERAUTOPED: usuario?.PERAUTOPED,
+      }),
+    [usuario?.PERAUTOPED]
   );
 
   useEffect(() => {
@@ -1159,7 +1195,7 @@ const PedidosPendientesCartera = () => {
       });
       if (comentario?.trim()) params.append("comentario", comentario);
       const response = await fetch(
-        `${Conexion.url}/pedidos/autorizar_cartera?${params.toString()}`,
+        `/internal-api/cartera/pedidos?${params.toString()}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

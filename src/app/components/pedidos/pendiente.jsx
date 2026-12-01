@@ -1,13 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import PropTypes from "prop-types";
 import { DataGrid } from "@mui/x-data-grid";
 import {
   Box,
   Paper,
   Typography,
-  CircularProgress,
   Button,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
@@ -21,6 +20,8 @@ const Pendientes = ({
   esRedireccionDesdeCrear,
   cargandoDesdeMultiplesFuentes,
   from = null,
+  estadoPedido = "",
+  active = false,
 }) => {
   const router = useRouter();
   const { auth } = useAuth();
@@ -28,6 +29,9 @@ const Pendientes = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [cargandoContenido, setCargandoContenido] = useState(false);
+  const pedidoCancelado = ["C", "CANCELADO", "ANULADO"].includes(
+    String(estadoPedido || "").trim().toUpperCase(),
+  );
 
   const columnsPendientes = [
     { field: "ARTICULO", headerName: "CODIGO", width: 90, editable: false },
@@ -153,8 +157,8 @@ const Pendientes = ({
     },
   ];
 
-  const cargarProductosPendientes = async () => {
-    if (!pedidoId) return;
+  const cargarProductosPendientes = useCallback(async () => {
+    if (!pedidoId || pedidoCancelado) return;
 
     try {
       setLoading(true);
@@ -182,13 +186,13 @@ const Pendientes = ({
       }
       setError(false);
     } catch (error) {
-      console.error("Error al cargar datos de pendientes:", error);
+      console.warn("No se pudieron cargar los artículos pendientes:", error);
       setError(true);
     } finally {
       setLoading(false);
       setCargandoContenido(false);
     }
-  };
+  }, [pedidoId, pedidoCancelado]);
 
   const crearPedidoConPendientes = async () => {
     if (!productosPendientes || productosPendientes.length === 0) {
@@ -573,10 +577,19 @@ const Pendientes = ({
   };
 
   useEffect(() => {
-    if (pedidoId && !esRedireccionDesdeCrear) {
+    if (!active || !pedidoId || esRedireccionDesdeCrear) return;
+    if (pedidoCancelado) {
+      setProductosPendientes([]);
+      setError(false);
+      setLoading(false);
+      setCargandoContenido(false);
+      return;
+    }
+
+    if (pedidoId) {
       cargarProductosPendientes();
     }
-  }, [pedidoId, esRedireccionDesdeCrear]);
+  }, [pedidoId, esRedireccionDesdeCrear, pedidoCancelado, active, cargarProductosPendientes]);
 
   const renderNoRowsOverlay = () => {
     if (loading || cargandoContenido || cargandoDesdeMultiplesFuentes) {
@@ -588,14 +601,12 @@ const Pendientes = ({
             alignItems: "center",
             justifyContent: "center",
             flexDirection: "column",
-            gap: 2,
           }}
         >
-          <CircularProgress size={40} />
-          <Typography variant="h6" sx={{ color: "#1976d2" }}>
+          <Typography variant="body2" sx={{ color: "#666" }}>
             {cargandoDesdeMultiplesFuentes
-              ? "Recuperando datos..."
-              : "Cargando artículos pendientes..."}
+              ? "Recuperando datos…"
+              : "Cargando artículos pendientes…"}
           </Typography>
         </Box>
       );
@@ -616,7 +627,9 @@ const Pendientes = ({
             fontSize: "25px",
           }}
         >
-          No hay artículos pendientes para este pedido
+          {pedidoCancelado
+            ? "El pedido está cancelado; no se consultan artículos pendientes"
+            : "No se pudieron cargar los artículos pendientes"}
         </Box>
       );
     }
@@ -675,12 +688,15 @@ const Pendientes = ({
       <DataGrid
         density="compact"
         rowHeight={44}
-        rows={loading ? [] : productosPendientes || []}
+        rows={productosPendientes || []}
         columns={columnsPendientes}
         pageSizeOptions={[20, 30, 40]}
         getRowId={(row) => row.ARTICULO}
         autoHeight
-        loading={loading || cargandoContenido || cargandoDesdeMultiplesFuentes}
+        loading={
+          (loading || cargandoContenido || cargandoDesdeMultiplesFuentes) &&
+          productosPendientes.length === 0
+        }
         initialState={{
           pagination: {
             paginationModel: { page: 0, pageSize: 20 },
@@ -757,7 +773,7 @@ const Pendientes = ({
             fontWeight: "bold",
           }}
         >
-          {loading ? <CircularProgress size={24} color="inherit" /> : "Nuevo"}
+          {loading ? "Cargando…" : "Nuevo"}
         </Button>
       </Box>
     </Paper>
@@ -769,6 +785,8 @@ Pendientes.propTypes = {
   esRedireccionDesdeCrear: PropTypes.bool,
   cargandoDesdeMultiplesFuentes: PropTypes.bool,
   from: PropTypes.string,
+  estadoPedido: PropTypes.string,
+  active: PropTypes.bool,
 };
 
 Pendientes.defaultProps = {
@@ -776,6 +794,8 @@ Pendientes.defaultProps = {
   esRedireccionDesdeCrear: false,
   cargandoDesdeMultiplesFuentes: false,
   from: null,
+  estadoPedido: "",
+  active: false,
 };
 
 export default Pendientes;

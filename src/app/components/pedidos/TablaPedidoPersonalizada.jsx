@@ -84,6 +84,7 @@ const CeldaEditable = memo(
     );
   }
 );
+CeldaEditable.displayName = "CeldaEditable";
 
 // Componente principal de la tabla
 const TablaPedidoPersonalizada = ({

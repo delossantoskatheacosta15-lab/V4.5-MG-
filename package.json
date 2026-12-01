@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "cross-env NEXT_PUBLIC_VERSION_DATE=$(git log -1 --format=%cd --date=short) next dev",
-    "build": "cross-env NEXT_PUBLIC_VERSION_DATE=$(git log -1 --format=%cd --short) next build",
+    "build": "cross-env NEXT_PUBLIC_VERSION_DATE=$(git log -1 --format=%cd --date=short) next build",
     "start": "next start",
     "lint": "next lint"
   },
@@ -29,6 +29,7 @@
     "cors": "^2.8.5",
     "date-fns": "^3.6.0",
     "dayjs": "^1.11.13",
+    "exceljs": "^4.4.0",
     "js-cookie": "^3.0.5",
     "jsbarcode": "^3.11.6",
     "jspdf": "^3.0.3",

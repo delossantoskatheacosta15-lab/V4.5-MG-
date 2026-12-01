@@ -14,6 +14,7 @@ import {
   GridDeleteIcon,
   GridToolbar,
 } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -545,7 +546,7 @@ const Cotizaciones = () => {
     const pdfBlob = pdf.output("blob");
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   const handleEliminarCotizacion = (id) => {
@@ -681,6 +682,7 @@ const Cotizaciones = () => {
                 <DataGrid
                   rows={cotizacionesFiltradas}
                   columns={columns}
+                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando}
                   initialState={{
                     pagination: {

@@ -3,6 +3,7 @@
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid2";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import BotonExcel from "@/app/hooks/useExportoExcel";
 import Banner from "../../../components/banner/Banner";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -18,7 +19,7 @@ import {
 import Swal from "sweetalert2";
 
 const columns = [
-  { field: "ARTICULO", headerName: "COD", width: 130 },
+  { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
   { field: "DESCRIPCION", headerName: "REFERENCIA", width: 700 },
   { field: "SUBLINEA", headerName: "SUBLINEA", width: 200 },
   {
@@ -89,7 +90,18 @@ const columns = [
           });
     },
   },
-  { field: "UNIDAD_EMPAQUE", headerName: "EMP", width: 100 },
+  {
+    field: "UNIDAD_EMPAQUE",
+    headerName: "UNIDAD",
+    width: 120,
+    valueFormatter: (value) => {
+      const unidad = String(value ?? "").trim();
+      const codigo = unidad.toUpperCase().replace(/[\s._-]/g, "");
+      return ["UNUND", "UND", "UN", "UNIDAD", "UNIDADES"].includes(codigo)
+        ? "Unidad"
+        : unidad;
+    },
+  },
 ];
 
 const ProductosMG = () => {
@@ -153,7 +165,7 @@ const ProductosMG = () => {
         setTotalProductos(skip + data.length + 1);
       }
     } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
+      console.warn("No se pudieron cargar los productos:", error);
       setErrorCarga(true);
       Swal.fire({
         title: "❌ Error al cargar los datos",
@@ -230,7 +242,7 @@ const ProductosMG = () => {
     <>
       <Banner />
 
-      <Box className="container">
+      <Box className="container notranslate" translate="no">
         <Box>
           <Grid2
             container
@@ -344,12 +356,13 @@ const ProductosMG = () => {
 
             <Grid2
               xs={12}
-              sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
+              sx={{ flexGrow: 1, marginBottom: 2, width: "100%", minWidth: 0 }}
             >
-              <Box sx={{ width: "100%" }}>
+              <Box sx={{ width: "100%", minWidth: 0 }}>
                 <DataGrid
                   rows={cargando ? [] : productos || []}
                   columns={columns}
+                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando}
                   getRowId={(row) => row.ARTICULO}
                   paginationMode="server"
@@ -362,9 +375,6 @@ const ProductosMG = () => {
                   sx={{
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
-                    },
-                    "& .MuiDataGrid-virtualScroller": {
-                      overflow: "hidden !important",
                     },
                     "& .MuiDataGrid-root": {
                       display: "flex",

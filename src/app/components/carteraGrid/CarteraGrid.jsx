@@ -1,9 +1,15 @@
 "use client";
 
-import { Box, Paper, CircularProgress, Typography } from "@mui/material";
+import {
+  Box,
+  Paper,
+  CircularProgress,
+  Typography,
+  Link as MuiLink,
+} from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 
-const CarteraGrid = ({ cartera, cargando, errorCarga, selectedRows }) => {
+const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows }) => {
   const fDate = (dateString) => {
     const options = {
       year: "numeric",
@@ -32,6 +38,35 @@ const CarteraGrid = ({ cartera, cargando, errorCarga, selectedRows }) => {
       headerName: "NUM DOC",
       width: 150,
       cellClassName: "autor-cell",
+      renderCell: (params) => {
+        const numeroDocumento = params.value?.toString().trim();
+        const tipoDocumento = params.row?.DOC?.toString().trim().toUpperCase();
+        const cliente = params.row?.CLIENTE;
+
+        if (!numeroDocumento || tipoDocumento !== "FAC") {
+          return numeroDocumento || "";
+        }
+
+        const query = new URLSearchParams({
+          factura: numeroDocumento,
+          tipo: "normal",
+          auto: "1",
+        });
+        if (cliente) query.set("cliente", String(cliente));
+
+        return (
+          <MuiLink
+            href={`/start/facturas/?${query.toString()}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="hover"
+            title="Abrir PDF de remisión"
+            sx={{ fontWeight: 500 }}
+          >
+            {numeroDocumento}
+          </MuiLink>
+        );
+      },
     },
     {
       field: "DIASVENC",
@@ -179,11 +214,13 @@ const CarteraGrid = ({ cartera, cargando, errorCarga, selectedRows }) => {
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: "1rem",
-                  color: "#ff0000",
-                  fontWeight: "bold",
+                  color: sinSaldo ? "#666" : "#ff0000",
+                  fontWeight: sinSaldo ? "normal" : "bold",
                 }}
               >
-                No se encontraron resultados
+                {sinSaldo
+                  ? "Este cliente no tiene saldo pendiente."
+                  : "No se encontraron resultados"}
               </Box>
             );
           },

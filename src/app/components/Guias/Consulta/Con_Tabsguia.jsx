@@ -331,6 +331,7 @@ const CeldaFacturaEditable = React.memo(
     );
   }
 );
+CeldaFacturaEditable.displayName = "CeldaFacturaEditableConsulta";
 
 // Componente para celdas editables de empaque (cantidad, descripción, kilos)
 const CeldaEmpaqueEditable = React.memo(
@@ -432,6 +433,7 @@ const CeldaEmpaqueEditable = React.memo(
     );
   }
 );
+CeldaEmpaqueEditable.displayName = "CeldaEmpaqueEditableConsulta";
 
 // Tabla de empaques con funcionalidad CRUD
 const TablaEmpaque = React.memo(
@@ -776,6 +778,7 @@ const TablaEmpaque = React.memo(
     );
   }
 );
+TablaEmpaque.displayName = "TablaEmpaqueConsulta";
 
 // Componente principal de pestañas para gestionar facturas y empaques
 const TabsGuia = React.memo(
@@ -1347,5 +1350,6 @@ const TabsGuia = React.memo(
     );
   }
 );
+TabsGuia.displayName = "TabsGuiaConsulta";
 
 export default TabsGuia;

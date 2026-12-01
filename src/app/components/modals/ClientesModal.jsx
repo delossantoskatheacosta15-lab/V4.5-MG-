@@ -80,11 +80,12 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
 
-  const conseguirClientes = async () => {
+  const conseguirClientes = useCallback(async (signal) => {
     try {
       const response = await fetch(`${Conexion.url}/clientes/listar/`, {
         method: "GET",
         headers: { "Content-Type": "application/json" },
+        signal,
       });
 
       if (!response.ok) {
@@ -94,21 +95,24 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
       setErrorCarga(false); // sin error
       return data;
     } catch (error) {
+      if (error.name === "AbortError") return [];
       console.error("❌ Error al cargar datos:", error);
       setErrorCarga(true); // marcar error
-      Swal.fire({
-        title: "❌ Error al cargar los datos iniciales",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#808080",
-        focusConfirm: true,
-        customClass: {
-          container: "swal-top",
-        },
-      });
+      if (open) {
+        Swal.fire({
+          title: "❌ Error al cargar los datos iniciales",
+          text: "Por favor, revise su conexión e intente nuevamente.",
+          icon: "error",
+          confirmButtonColor: "#808080",
+          focusConfirm: true,
+          customClass: {
+            container: "swal-top",
+          },
+        });
+      }
       return [];
     }
-  };
+  }, [open]);
 
   useEffect(() => {
     if (open) {
@@ -131,20 +135,29 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   }, [open]);
 
   useEffect(() => {
+    if (!open) return;
+
+    const controller = new AbortController();
+    let activo = true;
+    setCargando(true);
+
     const fetchClientes = async () => {
-      const datos = await conseguirClientes();
-      if (datos && datos.length > 0) {
-        setClientesFiltrados(datos);
-        setTablaClientes(datos);
-        setCargando(false);
-      } else {
-        //EVITAR DEJAR "console.log" EN PRODUCCION
-        //console.log("No se encontraron clientes");
-        setCargando(false);
-      }
+      const datos = await conseguirClientes(controller.signal);
+      if (!activo) return;
+
+      const clientes = Array.isArray(datos) ? datos : [];
+      setClientesFiltrados(clientes);
+      setTablaClientes(clientes);
+      setCargando(false);
     };
+
     fetchClientes();
-  }, []);
+
+    return () => {
+      activo = false;
+      controller.abort();
+    };
+  }, [open, conseguirClientes]);
 
   const handleChange = (e) => {
     e.preventDefault();
@@ -153,10 +166,10 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   };
 
   useEffect(() => {
-    if (!cargando && inputRef.current) {
+    if (open && !cargando && inputRef.current) {
       inputRef.current.focus();
     }
-  }, [cargando]);
+  }, [open, cargando]);
 
   // LIMPIAR CAMPO BUSQUEDA Y RETOMAR EL FOCO
   const limpiarBusqueda = () => {

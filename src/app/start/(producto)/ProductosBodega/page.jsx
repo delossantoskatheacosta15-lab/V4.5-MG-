@@ -3,8 +3,9 @@
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid2";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   Box,
   IconButton,
@@ -21,12 +22,12 @@ import {
 import Swal from "sweetalert2";
 
 const columns = [
-  { field: "ARTICULO", headerName: "COD", width: 130 },
+  { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
   { field: "DESCRIPCION", headerName: "REFERENCIA", width: 700 },
   { field: "SUBLINEA", headerName: "SUBLINEA", width: 200 },
   {
     field: "TOTAL_DISP",
-    headerName: "DISP",
+    headerName: "DISPONIBLE",
     width: 130,
     valueFormatter: (value) => {
       const dispo = Number(value).toFixed(0);
@@ -36,7 +37,7 @@ const columns = [
   },
   {
     field: "EXIST_REAL",
-    headerName: "EXIST-REAL",
+    headerName: "EXISTENCIAS",
     width: 130,
     valueFormatter: (value) => {
       const existe = Number(value).toFixed(0);
@@ -66,7 +67,7 @@ const columns = [
   },
   {
     field: "PRECIOMASIVA",
-    headerName: "MASIVA",
+    headerName: "PRECIO MAYORISTA",
     width: 130,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
@@ -92,17 +93,27 @@ const columns = [
           });
     },
   },
-  { field: "UNIDAD_EMPAQUE", headerName: "EMP", width: 100 },
+  {
+    field: "UNIDAD_EMPAQUE",
+    headerName: "UNIDAD",
+    width: 120,
+    valueFormatter: (value) => {
+      const unidad = String(value ?? "").trim();
+      const codigo = unidad.toUpperCase().replace(/[\s._-]/g, "");
+      return ["UNUND", "UND", "UN", "UNIDAD", "UNIDADES"].includes(codigo)
+        ? "Unidad"
+        : unidad;
+    },
+  },
 ];
 
 const ProductosPorBodega = () => {
-  const [bodega, setBodega] = useState("0");
+  const [bodega, setBodega] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [terminoBusqueda, setTerminoBusqueda] = useState("");
   const [productos, setProductos] = useState([]);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
-  const [selectedRows, setSelectedRows] = useState([]);
   const [totalProductos, setTotalProductos] = useState(0);
   const [paginationModel, setPaginationModel] = useState({
     page: 0,
@@ -110,9 +121,13 @@ const ProductosPorBodega = () => {
   });
 
   const inputRef = useRef(null);
+  const requestRef = useRef(null);
 
   const obtenerProductosPaginados = async (page = 0, search = "") => {
     if (!bodega) return;
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
     setCargando(true);
     setErrorCarga(false);
     try {
@@ -130,6 +145,7 @@ const ProductosPorBodega = () => {
         {
           method: "GET",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
         }
       );
 
@@ -155,6 +171,7 @@ const ProductosPorBodega = () => {
         setTotalProductos(skip + data.length + 1);
       }
     } catch (error) {
+      if (error.name === "AbortError") return;
       console.error("❌ Error al cargar datos:", error);
       setErrorCarga(true);
       Swal.fire({
@@ -168,12 +185,22 @@ const ProductosPorBodega = () => {
         },
       });
     } finally {
-      setCargando(false);
+      if (requestRef.current === controller) {
+        requestRef.current = null;
+        setCargando(false);
+      }
     }
   };
 
+  useEffect(() => () => requestRef.current?.abort(), []);
+
   useEffect(() => {
-    setPaginationModel((prev) => ({ ...prev, page: 0 }));
+    if (!bodega) {
+      return;
+    }
+    setPaginationModel((prev) =>
+      prev.page === 0 ? prev : { ...prev, page: 0 }
+    );
     setTerminoBusqueda("");
     setBusqueda("");
     obtenerProductosPaginados(0, "");
@@ -216,11 +243,13 @@ const ProductosPorBodega = () => {
     inputRef.current.focus();
   };
 
-  const handleSelection = useCallback((selectionModel) => {
-    setSelectedRows(selectionModel);
-  }, []);
-
   const handlePaginationModelChange = (newModel) => {
+    if (
+      newModel.page === paginationModel.page &&
+      newModel.pageSize === paginationModel.pageSize
+    ) {
+      return;
+    }
     setPaginationModel(newModel);
   };
 
@@ -232,7 +261,7 @@ const ProductosPorBodega = () => {
     <>
       <Banner />
 
-      <Box className="container">
+      <Box className="container notranslate" translate="no">
         <Box>
           <Grid2
             container
@@ -258,13 +287,21 @@ const ProductosPorBodega = () => {
                   variant="outlined"
                   size="small"
                 >
-                  <InputLabel id="bodega-select-label">Bodega</InputLabel>
+                  <InputLabel id="bodega-select-label" shrink>
+                    Bodega
+                  </InputLabel>
                   <Select
                     labelId="bodega-select-label"
                     value={bodega}
                     onChange={handleBodegaChange}
                     label="Bodega"
                     disabled={cargando}
+                    displayEmpty
+                    renderValue={(valorSeleccionado) =>
+                      valorSeleccionado
+                        ? `Bodega ${valorSeleccionado}`
+                        : "Selecciona una bodega"
+                    }
                   >
                     {[1, 2].map((num) => (
                       <MenuItem
@@ -371,7 +408,9 @@ const ProductosPorBodega = () => {
                 component="h2"
                 sx={{ fontWeight: "bold" }}
               >
-                PRODUCTOS BODEGA {bodega}
+                {bodega
+                  ? `Productos de la bodega ${bodega}`
+                  : "Productos por bodega"}
               </Typography>
             </Grid2>
 
@@ -381,9 +420,26 @@ const ProductosPorBodega = () => {
               sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
             >
               <Box sx={{ width: "100%" }}>
-                <DataGrid
+                {!bodega ? (
+                  <Box
+                    sx={{
+                      minHeight: 220,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      color: "text.secondary",
+                      border: "1px solid",
+                      borderColor: "divider",
+                      borderRadius: 1,
+                    }}
+                  >
+                    Selecciona una bodega para ver sus productos
+                  </Box>
+                ) : (
+                  <DataGrid
                   rows={cargando ? [] : productos}
                   columns={columns}
+                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando}
                   getRowId={(row) => row.ARTICULO}
                   paginationMode="server"
@@ -391,14 +447,10 @@ const ProductosPorBodega = () => {
                   paginationModel={paginationModel}
                   onPaginationModelChange={handlePaginationModelChange}
                   pageSizeOptions={[12, 20, 30]}
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
+                  disableRowSelectionOnClick
                   sx={{
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
-                    },
-                    "& .MuiDataGrid-virtualScroller": {
-                      overflow: "hidden !important",
                     },
                     "& .MuiDataGrid-root": {
                       display: "flex",
@@ -466,6 +518,7 @@ const ProductosPorBodega = () => {
                   autoHeight
                   disableVirtualization={true}
                 />
+                )}
               </Box>
             </Grid2>
           </Grid2>

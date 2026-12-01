@@ -601,7 +601,7 @@ const PedidosCaja = () => {
               🔍 No se encontraron resultados
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary" }}>
-              No hay productos que coincidan con "{busqueda}"
+              No hay productos que coincidan con &quot;{busqueda}&quot;
             </Typography>
             {busqueda && (
               <Button

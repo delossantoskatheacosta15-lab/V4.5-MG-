@@ -28,7 +28,6 @@ import PersonIcon from "@mui/icons-material/Person";
 import SearchIcon from "@mui/icons-material/Search";
 import ReceiptIcon from "@mui/icons-material/Receipt"; // Nuevo ícono para el título
 import { useEffect, useState, useMemo } from "react";
-import { Conexion } from "@/conexion";
 
 import ConfirmarAutorizacionModal from "./ConfirmarAutorizacionModal";
 
@@ -140,7 +139,7 @@ const ModalDetalleCartera = ({
       setErrorApi(null);
       try {
         const response = await fetch(
-          `${Conexion.url}/clientes/listar/${clienteData.cliente}`
+          `/api/clientes/listar/${clienteData.cliente}`
         );
         if (!response.ok) {
           throw new Error(`Error HTTP: ${response.status}`);
@@ -364,9 +363,7 @@ const ModalDetalleCartera = ({
       if (comentario && comentario.trim()) {
         params.append("comentario", comentario);
       }
-      const url = `${
-        Conexion.url
-      }/pedidos/autorizar_cartera?${params.toString()}`;
+      const url = `/api/pedidos/autorizar_cartera?${params.toString()}`;
       const response = await fetch(url, { method: "POST" });
       if (!response.ok) {
         throw new Error(`Error ${response.status}: ${response.statusText}`);

@@ -5,6 +5,7 @@ import { Conexion } from "@/conexion";
 import EditIcon from "@mui/icons-material/Edit";
 import Grid2 from "@mui/material/Grid2";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -57,7 +58,7 @@ const RegistroEmpaque = ({ onClose }) => {
 
     try {
       setCargando(true);
-      const response = await fetch(`${Conexion.url}/guias/tipo_empaque/`, {
+      const response = await fetch("/internal-api/guias/tipo_empaque/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -166,7 +167,7 @@ const ActualizarEmpaque = ({ empaque, onClose }) => {
     try {
       setCargando(true);
       const response = await fetch(
-        `${Conexion.url}/guias/tipo_empaque/${formData.idtipoempaque}`,
+        `/internal-api/guias/tipo_empaque/${formData.idtipoempaque}`,
         {
           method: "PUT",
           headers: {
@@ -281,7 +282,7 @@ function TipoEmpaque() {
 
     try {
       setCargando(true);
-      const response = await fetch(`${Conexion.url}/guias/tipo_empaque/`, {
+      const response = await fetch("/internal-api/guias/tipo_empaque/", {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -425,9 +426,13 @@ function TipoEmpaque() {
     }
   }, []);
 
-  const handlePaginationModelChange = (newModel) => {
-    setPaginationModel(newModel);
-  };
+  const handlePaginationModelChange = useCallback((newModel) => {
+    // DataGrid puede emitir el primer cambio de paginación durante su montaje.
+    // En ese momento el componente padre todavía no debe actualizar estado.
+    if (isMounted.current) {
+      setPaginationModel(newModel);
+    }
+  }, []);
 
   const columns = [
     {
@@ -647,6 +652,7 @@ function TipoEmpaque() {
                 <DataGrid
                   rows={empaques}
                   columns={columns}
+                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando}
                   disableRowSelectionOnClick
                   pagination

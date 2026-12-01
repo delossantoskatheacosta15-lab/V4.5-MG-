@@ -17,13 +17,13 @@ export const metadata = {
     template: '%s | MG', // El %s será reemplazado por el título de la página
     default: 'MG-LOCAL-WEB', // Lo que sale si la página no tiene título
   },
-  description: 'Descripción global de mi sitio',
+  description: 'Sistema interno de gestión de pedidos y operaciones de Miguel Gómez y Cía.',
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
-      lang="en"
+      lang="es"
       style={{ height: "100%" }}
     >
       <body

@@ -207,6 +207,7 @@ const DialogoCancelarEdicion = React.memo(
     );
   }
 );
+DialogoCancelarEdicion.displayName = "DialogoCancelarEdicion";
 
 // Componente de paginación reutilizable para el modal de búsqueda
 const PaginacionModal = React.memo(
@@ -314,6 +315,7 @@ const PaginacionModal = React.memo(
     );
   }
 );
+PaginacionModal.displayName = "PaginacionModal";
 
 // Componente principal del encabezado de guía con funcionalidades de búsqueda y edición
 const EncabezadoGuia = forwardRef(

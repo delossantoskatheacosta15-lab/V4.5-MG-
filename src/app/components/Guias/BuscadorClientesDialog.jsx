@@ -116,7 +116,7 @@ const BuscadorClientesDialog = React.memo(
           ) : clientesFiltrados.length === 0 && terminoBusqueda ? (
             // ↓ ESTADO: NO HAY RESULTADOS - Muestra alerta de advertencia
             <Alert severity="warning" sx={{ mb: 2 }}>
-              No se encontraron clientes que coincidan con "{terminoBusqueda}"
+              No se encontraron clientes que coincidan con &quot;{terminoBusqueda}&quot;
             </Alert>
           ) : (
             <Box sx={{ maxHeight: 400, overflow: "auto" }}>
@@ -269,4 +269,5 @@ const BuscadorClientesDialog = React.memo(
     );
   }
 );
+BuscadorClientesDialog.displayName = "BuscadorClientesDialog";
 export default BuscadorClientesDialog;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Grid2 from "@mui/material/Grid2";
 import {
   Box,
@@ -12,6 +12,7 @@ import {
   CircularProgress,
 } from "@mui/material";
 import { DataGrid, GridClearIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import EditIcon from "@mui/icons-material/Edit";
 import Swal from "sweetalert2";
 import Banner from "@/app/components/banner/Banner";
@@ -22,10 +23,10 @@ import GuiasModal from "@/app/components/modals/GuiasModal";
 function ConsultarGestion() {
   const [cargando, setCargando] = useState(true);
   const [pedidosAsignados, setPedidosAsignados] = useState([]);
-  const [pedidosFiltrados, setPedidosFiltrados] = useState([]);
   const [errorCarga, setErrorCarga] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [busqueda, setBusqueda] = useState("");
+  const [busquedaAplicada, setBusquedaAplicada] = useState("");
   const [pedidoSeleccionado, setPedidoSeleccionado] = useState(null); // 🆕 Pedido que se edita
   const [autoOpen, setAutoOpen] = useState(false); // 🆕 Control de apertura modal
   const [empleados, setEmpleados] = useState([]); // 🧑‍💼 Lista empleados
@@ -41,7 +42,6 @@ function ConsultarGestion() {
 
       const data = await res.json();
       setPedidosAsignados(data);
-      setPedidosFiltrados(data);
       setErrorCarga(false);
     } catch (err) {
       console.error("❌ Error al cargar las asignaciones:", err);
@@ -82,21 +82,24 @@ function ConsultarGestion() {
     }
   }, [cargando]);
 
-  // 🔍 Filtrado por búsqueda
+  // Espera a que el usuario termine de escribir antes de filtrar listas grandes.
   useEffect(() => {
+    const timer = setTimeout(() => setBusquedaAplicada(busqueda), 250);
+    return () => clearTimeout(timer);
+  }, [busqueda]);
+
+  // El conjunto puede contener muchas gestiones; el filtrado se calcula solo
+  // cuando cambia la búsqueda aplicada o se recargan los datos.
+  const pedidosFiltrados = useMemo(() => {
     const quitarTildes = (texto) =>
       texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-    const palabras = quitarTildes(busqueda.toLowerCase())
-      .split(" ")
+    const palabras = quitarTildes(busquedaAplicada.toLowerCase())
+      .split(/\s+/)
       .filter(Boolean);
 
-    if (palabras.length === 0) {
-      setPedidosFiltrados(pedidosAsignados);
-      return;
-    }
+    if (palabras.length === 0) return pedidosAsignados;
 
-    const resultados = pedidosAsignados.filter((pedido) => {
+    return pedidosAsignados.filter((pedido) => {
       const texto = quitarTildes(
         Object.values(pedido)
           .filter(
@@ -107,9 +110,7 @@ function ConsultarGestion() {
       );
       return palabras.every((palabra) => texto.includes(palabra));
     });
-
-    setPedidosFiltrados(resultados);
-  }, [busqueda, pedidosAsignados]);
+  }, [busquedaAplicada, pedidosAsignados]);
 
   // 📅 Formateo fecha
   const fDate = (value) => {
@@ -173,10 +174,14 @@ function ConsultarGestion() {
     },
   ];
 
-  const rows = pedidosFiltrados.map((item, index) => ({
-    id: item.ID ?? `temp-${index}`,
-    ...item,
-  }));
+  const rows = useMemo(
+    () =>
+      pedidosFiltrados.map((item, index) => ({
+        ...item,
+        id: item.ID ?? `temp-${index}`,
+      })),
+    [pedidosFiltrados]
+  );
 
   // 🟢 Al actualizar, recargar tabla y enfocar búsqueda
   const handleUpdated = async (pedidoActualizado) => {
@@ -281,6 +286,7 @@ function ConsultarGestion() {
                   rows={cargando ? [] : rows || []}
                   columns={columns}
                   loading={cargando}
+                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   initialState={{
                     sorting: { sortModel: [{ field: "ID", sort: "desc" }] },
                     pagination: { paginationModel: { page: 0, pageSize: 12 } },
@@ -360,7 +366,6 @@ function ConsultarGestion() {
                   }}
                   // 🔹 Propiedades para comportamiento responsive
                   autoHeight
-                  disableVirtualization={true}
                 />
               </Box>
             </Box>

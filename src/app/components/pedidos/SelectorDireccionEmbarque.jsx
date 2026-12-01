@@ -228,7 +228,7 @@ const SelectorDireccionEmbarque = ({
               {direccionesFiltradas.length === 0 ? (
                 <Box sx={{ p: 2, textAlign: "center" }}>
                   <Typography color="text.secondary" variant="body2">
-                    No hay direcciones que coincidan con "{textoBusqueda}"
+                    No hay direcciones que coincidan con &quot;{textoBusqueda}&quot;
                   </Typography>
                 </Box>
               ) : (

@@ -100,7 +100,9 @@ function Login() {
     } catch (error) {
       setError(true);
       setOpenE(true);
-      console.error("Error en la pagina Iniciar Sesión", error);
+      // El fallo de red ya se muestra en el formulario; console.error provoca
+      // un overlay de error de desarrollo aunque la excepción esté controlada.
+      console.warn("No se pudo conectar para iniciar sesión:", error.message);
     }
   };
 

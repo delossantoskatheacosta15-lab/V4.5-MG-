@@ -2,7 +2,6 @@
 
 import React from "react";
 import PropTypes from "prop-types";
-import { Conexion } from "@/conexion";
 import Grid from "@mui/material/Grid2";
 import { DataGrid } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
@@ -151,7 +150,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
   // Obtiene encabezado adicional del pedido desde un endpoint específico
   const obtenerEncabezadoPedido = async (pedidoId) => {
     try {
-      const res = await fetch(`${Conexion.url}/pedidos/encabezado/${pedidoId}`);
+      const res = await fetch(`/api/pedidos/encabezado/${pedidoId}`);
       if (!res.ok) return null;
       return await res.json();
     } catch {
@@ -192,7 +191,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
     if (!pedidoId) return;
     try {
       setCargandoImpresion(true);
-      const res = await fetch(`${Conexion.url}/pedidos/imprimir/${pedidoId}`);
+      const res = await fetch(`/api/pedidos/imprimir/${pedidoId}`);
       if (res.ok) {
         const data = await res.json();
         setDatosImpresion(Array.isArray(data) ? data : [data]);
@@ -212,7 +211,7 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
     if (!codigoCliente) return;
     try {
       const res = await fetch(
-        `${Conexion.url}/clientes/listar/${codigoCliente}`
+        `/api/clientes/listar/${codigoCliente}`
       );
       if (res.ok) {
         const [clienteInfo] = await res.json();

@@ -57,7 +57,7 @@ const PedidosSinArticulosMovil = () => {
     setErrorCarga(false);
     try {
       const response = await fetch(
-        `${Conexion.url}/pedidos/informes/auditoria_pedidos_sin_articulos_movil`,
+        "/internal-api/pedidos/informes/auditoria_pedidos_sin_articulos_movil",
         {
           method: "GET",
           headers: { "Content-Type": "application/json" },

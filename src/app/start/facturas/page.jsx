@@ -2,7 +2,7 @@
 import "jspdf-autotable";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useForm } from "@/app/hooks/useForm";
 import Banner from "@/app/components/banner/Banner";
 import generarFacturaDIAN from "@/app/components/facturasGrid/DIANfactura";
@@ -19,7 +19,6 @@ import {
 import { GridCloseIcon } from "@mui/x-data-grid";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
-import { Conexion } from "@/conexion";
 
 const noExiste = () => {
   Swal.fire({
@@ -34,10 +33,12 @@ const noExiste = () => {
   });
 };
 
-const errorCarga = () => {
+const errorCarga = (mensaje) => {
   Swal.fire({
     title: "❌ Error al cargar los datos",
-    text: "No se pudieron cargar los datos. Por favor, revise su conexión e intente nuevamente.",
+    text:
+      mensaje ||
+      "No se pudieron cargar los datos. Por favor, revise su conexión e intente nuevamente.",
     icon: "error",
     confirmButtonColor: "#808080",
     focusConfirm: true,
@@ -47,16 +48,12 @@ const errorCarga = () => {
   });
 };
 
-const obtenerFactura = async (factura_) => {
+const obtenerFactura = async (factura_, cliente) => {
   try {
+    const query = cliente ? `?cliente=${encodeURIComponent(cliente)}` : "";
     const response = await fetch(
-      `${Conexion.url}/clientes/factura_electronica/${factura_}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      }
+      `/internal-api/clientes/factura_electronica/${encodeURIComponent(factura_)}${query}`,
+      { cache: "no-store" },
     );
 
     if (!response.ok) {
@@ -65,7 +62,7 @@ const obtenerFactura = async (factura_) => {
 
     return await response.json();
   } catch (error) {
-    console.error("Error en obtenerFactura:", error);
+    console.warn("No se pudieron cargar los datos para el PDF:", error);
     throw error;
   }
 };
@@ -105,7 +102,7 @@ const calcularFechaVencimiento = (fechaExpedicion, diasNeto) => {
 
 const Factura = () => {
   const [fac, setFac] = useState(null);
-  const { form, changed } = useForm({});
+  const { form, changed, setForm } = useForm({});
   const [totales, setTotales] = useState({});
   const [productos, setProductos] = useState([]);
   const [fecha] = useState(format(new Date(), "dd/MM/yyyy HH:mm:ss"));
@@ -113,6 +110,8 @@ const Factura = () => {
   const [tipoPDF, setTipoPDF] = useState("");
   const [cargandoRemision, setCargandoRemision] = useState(false);
   const [cargandoDIAN, setCargandoDIAN] = useState(false);
+  const autoPdfRef = useRef(false);
+  const autoFacturaProcesadaRef = useRef(false);
 
   const limpiarFactura = () => {
     changed({ target: { name: "factura", value: "" } });
@@ -121,8 +120,8 @@ const Factura = () => {
     }, 0);
   };
 
-  const buscarFactura = async (tipo = "normal") => {
-    const factura_ = form.factura;
+  const buscarFactura = useCallback(async (tipo = "normal", numeroFactura, cliente) => {
+    const factura_ = numeroFactura ?? form.factura;
 
     if (!factura_ || factura_.trim() === "") {
       Swal.fire({
@@ -142,7 +141,7 @@ const Factura = () => {
     }
 
     try {
-      const datos = await obtenerFactura(factura_);
+      const datos = await obtenerFactura(factura_, cliente);
 
       if (!datos || (Array.isArray(datos) && datos.length === 0)) {
         noExiste();
@@ -283,13 +282,48 @@ const Factura = () => {
 
       setTipoPDF(tipo);
     } catch (error) {
-      console.error("Error al realizar la petición:", error);
-      errorCarga();
+      console.warn("No se pudo generar el PDF de la factura:", error);
+      errorCarga(error.message);
       // Limpiar ambos estados de carga en caso de error
       setCargandoRemision(false);
       setCargandoDIAN(false);
     }
-  };
+  }, [form.factura]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const facturaAutomatica = params.get("factura")?.trim();
+    const tipo = params.get("tipo") || "normal";
+    let cliente = params.get("cliente")?.trim();
+
+    if (!cliente) {
+      try {
+        const clienteGuardado = JSON.parse(
+          localStorage.getItem("clienteTemp") || "null",
+        );
+        const datosCliente = Array.isArray(clienteGuardado)
+          ? clienteGuardado[0]
+          : clienteGuardado;
+        cliente = datosCliente?.CLIENTE?.toString().trim() || "";
+      } catch {
+        cliente = "";
+      }
+    }
+
+    if (
+      !facturaAutomatica ||
+      params.get("auto") !== "1" ||
+      !["normal", "dian"].includes(tipo) ||
+      autoFacturaProcesadaRef.current
+    ) {
+      return;
+    }
+
+    autoFacturaProcesadaRef.current = true;
+    autoPdfRef.current = true;
+    setForm((prev) => ({ ...prev, factura: facturaAutomatica }));
+    void buscarFactura(tipo, facturaAutomatica, cliente);
+  }, [buscarFactura, setForm]);
 
   useEffect(() => {
     if (fac && productos.length > 0 && tipoPDF) {
@@ -367,10 +401,19 @@ const Factura = () => {
         ).toString(),
       };
 
+      const abrirEnEstaPestana = autoPdfRef.current;
+      autoPdfRef.current = false;
+
       if (tipoPDF === "normal") {
-        generarPDF(clienteCompleto, facConInfo);
+        generarPDF(clienteCompleto, facConInfo, abrirEnEstaPestana);
       } else if (tipoPDF === "dian") {
-        generarFacturaDIAN(facConInfo, productos, totales, clienteCompleto);
+        generarFacturaDIAN(
+          facConInfo,
+          productos,
+          totales,
+          clienteCompleto,
+          abrirEnEstaPestana,
+        );
       }
 
       // Limpiar estados
@@ -384,7 +427,7 @@ const Factura = () => {
   }, [fac, productos, tipoPDF]);
 
   // FUNCIÓN GENERARPDF CON BORDES SUAVES
-  const generarPDF = (clienteDatos, facInfo) => {
+  const generarPDF = (clienteDatos, facInfo, abrirEnEstaPestana = false) => {
     const pdf = new jsPDF("portrait", "pt", "letter");
 
     // ESTABLECER FUENTE SORA AL INICIO
@@ -454,7 +497,7 @@ const Factura = () => {
       // FORZAR FUENTE SORA EN TODO EL ENCABEZADO
       pdf.setFont("Sora");
 
-      pdf.setFontSize(7);
+      pdf.setFontSize(8);
       pdf.text(
         "Calle 100 Sur #45-345, Bodega 105, La Estrella - Antioquia. Tel: (604) 604 3380 - 320 350 9705",
         115,
@@ -471,7 +514,7 @@ const Factura = () => {
       pdf.setFontSize(12);
       pdf.text(`REMISIÓN N°:   ${facInfo.FACTURA}`, 350, 45);
 
-      pdf.setFontSize(7);
+      pdf.setFontSize(8);
       pdf.text(` ${fechaFormateada}`, 388, 62);
 
       pdf.setFontSize(9);
@@ -479,7 +522,7 @@ const Factura = () => {
       pdf.text("MIGUEL GÓMEZ Y CÍA S.A.S", 25, 62);
       pdf.text("NIT: 890.900.137-1", 47, 74);
 
-      pdf.setFontSize(7);
+      pdf.setFontSize(8);
       pdf.text(`CLIENTE:    ${clienteDatos?.NOMBREALIAS || ""}`, 12, 105);
       pdf.text(`NIT/CEDULA:    ${clienteDatos?.CLIENTE || ""}`, 12, 118);
       pdf.text(`TEL:    ${clienteDatos?.TELEFONO1 || "N/D"}`, 300, 118);
@@ -660,8 +703,12 @@ const Factura = () => {
     agregarContenido();
     const pdfBlob = pdf.output("blob");
     const url = URL.createObjectURL(pdfBlob);
-    window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    if (abrirEnEstaPestana) {
+      window.location.replace(url);
+    } else {
+      window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }
   };
 
   return (

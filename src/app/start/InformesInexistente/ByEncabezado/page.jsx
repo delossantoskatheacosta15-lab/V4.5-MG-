@@ -3,19 +3,20 @@
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid2";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
+  Alert,
   Box,
   IconButton,
   InputAdornment,
   TextField,
   Typography,
-  CircularProgress,
   Button,
   Tooltip,
+  NoSsr,
 } from "@mui/material";
-import Swal from "sweetalert2";
 import { useRouter } from "next/navigation";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -48,33 +49,105 @@ const columns = [
   },
 ];
 
+const normalizarTexto = (texto) =>
+  String(texto ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+const MensajeSinPedidos = ({ loading, message, error }) => {
+  const texto = loading ? "Consultando pedidos…" : message;
+  if (!texto) return null;
+
+  return (
+    <Box
+      role={loading ? "status" : undefined}
+      aria-live={loading ? "polite" : undefined}
+      sx={{
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Typography
+        variant="body1"
+        color={error ? "error.main" : "text.secondary"}
+        fontWeight={loading ? 400 : 600}
+      >
+        {texto}
+      </Typography>
+    </Box>
+  );
+};
+
+const getPedidoRowId = (row) =>
+  row.NUMPED || `${row.FECHA}-${row.FKId_clientes}`;
+
+const gridInitialState = {
+  pagination: {
+    paginationModel: { page: 0, pageSize: 12 },
+  },
+};
+
+const gridSx = {
+  "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
+  "& .MuiDataGrid-root": { display: "flex", flexDirection: "column" },
+  "& .MuiDataGrid-columnHeaders": { backgroundColor: "#f5f7fa" },
+  "& .existe-si": { color: "green", fontWeight: "bold" },
+  "& .existe-no": { color: "red", fontWeight: "bold" },
+};
+
+const gridSlots = {
+  toolbar: GridToolbar,
+  noRowsOverlay: MensajeSinPedidos,
+};
+
+let solicitudPedidosEnCurso = null;
+
+const solicitarPedidosAuditoria = () => {
+  if (!solicitudPedidosEnCurso) {
+    solicitudPedidosEnCurso = fetch(
+      "/internal-api/pedidos/informes/auditoria_pedidos_sin_subir_movil",
+      { method: "GET" },
+    )
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`El servidor respondió HTTP ${response.status}.`);
+        }
+        return response.json();
+      })
+      .finally(() => {
+        solicitudPedidosEnCurso = null;
+      });
+  }
+
+  return solicitudPedidosEnCurso;
+};
+
 const PedidosSinSubirMovil = () => {
   const router = useRouter(); // 👈 NUEVO
 
   const [busqueda, setBusqueda] = useState("");
+  const [busquedaAplicada, setBusquedaAplicada] = useState("");
   const [pedidos, setPedidos] = useState([]);
-  const [pedidosFiltrados, setPedidosFiltrados] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
-  const [selectedRows, setSelectedRows] = useState([]);
+  const [mensajeError, setMensajeError] = useState("");
 
   const inputRef = useRef(null);
+  const montadoRef = useRef(false);
+  const idSolicitudRef = useRef(0);
 
-  const obtenerPedidos = async () => {
+  const obtenerPedidos = useCallback(async () => {
+    if (!montadoRef.current) return;
+    const idSolicitud = ++idSolicitudRef.current;
     setCargando(true);
     setErrorCarga(false);
+    setMensajeError("");
     try {
-      const response = await fetch(
-        `${Conexion.url}/pedidos/informes/auditoria_pedidos_sin_subir_movil`,
-        {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-
-      if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
-
-      const result = await response.json();
+      const result = await solicitarPedidosAuditoria();
+      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
 
       let data = [];
       if (Array.isArray(result)) {
@@ -89,28 +162,31 @@ const PedidosSinSubirMovil = () => {
       }
 
       setPedidos(data);
-      setPedidosFiltrados(data);
     } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
+      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
+      // Evita que el overlay de errores de Next.js trate un fallo HTTP
+      // controlado como una excepción de desarrollo no manejada.
+      console.warn("No se pudieron cargar los pedidos:", error.message);
       setErrorCarga(true);
-      Swal.fire({
-        title: "❌ Error al cargar los datos",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#808080",
-        focusConfirm: true,
-        customClass: {
-          container: "swal-top",
-        },
-      });
+      setMensajeError(
+        `${error.message} Intente actualizar la tabla; si continúa, informe al equipo de sistemas.`,
+      );
     } finally {
-      setCargando(false);
+      if (montadoRef.current && idSolicitud === idSolicitudRef.current) {
+        setCargando(false);
+      }
     }
-  };
+  }, []);
 
   useEffect(() => {
+    montadoRef.current = true;
     obtenerPedidos();
-  }, []);
+
+    return () => {
+      montadoRef.current = false;
+      idSolicitudRef.current += 1;
+    };
+  }, [obtenerPedidos]);
 
   useEffect(() => {
     if (!cargando && inputRef.current) {
@@ -119,27 +195,20 @@ const PedidosSinSubirMovil = () => {
   }, [cargando]);
 
   useEffect(() => {
-    if (!busqueda.trim()) {
-      setPedidosFiltrados(pedidos);
-      return;
-    }
+    const timer = setTimeout(() => setBusquedaAplicada(busqueda), 250);
+    return () => clearTimeout(timer);
+  }, [busqueda]);
 
-    const termino = busqueda
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    const filtrados = pedidos.filter((pedido) => {
-      return Object.values(pedido).some((valor) => {
-        if (valor === null || valor === undefined) return false;
-        const texto = String(valor)
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "");
-        return texto.includes(termino);
-      });
-    });
-    setPedidosFiltrados(filtrados);
-  }, [busqueda, pedidos]);
+  const pedidosFiltrados = useMemo(() => {
+    const termino = normalizarTexto(busquedaAplicada.trim());
+    if (!termino) return pedidos;
+
+    return pedidos.filter((pedido) =>
+      Object.values(pedido).some((valor) =>
+        normalizarTexto(valor).includes(termino),
+      ),
+    );
+  }, [busquedaAplicada, pedidos]);
 
   const handleChange = (e) => {
     setBusqueda(e.target.value);
@@ -147,46 +216,33 @@ const PedidosSinSubirMovil = () => {
 
   const handleClear = () => {
     setBusqueda("");
-    inputRef.current.focus();
+    inputRef.current?.focus();
   };
 
-  const handleSelection = useCallback((selectionModel) => {
-    setSelectedRows(selectionModel);
-  }, []);
-
   const getOverlayContent = () => {
-    if (cargando) {
-      return {
-        mensaje: "Cargando pedidos...",
-        color: "#000000",
-        icono: <CircularProgress size={40} />,
-      };
-    }
     if (errorCarga) {
-      return {
-        mensaje: "Error de conexión. No se cargaron los datos",
-        color: "#ff0000",
-        icono: null,
-      };
+      return { mensaje: mensajeError || "No se pudieron cargar los pedidos." };
     }
     if (pedidos.length === 0) {
-      return {
-        mensaje: "Actualmente todo está OK",
-        color: "#000000",
-        icono: null,
-      };
+      return { mensaje: "No hay pedidos pendientes. Todo está al día." };
     }
     if (pedidosFiltrados.length === 0) {
-      return {
-        mensaje: "No se encontraron resultados",
-        color: "#ff0000",
-        icono: null,
-      };
+      return { mensaje: "No se encontraron pedidos para esta búsqueda." };
     }
     return null;
   };
 
   const overlay = getOverlayContent();
+  const gridSlotProps = useMemo(
+    () => ({
+      noRowsOverlay: {
+        loading: cargando && pedidos.length === 0,
+        message: overlay?.mensaje,
+        error: errorCarga,
+      },
+    }),
+    [cargando, pedidos.length, overlay?.mensaje, errorCarga],
+  );
 
   return (
     <>
@@ -249,7 +305,7 @@ const PedidosSinSubirMovil = () => {
                         wordBreak: "break-word",
                       }}
                     >
-                      {cargando ? "Cargando..." : "Actualizar"}
+                      {cargando ? "CARGANDO..." : "Actualizar"}
                     </Button>
                   </Grid2>
 
@@ -287,15 +343,15 @@ const PedidosSinSubirMovil = () => {
                 <TextField
                   variant="outlined"
                   label="Buscar..."
+                  placeholder="Pedido, cliente o estado"
                   value={busqueda}
                   onChange={handleChange}
                   fullWidth
                   autoFocus
-                  disabled={cargando}
                   inputRef={inputRef}
                   size="small"
                   InputProps={{
-                    endAdornment: busqueda && !cargando && (
+                    endAdornment: busqueda && (
                       <InputAdornment position="end">
                         <IconButton
                           aria-label="Limpiar búsqueda"
@@ -316,86 +372,42 @@ const PedidosSinSubirMovil = () => {
               sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
             >
               <Box sx={{ width: "100%", minHeight: "400px" }}>
-                <DataGrid
-                  rows={cargando ? [] : pedidosFiltrados}
-                  columns={columns}
-                  loading={cargando}
-                  getRowId={(row) =>
-                    row.NUMPED || `${row.FECHA}-${row.FKId_clientes}`
+                {errorCarga && pedidos.length > 0 && (
+                  <Alert severity="warning" sx={{ mb: 1 }}>
+                    No se pudo actualizar la información. Se conservan los
+                    últimos datos cargados. {mensajeError}
+                  </Alert>
+                )}
+                <NoSsr
+                  fallback={
+                    <Box
+                      role="status"
+                      aria-live="polite"
+                      sx={{
+                        minHeight: 400,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Typography variant="body1" color="text.secondary">
+                        Consultando pedidos…
+                      </Typography>
+                    </Box>
                   }
-                  initialState={{
-                    pagination: {
-                      paginationModel: { page: 0, pageSize: 12 },
-                    },
-                  }}
-                  pageSizeOptions={[12, 20, 30]}
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
-                  sx={{
-                    "& .MuiDataGrid-columnHeaderTitle": {
-                      fontWeight: "bold",
-                    },
-                    "& .MuiDataGrid-root": {
-                      display: "flex",
-                      flexDirection: "column",
-                    },
-                    "& .existe-si": {
-                      color: "green",
-                      fontWeight: "bold",
-                    },
-                    "& .existe-no": {
-                      color: "red",
-                      fontWeight: "bold",
-                    },
-                  }}
-                  slots={{
-                    toolbar: GridToolbar,
-                    loadingOverlay: () => (
-                      <Box
-                        sx={{
-                          height: "100%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexDirection: "column",
-                          gap: 2,
-                          bgcolor: "rgba(255,255,255,0.8)",
-                        }}
-                      >
-                        <CircularProgress size={40} />
-                        <Typography
-                          variant="h6"
-                          sx={{ color: "#1976d2" }}
-                        >
-                          Cargando pedidos...
-                        </Typography>
-                      </Box>
-                    ),
-                    noRowsOverlay: () => {
-                      if (!overlay) return null;
-                      return (
-                        <Box
-                          sx={{
-                            height: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexDirection: "column",
-                            gap: 2,
-                          }}
-                        >
-                          {overlay.icono}
-                          <Typography
-                            variant="h6"
-                            sx={{ color: overlay.color, fontWeight: "bold" }}
-                          >
-                            {overlay.mensaje}
-                          </Typography>
-                        </Box>
-                      );
-                    },
-                  }}
-                />
+                >
+                  <DataGrid
+                    rows={pedidosFiltrados}
+                    columns={columns}
+                    getRowId={getPedidoRowId}
+                    initialState={gridInitialState}
+                    pageSizeOptions={[12, 20, 30]}
+                    localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+                    sx={gridSx}
+                    slots={gridSlots}
+                    slotProps={gridSlotProps}
+                  />
+                </NoSsr>
               </Box>
             </Grid2>
           </Grid2>

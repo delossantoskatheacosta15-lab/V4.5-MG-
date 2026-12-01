@@ -854,7 +854,7 @@ const CrearCotizacion = () => {
     const pdfBlob = pdf.output("blob");
     const url = URL.createObjectURL(pdfBlob);
     window.open(url, "_blank");
-    setTimeout(() => URL.revokeObjectURL(url), 100);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   const verificarClienteMorosoInactivo = async (codigoCliente, clienteData) => {
@@ -1247,7 +1247,7 @@ const CrearCotizacion = () => {
                       Aún no se han agregado productos.
                     </Typography>
                     <Typography variant="body1">
-                      Usa el botón "Agregar Productos" para comenzar.
+                      Usa el botón &quot;Agregar Productos&quot; para comenzar.
                     </Typography>
                     <Button
                       title="Seleccionar Productos"

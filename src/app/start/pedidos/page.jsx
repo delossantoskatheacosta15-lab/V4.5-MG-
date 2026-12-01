@@ -8,6 +8,7 @@ import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef, useMemo } from "react";
 import {
   Box,
@@ -17,7 +18,7 @@ import {
   TextField,
   Typography,
   useMediaQuery,
-  CircularProgress,
+  LinearProgress,
   Paper,
   Menu,
   MenuItem,
@@ -135,8 +136,17 @@ const Pedidos = () => {
   });
   const abortControllerRef = useRef(null);
   const loadingRef = useRef(false);
+  const mountedRef = useRef(false);
   const [initialParamsProcessed, setInitialParamsProcessed] = useState(false);
   const searchParams = useSearchParams();
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     const filtroParam = searchParams.get("filtro");
@@ -356,6 +366,9 @@ const Pedidos = () => {
   };
 
   const handlePaginationModelChange = (newModel) => {
+    // DataGrid puede emitir el modelo inicial durante su montaje.
+    // Evita actualizar el estado del padre antes de que la página esté montada.
+    if (!mountedRef.current) return;
     setPaginationModel(newModel);
 
     const lastIndexNeeded = (newModel.page + 1) * newModel.pageSize - 1;
@@ -370,6 +383,10 @@ const Pedidos = () => {
 
   const handleSelection = useCallback(
     async (selectionModel) => {
+      // DataGrid puede emitir un cambio de selección mientras se está montando.
+      // En ese momento no actualizamos estado ni iniciamos la carga del pedido.
+      if (!mountedRef.current) return;
+
       setSelectedRows(selectionModel);
       if (selectionModel.length > 0) {
         const pedidoSeleccionado = allOrders.find(
@@ -390,8 +407,18 @@ const Pedidos = () => {
               `${Conexion.url}/pedidos/encabezado/${pedidoSeleccionado.PEDIDO}`,
             );
 
+            // El usuario pudo salir de esta pantalla mientras respondía el servidor.
+            if (!mountedRef.current) {
+              Swal.close();
+              return;
+            }
+
             if (response.ok) {
               const encabezadoCompleto = await response.json();
+              if (!mountedRef.current) {
+                Swal.close();
+                return;
+              }
               const pedidoCompleto = {
                 ...pedidoSeleccionado,
                 ...encabezadoCompleto,
@@ -672,6 +699,7 @@ const Pedidos = () => {
                       : filteredOrders
                   }
                   columns={columns}
+                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando && filteredOrders.length === 0}
                   paginationModel={paginationModel}
                   onPaginationModelChange={handlePaginationModelChange}
@@ -714,8 +742,20 @@ const Pedidos = () => {
                               gap: 2,
                             }}
                           >
-                            <CircularProgress size={40} />
-                            <Typography variant="h6" sx={{ color: "#1976d2" }}>
+                            <LinearProgress
+                              sx={{
+                                width: 240,
+                                maxWidth: "70%",
+                                height: 5,
+                                borderRadius: 4,
+                                bgcolor: "#e0f2f1",
+                                "& .MuiLinearProgress-bar": {
+                                  bgcolor: "#008577",
+                                  borderRadius: 4,
+                                },
+                              }}
+                            />
+                            <Typography variant="body1" sx={{ color: "#546e7a" }}>
                               Cargando pedidos...
                             </Typography>
                           </Box>
@@ -757,9 +797,22 @@ const Pedidos = () => {
                   autoHeight
                 />
                 {cargando && filteredOrders.length > 0 && (
-                  <Box sx={{ display: "flex", justifyContent: "center", p: 1 }}>
-                    <CircularProgress size={24} />
-                    <Typography variant="body2" sx={{ ml: 1 }}>
+                  <Box sx={{ px: 2, py: 1.5 }}>
+                    <LinearProgress
+                      sx={{
+                        height: 3,
+                        borderRadius: 3,
+                        bgcolor: "#e0f2f1",
+                        "& .MuiLinearProgress-bar": {
+                          bgcolor: "#008577",
+                          borderRadius: 3,
+                        },
+                      }}
+                    />
+                    <Typography
+                      variant="caption"
+                      sx={{ display: "block", textAlign: "center", mt: 0.75, color: "#546e7a" }}
+                    >
                       Cargando más pedidos...
                     </Typography>
                   </Box>

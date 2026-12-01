@@ -1,10 +1,23 @@
 "use client";
 
-import { Box, Paper, CircularProgress, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Paper,
+  Typography,
+} from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { useState } from "react";
 
-const PedidosGrid = ({ pedidos, cargando, errorCarga, selectedRows }) => {
+const PedidosGrid = ({
+  pedidos,
+  cargando,
+  errorCarga,
+  errorMensaje,
+  selectedRows,
+  onOpenPedido = () => {},
+}) => {
   const [paginationModel, setPaginationModel] = useState({
     page: 0,
     pageSize: 10,
@@ -31,6 +44,21 @@ const PedidosGrid = ({ pedidos, cargando, errorCarga, selectedRows }) => {
       headerName: "PEDIDO",
       width: 130,
       cellClassName: "pedido-cell",
+      renderCell: (params) => (
+        <Button
+          variant="text"
+          size="small"
+          color="success"
+          aria-label={`Buscar pedido ${params.value} en Pedidos`}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpenPedido(params.row);
+          }}
+          sx={{ minWidth: 0, px: 0.5, textTransform: "none", fontWeight: 500 }}
+        >
+          {params.value}
+        </Button>
+      ),
     },
     { field: "ESTADO", headerName: "ESTADO", width: 140 },
     {
@@ -79,6 +107,7 @@ const PedidosGrid = ({ pedidos, cargando, errorCarga, selectedRows }) => {
         paginationModel={paginationModel}
         onPaginationModelChange={setPaginationModel}
         rowSelectionModel={selectedRows}
+        onRowDoubleClick={(params) => onOpenPedido(params.row)}
         sx={{
           height: "auto", // Cambiado de 100% a auto
           width: "100%",
@@ -122,7 +151,7 @@ const PedidosGrid = ({ pedidos, cargando, errorCarga, selectedRows }) => {
                     minHeight: 400,
                   }}
                 >
-                  Error de conexión. No se cargaron los datos
+                  {errorMensaje || "Error de conexión. No se cargaron los datos"}
                 </Box>
               );
             }

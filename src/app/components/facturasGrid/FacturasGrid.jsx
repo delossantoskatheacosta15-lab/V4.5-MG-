@@ -1,9 +1,16 @@
 "use client";
 
-import { Box, Paper, CircularProgress, Typography } from "@mui/material";
+import {
+  Box,
+  Paper,
+  CircularProgress,
+  Typography,
+  Button,
+  Link as MuiLink,
+} from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 
-const FacturasGrid = ({ facturas, cargando, errorCarga, selectedRows }) => {
+const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows }) => {
   const fDate = (dateString) => {
     const options = {
       year: "numeric",
@@ -14,7 +21,29 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, selectedRows }) => {
   };
 
   const columnsF = [
-    { field: "FACTURA", headerName: "FACTURA", width: 150 },
+    {
+      field: "FACTURA",
+      headerName: "FACTURA",
+      width: 150,
+      renderCell: (params) => {
+        const { value } = params;
+        if (!value) return null;
+        const cliente = params.row?.CLIENTE;
+        const href = `/start/facturas/?factura=${encodeURIComponent(value)}&tipo=normal&auto=1${cliente ? `&cliente=${encodeURIComponent(cliente)}` : ""}`;
+        return (
+          <MuiLink
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            underline="hover"
+            title="Abrir PDF de remisión"
+            sx={{ fontWeight: 500 }}
+          >
+            {value}
+          </MuiLink>
+        );
+      },
+    },
     {
       field: "FECHA_DESPACHO",
       headerName: "FECHA",
@@ -181,11 +210,22 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, selectedRows }) => {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
+                    flexDirection: "column",
+                    gap: 1.5,
                     fontSize: "1rem",
                     color: "#ff0000",
                   }}
                 >
-                  Error de conexión. No se cargaron los datos
+                  <Typography color="error" textAlign="center">
+                    {errorMensaje || "No se pudieron cargar las facturas."}
+                    <br />
+                    El servicio de facturas respondió con un error.
+                  </Typography>
+                  {onRetry && (
+                    <Button variant="outlined" size="small" onClick={onRetry}>
+                      Reintentar
+                    </Button>
+                  )}
                 </Box>
               );
             }

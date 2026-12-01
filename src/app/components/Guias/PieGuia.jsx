@@ -21,5 +21,6 @@ const PieGuia = React.memo(({ datosGuia }) => (
     </Typography>
   </Box>
 ));
+PieGuia.displayName = "PieGuia";
 
 export default PieGuia;

@@ -251,7 +251,7 @@ export default function GuiaDespachoModerna() {
           errorCliente={guiaHook.errorCliente}
           onAbrirBuscador={() => guiaHook.setBuscadorAbierto(true)}
           transportadores={guiaHook.transportadores}
-          conductores={guiaHook.conductores}
+          conductores={guiaHook.transportadores}
           cargandoTransportadores={guiaHook.cargandoTransportadores}
         />
 

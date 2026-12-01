@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/authContext";
 import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
 import Grid from "@mui/material/Grid";
@@ -77,14 +78,17 @@ function a11yProps(index) {
 
 const ClientesTemp = () => {
   const router = useRouter();
+  const { setPedido } = useAuth();
   //const { cliente } = useAuth();
   const [selectedRows] = useState([]);
   const [value, setValue] = useState(0); // Por defecto mostrar la pestaña de búsqueda
   const [cartera, setCartera] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [facturas, setFacturas] = useState([]);
+  const [errorFacturas, setErrorFacturas] = useState("");
   const [cargando, setCargando] = useState(false);
   const [errorCarga, setErrorCarga] = useState(false);
+  const [errorPedidos, setErrorPedidos] = useState("");
   const [clienteT, setClienteT] = useState(null);
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const rows = isSmallScreen ? 4 : 2;
@@ -130,6 +134,23 @@ const ClientesTemp = () => {
     }
     // Redirige a la creación de pedido
     router.push("/start/pedidos/crearPedido");
+  };
+
+  const handleAbrirPedido = (pedido) => {
+    const pedidoId = pedido?.PEDIDO?.toString();
+    if (pedidoId == null || pedidoId === "") return;
+
+    const pedidoCompleto = { ...pedido };
+    localStorage.setItem("pedidoTemp", JSON.stringify([pedidoCompleto]));
+    setPedido([pedidoCompleto]);
+
+    const params = new URLSearchParams({
+      pedidoId,
+      from: "clientes",
+      filtro: "NIT",
+      busqueda: String(clienteT?.CLIENTE || ""),
+    });
+    router.push(`/start/pedidos/pedidosC?${params.toString()}`);
   };
 
   /* LIMPIA EL LOCALSTORAGE CON EL BOTON CERRAR PARA QUE NO LO VUELVA A CARGAR EN OTRO LADO */
@@ -215,28 +236,66 @@ const ClientesTemp = () => {
   const handleSeleccionarCliente = (cliente) => {
     setClienteT(cliente);
     localStorage.setItem("clienteTemp", JSON.stringify([cliente]));
-    setValue(1); // Ir a la pestaña de detalles
+    setValue(1); // Mostrar primero el detalle del cliente
     // Limpiar datos anteriores para que se recarguen al cambiar de pestaña
     setPedidos([]);
     setFacturas([]);
+    setErrorFacturas("");
     setCartera([]);
+    setErrorCarga(false);
+    setErrorPedidos("");
   };
 
   // ========== Funciones para obtener datos de pedidos, facturas y cartera ==========
   const ConseguirPedidos = async (clienteT) => {
     try {
-      const response = await fetch(
-        `/api/clientes/pedidos/${clienteT.CLIENTE}`,
+      setErrorCarga(false);
+      setErrorPedidos("");
+      let response = await fetch(
+        `/api/clientes/pedidos/${encodeURIComponent(clienteT.CLIENTE)}/`,
         { method: "GET", headers: { "Content-Type": "application/json" } },
       );
+      if (response.status >= 500) {
+        const params = new URLSearchParams({
+          skip: "0",
+          limit: "1000",
+          search: String(clienteT.CLIENTE),
+        });
+        response = await fetch(`/api/pedidos/listar_paginacion/?${params}`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+        });
+      }
       if (!response.ok) {
         if (response.status === 404) return [];
+        const respuestaError = await response.text();
+        let detalle = "";
+
+        try {
+          const errorApi = JSON.parse(respuestaError);
+          detalle = errorApi.detail || errorApi.error || errorApi.message || "";
+        } catch {
+          // Se conserva el estado HTTP cuando el backend responde texto o HTML.
+        }
+
+        throw new Error(
+          `Error HTTP ${response.status} al cargar pedidos${
+            detalle ? `: ${detalle}` : ""
+          }`,
+        );
       }
-      setErrorCarga(false);
-      return response.json();
+      const datos = await response.json();
+      if (!Array.isArray(datos)) {
+        throw new Error("La API de pedidos devolvió un formato inesperado");
+      }
+      return datos.filter(
+        (pedido) =>
+          String(pedido.CLIENTE).trim() === String(clienteT.CLIENTE).trim(),
+      );
     } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
       setErrorCarga(true);
+      setErrorPedidos(error.message || "No se pudieron cargar los pedidos");
       Swal.fire({
         title: "❌ Error al cargar los datos",
         text: "Por favor, revise su conexión e intente nuevamente.",
@@ -250,30 +309,34 @@ const ClientesTemp = () => {
 
   const ConseguirFacturas = async (clienteT) => {
     try {
+      setErrorFacturas("");
       const response = await fetch(
-        `/api/clientes/facturas/${clienteT.CLIENTE}`,
+        `/api/clientes/facturas/${encodeURIComponent(clienteT.CLIENTE)}`,
         { method: "GET", headers: { "Content-Type": "application/json" } },
       );
       if (!response.ok) {
         if (response.status === 404) return [];
+        throw new Error(`Error HTTP ${response.status} al cargar facturas`);
       }
-      setErrorCarga(false);
-      return response.json();
+      const datos = await response.json();
+      if (!Array.isArray(datos)) {
+        throw new Error("El servidor devolvió un formato de facturas no válido");
+      }
+      return datos;
     } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
-      setErrorCarga(true);
-      Swal.fire({
-        title: "❌ Error al cargar los datos",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#808080",
-        focusConfirm: true,
-      });
+      setErrorFacturas(error.message || "No fue posible cargar las facturas.");
       return [];
     }
   };
 
   const ConseguirCarteras = async (clienteT) => {
+    // No hay documentos pendientes que listar cuando el saldo maestro es cero.
+    // El endpoint de cartera devuelve HTTP 500 para algunos clientes sin movimientos.
+    if (Number(clienteT?.SALDO) === 0) {
+      setErrorCarga(false);
+      return [];
+    }
+
     try {
       const response = await fetch(
         `/api/clientes/cartera/${clienteT.CLIENTE}`,
@@ -281,11 +344,11 @@ const ClientesTemp = () => {
       );
       if (!response.ok) {
         if (response.status === 404) return [];
+        throw new Error(`Error HTTP ${response.status} al cargar cartera`);
       }
       setErrorCarga(false);
       return response.json();
-    } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
+    } catch {
       setErrorCarga(true);
       Swal.fire({
         title: "❌ Error al cargar los datos",
@@ -360,10 +423,25 @@ const ClientesTemp = () => {
   // Recuperar cliente de localStorage al montar
   useEffect(() => {
     const clienteGuardado = localStorage.getItem("clienteTemp");
-    if (clienteGuardado) {
+    if (!clienteGuardado) return;
+
+    try {
       const clienteParseado = JSON.parse(clienteGuardado);
-      setClienteT(clienteParseado[0]);
-      setValue(1); // Si hay cliente guardado, mostrar detalles
+      const cliente = Array.isArray(clienteParseado)
+        ? clienteParseado[0]
+        : null;
+
+      if (!cliente || typeof cliente !== "object" || cliente.CLIENTE == null) {
+        throw new Error("El cliente guardado no es válido");
+      }
+
+      setClienteT(cliente);
+      const pestanaSolicitada = new URLSearchParams(window.location.search).get("tab");
+      setValue(pestanaSolicitada === "pedidos" ? 2 : 1);
+    } catch {
+      localStorage.removeItem("clienteTemp");
+      setClienteT(null);
+      setValue(0);
     }
   }, []);
 
@@ -784,7 +862,9 @@ const ClientesTemp = () => {
                 pedidos={pedidos}
                 cargando={cargando}
                 errorCarga={errorCarga}
+                errorMensaje={errorPedidos}
                 selectedRows={selectedRows}
+                onOpenPedido={handleAbrirPedido}
               />
             </CustomTabPanel>
 
@@ -793,7 +873,9 @@ const ClientesTemp = () => {
               <FacturasGrid
                 facturas={facturas}
                 cargando={cargando}
-                errorCarga={errorCarga}
+                errorCarga={Boolean(errorFacturas)}
+                errorMensaje={errorFacturas}
+                onRetry={obtenerFacturas}
                 selectedRows={selectedRows}
               />
             </CustomTabPanel>
@@ -804,6 +886,7 @@ const ClientesTemp = () => {
                 cartera={cartera}
                 cargando={cargando}
                 errorCarga={errorCarga}
+                sinSaldo={Number(clienteT?.SALDO) === 0}
                 selectedRows={selectedRows}
               />
             </CustomTabPanel>

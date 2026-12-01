@@ -70,7 +70,7 @@ const CeldaFacturaEditable = React.memo(
           f.factura
             .toString()
             .toLowerCase()
-            .includes(valorTemporal.toLowerCase())
+            .includes(valorTemporal.toLowerCase()),
       );
     }, [valorTemporal, facturasDisponiblesFiltradas]);
 
@@ -86,7 +86,7 @@ const CeldaFacturaEditable = React.memo(
           if (onMostrarNotificacion) {
             onMostrarNotificacion(
               "Factura verificada y nueva fila agregada",
-              "success"
+              "success",
             );
           }
           setUltimaBusqueda(null);
@@ -141,7 +141,7 @@ const CeldaFacturaEditable = React.memo(
           }
         }
       },
-      [valorTemporal, handleBlur, onBuscarFactura, indice]
+      [valorTemporal, handleBlur, onBuscarFactura, indice],
     );
 
     return (
@@ -272,8 +272,9 @@ const CeldaFacturaEditable = React.memo(
         )}
       </Box>
     );
-  }
+  },
 );
+CeldaFacturaEditable.displayName = "CeldaFacturaEditable";
 
 // COMPONENTE PARA CELDA EDITABLE DE EMPAQUE
 const CeldaEmpaqueEditable = React.memo(
@@ -307,7 +308,7 @@ const CeldaEmpaqueEditable = React.memo(
             if (onMostrarNotificacion) {
               onMostrarNotificacion(
                 "Nueva fila de empaque agregada",
-                "success"
+                "success",
               );
             }
           }, 100);
@@ -351,8 +352,9 @@ const CeldaEmpaqueEditable = React.memo(
         }}
       />
     );
-  }
+  },
 );
+CeldaEmpaqueEditable.displayName = "CeldaEmpaqueEditable";
 
 // COMPONENTE DE LA TABLA DE EMPAQUE (ACTUALIZADO - SIN MOSTRAR ID)
 const TablaEmpaque = React.memo(
@@ -374,31 +376,38 @@ const TablaEmpaque = React.memo(
 
         // ✅ SI CAMBIA EL TIPO, ACTUALIZAR TAMBIÉN EL idTipo SI ESTÁ DISPONIBLE
         if (campo === "tipo" && tiposEmpaque && tiposEmpaque.length > 0) {
-          // Buscar el tipo por nombre (con o sin punto)
-          const nombreBuscado = nuevoValor;
+          // El hook entrega { nomempaque, idtipoempaque }; conservar compatibilidad
+          // con componentes que usen la forma genérica { nombre, id }.
+          const obtenerNombre = (tipo) => tipo.nomempaque ?? tipo.nombre ?? "";
+          const obtenerId = (tipo) => tipo.idtipoempaque ?? tipo.id;
+          const nombreBuscado = String(nuevoValor ?? "");
           let tipoSeleccionado = tiposEmpaque.find(
-            (t) => t.nombre === nombreBuscado
+            (tipo) => obtenerNombre(tipo) === nombreBuscado,
           );
 
           // Si no encuentra exacto y termina con punto, buscar sin punto
           if (!tipoSeleccionado && nombreBuscado.endsWith(".")) {
             const nombreSinPunto = nombreBuscado.slice(0, -1);
             tipoSeleccionado = tiposEmpaque.find(
-              (t) => t.nombre === nombreSinPunto
+              (tipo) => obtenerNombre(tipo) === nombreSinPunto,
             );
           }
 
           // Si no encuentra, buscar sin considerar mayúsculas
           if (!tipoSeleccionado) {
             tipoSeleccionado = tiposEmpaque.find(
-              (t) => t.nombre.toLowerCase() === nombreBuscado.toLowerCase()
+              (tipo) =>
+                obtenerNombre(tipo).toLowerCase() ===
+                nombreBuscado.toLowerCase(),
             );
           }
 
           if (tipoSeleccionado) {
-            nuevosEmpaques[filaIndex].idTipo = tipoSeleccionado.id.toString();
+            nuevosEmpaques[filaIndex].idTipo = String(
+              obtenerId(tipoSeleccionado),
+            );
             console.log(
-              `🔍 Tipo "${nombreBuscado}" → ID: ${tipoSeleccionado.id}`
+              `🔍 Tipo "${nombreBuscado}" → ID: ${obtenerId(tipoSeleccionado)}`,
             );
           } else {
             console.warn(`⚠️ No se encontró ID para tipo: "${nombreBuscado}"`);
@@ -408,7 +417,7 @@ const TablaEmpaque = React.memo(
 
         onEmpaquesChange(nuevosEmpaques);
       },
-      [empaques, onEmpaquesChange, tiposEmpaque]
+      [empaques, onEmpaquesChange, tiposEmpaque],
     );
 
     const handleEliminarFila = useCallback(
@@ -418,21 +427,21 @@ const TablaEmpaque = React.memo(
           onMostrarNotificacion("Fila de empaque eliminada", "success");
         }
       },
-      [onEliminarFilaEmpaque, onMostrarNotificacion]
+      [onEliminarFilaEmpaque, onMostrarNotificacion],
     );
 
     const { totalUnidades, totalKilos } = useMemo(
       () => ({
         totalUnidades: empaques.reduce(
           (total, emp) => total + (parseFloat(emp.cantidad) || 0),
-          0
+          0,
         ),
         totalKilos: empaques.reduce(
           (total, emp) => total + (parseFloat(emp.kilos) || 0),
-          0
+          0,
         ),
       }),
-      [empaques]
+      [empaques],
     );
 
     // ✅ Obtener opciones de empaque desde tiposEmpaque
@@ -462,9 +471,10 @@ const TablaEmpaque = React.memo(
         ];
       }
 
-      // Extraer solo los nombres de los tipos de empaque
-      // Mantenemos el nombre exacto como viene de la base de datos
-      return tiposEmpaque.map((tipo) => tipo.nombre || "");
+      // El hook entrega nomempaque desde el backend; nombre queda como alias compatible.
+      return tiposEmpaque
+        .map((tipo) => tipo.nomempaque ?? tipo.nombre ?? "")
+        .filter(Boolean);
     }, [tiposEmpaque]);
 
     return (
@@ -491,7 +501,7 @@ const TablaEmpaque = React.memo(
                 if (onMostrarNotificacion) {
                   onMostrarNotificacion(
                     "Nueva fila de empaque agregada",
-                    "success"
+                    "success",
                   );
                 }
               }}
@@ -693,8 +703,9 @@ const TablaEmpaque = React.memo(
         </Box>
       </Box>
     );
-  }
+  },
 );
+TablaEmpaque.displayName = "TablaEmpaque";
 
 // COMPONENTE PRINCIPAL TabsGuia (ACTUALIZADO)
 const TabsGuia = React.memo(
@@ -733,7 +744,7 @@ const TabsGuia = React.memo(
 
     const handleTabChange = useCallback(
       (e, v) => setTabActivo(v),
-      [setTabActivo]
+      [setTabActivo],
     );
 
     const handleEliminarFilaFactura = useCallback(
@@ -741,7 +752,7 @@ const TabsGuia = React.memo(
         onEliminarFila(index);
         mostrarNotificacion("Fila de factura eliminada", "success");
       },
-      [onEliminarFila, mostrarNotificacion]
+      [onEliminarFila, mostrarNotificacion],
     );
 
     const handleAgregarFilaFactura = useCallback(() => {
@@ -1071,7 +1082,8 @@ const TabsGuia = React.memo(
         )}
       </Paper>
     );
-  }
+  },
 );
+TabsGuia.displayName = "TabsGuia";
 
 export default TabsGuia;

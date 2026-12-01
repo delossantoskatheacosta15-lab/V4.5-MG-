@@ -43,13 +43,31 @@ export const AuthProvider = ({ children }) => {
   );
 
   useEffect(() => {
-    const storedAuth =
-      localStorage.getItem("auth") || Cookies.get("authTokens");
+    const storedAuth = localStorage.getItem("auth");
+    const cookieAuth = Cookies.get("authTokens");
+    let authRestaurada = null;
 
-    if (storedAuth) {
-      setAuth(JSON.parse(storedAuth));
+    for (const candidato of [storedAuth, cookieAuth]) {
+      if (!candidato) continue;
+
+      try {
+        const authParseada = JSON.parse(candidato);
+        if (authParseada && typeof authParseada === "object") {
+          authRestaurada = authParseada;
+          break;
+        }
+      } catch {
+        // Se intenta la otra fuente de sesión antes de limpiar los datos inválidos.
+      }
     }
-    // <-- MARCAR CARGA COMPLETA
+
+    if (authRestaurada) {
+      setAuth(authRestaurada);
+    } else if (storedAuth || cookieAuth) {
+      localStorage.removeItem("auth");
+      Cookies.remove("authTokens");
+    }
+
     setLoading(false);
   }, []);
 

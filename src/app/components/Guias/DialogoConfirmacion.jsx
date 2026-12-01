@@ -191,5 +191,6 @@ const DialogoConfirmacion = React.memo(
     );
   }
 );
+DialogoConfirmacion.displayName = "DialogoConfirmacion";
 
 export default DialogoConfirmacion;

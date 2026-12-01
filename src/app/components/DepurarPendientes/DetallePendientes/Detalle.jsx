@@ -25,8 +25,6 @@ import ClearIcon from "@mui/icons-material/Clear";
 import { Conexion } from "@/conexion";
 import { useRouter } from "next/navigation";
 
-import { pdf } from "@react-pdf/renderer";
-
 // ------------------------------------------------------------
 // FUNCIONES AUXILIARES
 // ------------------------------------------------------------
@@ -83,7 +81,6 @@ export default function DetallePendietes({ vendedor }) {
   const [filtroCampo, setFiltroCampo] = useState("todo"); // valores: todo, clientes, linea, productos, ciudad
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
   const inputRef = useRef(null);
-  const [genrandoPDF, setGenerandoPDF] = useState(false);
 
   // Carga de datos cuando cambia el vendedor
   useEffect(() => {
@@ -176,106 +173,6 @@ export default function DetallePendietes({ vendedor }) {
   const handleClearBusqueda = () => {
     setBusqueda("");
     inputRef.current?.focus();
-  };
-
-  const handleGenerarPDF = async () => {
-    if (!vendedorSeleccionado) {
-      setSnackbar({
-        open: true,
-        message: "Seleccione un vendedor primero",
-        severity: "warning",
-      });
-      return;
-    }
-
-    setGenerandoPDF(true);
-    try {
-      // 1. Obtener información del vendedor
-      const vendor = vendedores.find(
-        (v) => v.VENDEDOR === vendedorSeleccionado
-      );
-      if (!vendor) throw new Error("Vendedor no encontrado");
-
-      // 2. Obtener detalle de líneas (mismo endpoint que ReportePendientesVendedor)
-      const response = await fetch(
-        `${Conexion.url}/pedidos/informes/reporte_pendientes_por_vendedor/${vendedorSeleccionado}`
-      );
-      if (!response.ok) throw new Error("Error al cargar datos para el PDF");
-      const lineas = await response.json(); // Array de objetos con cada línea de pedido
-
-      // 3. Agrupar por cliente y pedido
-      const clientesMap = new Map();
-      lineas.forEach((item) => {
-        const clienteId = item.CODCLIENTE;
-        if (!clientesMap.has(clienteId)) {
-          clientesMap.set(clienteId, {
-            CLIENTE: item.CODCLIENTE,
-            NOMCLIENTE: item.NOMCLIENTE,
-            CIUDAD: item.CIUDAD,
-            TELEFONO1: item.TELEFONO1,
-            pedidosMap: new Map(),
-          });
-        }
-        const cliente = clientesMap.get(clienteId);
-        const pedidoId = item.NUMPED;
-        if (!cliente.pedidosMap.has(pedidoId)) {
-          cliente.pedidosMap.set(pedidoId, {
-            PEDIDO: item.NUMPED,
-            FECHA_PEDIDO: item.FECHA_PEDIDO,
-            items: [],
-            totalPedido: 0,
-          });
-        }
-        const pedido = cliente.pedidosMap.get(pedidoId);
-        pedido.items.push({
-          CODIGO: item.CODREF,
-          DESCRIPCION: item.NOMREF,
-          CANTIDAD: item.PEND,
-          PRECIO: item.PRECIO,
-          TOTAL: item.TOTAL,
-        });
-        pedido.totalPedido += item.TOTAL;
-      });
-
-      // Convertir Maps a arrays
-      const clientes = Array.from(clientesMap.values()).map((cliente) => ({
-        ...cliente,
-        pedidos: Array.from(cliente.pedidosMap.values()),
-      }));
-
-      // 4. Calcular totales globales
-      const totalCantidadPend = lineas.reduce(
-        (sum, item) => sum + item.PEND,
-        0
-      );
-      const totalValorPend = lineas.reduce((sum, item) => sum + item.TOTAL, 0);
-      const totalDisponible = clientes.reduce(
-        (sum, c) => sum + parseMonto(c.TOTALDISP || 0),
-        0
-      ); // Usamos los datos de clientes (ya cargados en el estado)
-
-      // 5. Generar PDF
-      const blob = await pdf(
-        <PendientesPDF
-          vendor={vendor}
-          clientes={clientes}
-          totalCantidadPend={totalCantidadPend}
-          totalValorPend={totalValorPend}
-          totalDisponible={totalDisponible}
-        />
-      ).toBlob();
-      const url = URL.createObjectURL(blob);
-      window.open(url, "_blank");
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      setSnackbar({
-        open: true,
-        message: `Error al generar PDF: ${error.message}`,
-        severity: "error",
-      });
-    } finally {
-      setGenerandoPDF(false);
-    }
   };
 
   // ------------------------------------------------------------
