@@ -23,6 +23,46 @@ import Banner from "@/app/components/banner/Banner";
 import ActualizarAsignacion from "./actualizar_asignacion";
 import GuiasModal from "@/app/components/modals/GuiasModal";
 
+function AsignacionesNoRowsOverlay({ cargando, errorCarga }) {
+  if (cargando) {
+    return (
+      <Box
+        sx={{
+          height: "400px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
+        <CircularProgress size={40} />
+        <Typography variant="h6" sx={{ color: "#1976d2" }}>
+          Cargando asignaciones...
+        </Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      sx={{
+        height: "400px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontSize: "1rem",
+        color: "#ff0000",
+        fontWeight: errorCarga ? "normal" : "bold",
+      }}
+    >
+      {errorCarga
+        ? "Error de conexión. No se cargaron los datos"
+        : "No se encontraron resultados"}
+    </Box>
+  );
+}
+
 function AsignacionPedidos() {
   const { auth } = useAuth(); // usuario logeado
   const [cargando, setCargando] = useState(true);
@@ -48,27 +88,40 @@ function AsignacionPedidos() {
 
   // 🔹 Carga inicial
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
     const fetchData = async () => {
       try {
         const [resEmpleados, resPedidos, resGestion] = await Promise.all([
-          fetch("/api/empleadosCedi"),
-          fetch("/api/pedidos"),
-          fetch("/api/tipos_gestion"),
+          fetch("/api/empleadosCedi", { signal }),
+          fetch("/api/pedidos", { signal }),
+          fetch("/api/tipos_gestion", { signal }),
         ]);
 
         const empleadosData = await resEmpleados.json();
         const pedidosData = await resPedidos.json();
         const gestionData = await resGestion.json();
+        const tiposGestionLista = Array.isArray(gestionData)
+          ? gestionData
+          : [
+              gestionData?.data,
+              gestionData?.items,
+              gestionData?.tiposGestion,
+              gestionData?.tipos_gestion,
+            ].find(Array.isArray) ?? [];
 
-        setCargando(false);
+        if (signal.aborted) return;
+
         setEmpleados(
           empleadosData.sort((a, b) =>
             (a.NOMBRE || "").localeCompare(b.NOMBRE || "")
           )
         );
         setPedidosDisponibles(pedidosData);
-        setTiposGestion(gestionData);
+        setTiposGestion(tiposGestionLista);
       } catch (error) {
+        if (signal.aborted) return;
         console.error("❌ Error al cargar datos iniciales:", error);
         Swal.fire({
           title: "❌ Error al cargar los datos iniciales",
@@ -79,23 +132,25 @@ function AsignacionPedidos() {
       }
     };
     fetchData();
+    return () => controller.abort();
   }, []);
 
-  const gestionMap = tiposGestion.reduce((acc, g) => {
+  const gestionMap = (Array.isArray(tiposGestion) ? tiposGestion : []).reduce((acc, g) => {
     acc[g.ID] = g.GESTION;
     return acc;
   }, {});
 
   // 🔹 Recarga de asignaciones
-  const fetchAsignaciones = async () => {
+  const fetchAsignaciones = async (signal) => {
     try {
       setCargando(true);
-      const res = await fetch("/api/asignaciones");
+      const res = await fetch("/api/asignaciones", { signal });
       if (!res.ok) throw new Error("Error en respuesta del servidor");
 
       const data = await res.json();
       if (!Array.isArray(data))
         throw new Error("Respuesta inválida del servidor");
+      if (signal?.aborted) return;
 
       const asignacionesFiltradas = data.filter(
         (item) => item.ID_TIPO_GESTION === 1
@@ -105,6 +160,7 @@ function AsignacionPedidos() {
       setPedidosFiltrados(asignacionesFiltradas);
       setErrorCarga(false);
     } catch (err) {
+      if (signal?.aborted) return;
       console.error("❌ Error al cargar asignaciones:", err);
       setErrorCarga(true);
       Swal.fire({
@@ -114,12 +170,14 @@ function AsignacionPedidos() {
         confirmButtonColor: "#808080",
       });
     } finally {
-      setCargando(false);
+      if (!signal?.aborted) setCargando(false);
     }
   };
 
   useEffect(() => {
-    fetchAsignaciones();
+    const controller = new AbortController();
+    fetchAsignaciones(controller.signal);
+    return () => controller.abort();
   }, []);
 
   // 🔹 Foco del buscador
@@ -532,62 +590,9 @@ function AsignacionPedidos() {
               }}
               slots={{
                 toolbar: GridToolbar,
-                noRowsOverlay: () => {
-                  if (cargando) {
-                    return (
-                      <Box
-                        sx={{
-                          height: "400px", // 🔹 Altura mínima para loading
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexDirection: "column",
-                          gap: 2,
-                        }}
-                      >
-                        <CircularProgress size={40} />
-                        <Typography
-                          variant="h6"
-                          sx={{ color: "#1976d2" }}
-                        >
-                          Cargando asignaciones...
-                        </Typography>
-                      </Box>
-                    );
-                  }
-                  if (errorCarga) {
-                    return (
-                      <Box
-                        sx={{
-                          height: "400px", // 🔹 Altura mínima para error
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          fontSize: "1rem",
-                          color: "#ff0000",
-                        }}
-                      >
-                        Error de conexión. No se cargaron los datos
-                      </Box>
-                    );
-                  }
-                  return (
-                    <Box
-                      sx={{
-                        height: "400px", // 🔹 Altura mínima para sin resultados
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        fontSize: "1rem",
-                        color: "#ff0000",
-                        fontWeight: "bold",
-                      }}
-                    >
-                      No se encontraron resultados
-                    </Box>
-                  );
-                },
+                noRowsOverlay: AsignacionesNoRowsOverlay,
               }}
+              slotProps={{ noRowsOverlay: { cargando, errorCarga } }}
               // 🔹 Propiedades para comportamiento responsive
               autoHeight
               disableVirtualization={true}

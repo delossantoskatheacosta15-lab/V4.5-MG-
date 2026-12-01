@@ -99,7 +99,7 @@ const columns = [
       }).format(value);
     },
     cellClassName: (params) => {
-      if (params.value < params.row.TOTAL_PEDIDO) return "disponible-menor";
+      if (params.value != null && Number(params.value) <= 0) return "disponible-menor";
       return "";
     },
   },

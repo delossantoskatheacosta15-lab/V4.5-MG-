@@ -3,8 +3,9 @@
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid2";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   Box,
   IconButton,
@@ -15,7 +16,6 @@ import {
   Button,
   Tooltip,
 } from "@mui/material";
-import Swal from "sweetalert2";
 import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
 import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
 
@@ -40,21 +40,93 @@ const columns = [
   { field: "ESTADO", headerName: "ESTADO", width: 130 },
 ];
 
+const normalizarTexto = (texto) =>
+  String(texto ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+const getPedidoRowId = (row) => row.PEDIDO || `${row.FECHA_PEDIDO}`;
+
+const gridInitialState = {
+  pagination: { paginationModel: { page: 0, pageSize: 12 } },
+};
+
+const gridSx = {
+  "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
+  "& .MuiDataGrid-root": { display: "flex", flexDirection: "column" },
+};
+
+function PedidosNoRowsOverlay({ loading, message, error }) {
+  if (loading) {
+    return (
+      <Box
+        sx={{
+          height: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
+        <CircularProgress size={40} />
+        <Typography variant="h6" sx={{ color: "#1976d2" }}>
+          Cargando pedidos...
+        </Typography>
+      </Box>
+    );
+  }
+
+  if (!message) return null;
+
+  return (
+    <Box
+      sx={{
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexDirection: "column",
+        gap: 2,
+      }}
+    >
+      <Typography
+        variant="h6"
+        color={error ? "error.main" : "text.primary"}
+        fontWeight="bold"
+      >
+        {message}
+      </Typography>
+    </Box>
+  );
+}
+
+const gridSlots = {
+  toolbar: GridToolbar,
+  noRowsOverlay: PedidosNoRowsOverlay,
+};
+
 const PedidosSinArticulosMovil = () => {
   const router = useRouter(); // 👈 NUEVO: hook de navegación
 
   const [busqueda, setBusqueda] = useState("");
   const [pedidos, setPedidos] = useState([]);
-  const [pedidosFiltrados, setPedidosFiltrados] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
-  const [selectedRows, setSelectedRows] = useState([]);
+  const [mensajeError, setMensajeError] = useState("");
+  const [gridLista, setGridLista] = useState(false);
 
   const inputRef = useRef(null);
+  const montadoRef = useRef(false);
+  const idSolicitudRef = useRef(0);
 
-  const obtenerPedidos = async () => {
+  const obtenerPedidos = useCallback(async () => {
+    if (!montadoRef.current) return;
+    const idSolicitud = ++idSolicitudRef.current;
     setCargando(true);
     setErrorCarga(false);
+    setMensajeError("");
     try {
       const response = await fetch(
         "/internal-api/pedidos/informes/auditoria_pedidos_sin_articulos_movil",
@@ -64,7 +136,9 @@ const PedidosSinArticulosMovil = () => {
         }
       );
 
-      if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`El servidor respondió HTTP ${response.status}.`);
+      }
 
       const result = await response.json();
 
@@ -82,29 +156,33 @@ const PedidosSinArticulosMovil = () => {
         data = [];
       }
 
+      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
       setPedidos(data);
-      setPedidosFiltrados(data);
     } catch (error) {
-      console.error("❌ Error al cargar datos:", error);
+      if (!montadoRef.current || idSolicitud !== idSolicitudRef.current) return;
+      console.warn("No se pudieron cargar los pedidos:", error.message);
       setErrorCarga(true);
-      Swal.fire({
-        title: "❌ Error al cargar los datos",
-        text: "Por favor, revise su conexión e intente nuevamente.",
-        icon: "error",
-        confirmButtonColor: "#808080",
-        focusConfirm: true,
-        customClass: {
-          container: "swal-top",
-        },
-      });
+      setMensajeError(
+        `${error.message} Intente actualizar la tabla; si continúa, informe al equipo de sistemas.`,
+      );
     } finally {
-      setCargando(false);
+      if (montadoRef.current && idSolicitud === idSolicitudRef.current) {
+        setCargando(false);
+      }
     }
-  };
+  }, []);
 
-  // Carga inicial
   useEffect(() => {
+    montadoRef.current = true;
     obtenerPedidos();
+    return () => {
+      montadoRef.current = false;
+      idSolicitudRef.current += 1;
+    };
+  }, [obtenerPedidos]);
+
+  useEffect(() => {
+    setGridLista(true);
   }, []);
 
   // Enfocar input después de cargar
@@ -114,28 +192,14 @@ const PedidosSinArticulosMovil = () => {
     }
   }, [cargando]);
 
-  // Filtrado local (insensible a mayúsculas y tildes)
-  useEffect(() => {
-    if (!busqueda.trim()) {
-      setPedidosFiltrados(pedidos);
-      return;
-    }
-
-    const termino = busqueda
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "");
-    const filtrados = pedidos.filter((pedido) => {
-      return Object.values(pedido).some((valor) => {
-        if (valor === null || valor === undefined) return false;
-        const texto = String(valor)
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "");
-        return texto.includes(termino);
-      });
-    });
-    setPedidosFiltrados(filtrados);
+  const pedidosFiltrados = useMemo(() => {
+    const termino = normalizarTexto(busqueda.trim());
+    if (!termino) return pedidos;
+    return pedidos.filter((pedido) =>
+      Object.values(pedido).some((valor) =>
+        normalizarTexto(valor).includes(termino),
+      ),
+    );
   }, [busqueda, pedidos]);
 
   const handleChange = (e) => {
@@ -144,50 +208,33 @@ const PedidosSinArticulosMovil = () => {
 
   const handleClear = () => {
     setBusqueda("");
-    inputRef.current.focus();
+    inputRef.current?.focus();
   };
 
-  const handleSelection = useCallback((selectionModel) => {
-    setSelectedRows(selectionModel);
-  }, []);
-
-  // Determina el contenido del overlay según el estado
   const getOverlayContent = () => {
-    if (cargando) {
-      return {
-        mensaje: "Cargando pedidos...",
-        color: "#000000",
-        icono: <CircularProgress size={40} />,
-      };
-    }
     if (errorCarga) {
-      return {
-        mensaje: "Error de conexión. No se cargaron los datos",
-        color: "#ff0000",
-        icono: null,
-      };
+      return mensajeError || "Error de conexión. No se cargaron los datos.";
     }
-    // Si la API respondió con un array vacío (no hay pedidos sin artículos)
     if (pedidos.length === 0) {
-      return {
-        mensaje: " Actualmente todo está OK",
-        color: "#000000",
-        icono: null,
-      };
+      return "Actualmente todo está OK";
     }
-    // Si hay pedidos pero el filtro no encontró coincidencias
     if (pedidosFiltrados.length === 0) {
-      return {
-        mensaje: "No se encontraron resultados",
-        color: "#ff0000",
-        icono: null,
-      };
+      return "No se encontraron resultados";
     }
-    // Hay filas que mostrar → no se necesita overlay
     return null;
   };
 
-  const overlay = getOverlayContent();
+  const overlayMessage = getOverlayContent();
+  const gridSlotProps = useMemo(
+    () => ({
+      noRowsOverlay: {
+        loading: cargando && pedidos.length === 0,
+        message: overlayMessage,
+        error: errorCarga,
+      },
+    }),
+    [cargando, pedidos.length, overlayMessage, errorCarga],
+  );
 
   return (
     <>
@@ -321,76 +368,19 @@ const PedidosSinArticulosMovil = () => {
             >
               {/* Contenedor con altura mínima para garantizar visibilidad del overlay */}
               <Box sx={{ width: "100%", minHeight: "400px" }}>
-                <DataGrid
-                  rows={cargando ? [] : pedidosFiltrados}
-                  columns={columns}
-                  loading={cargando}
-                  getRowId={(row) => row.PEDIDO || `${row.FECHA_PEDIDO}`}
-                  initialState={{
-                    pagination: {
-                      paginationModel: { page: 0, pageSize: 12 },
-                    },
-                  }}
-                  pageSizeOptions={[12, 20, 30]}
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
-                  sx={{
-                    "& .MuiDataGrid-columnHeaderTitle": {
-                      fontWeight: "bold",
-                    },
-                    "& .MuiDataGrid-root": {
-                      display: "flex",
-                      flexDirection: "column",
-                    },
-                  }}
-                  slots={{
-                    toolbar: GridToolbar,
-                    loadingOverlay: () => (
-                      <Box
-                        sx={{
-                          height: "100%",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          flexDirection: "column",
-                          gap: 2,
-                          bgcolor: "rgba(255,255,255,0.8)",
-                        }}
-                      >
-                        <CircularProgress size={40} />
-                        <Typography
-                          variant="h6"
-                          sx={{ color: "#1976d2" }}
-                        >
-                          Cargando pedidos...
-                        </Typography>
-                      </Box>
-                    ),
-                    noRowsOverlay: () => {
-                      if (!overlay) return null;
-                      return (
-                        <Box
-                          sx={{
-                            height: "100%",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexDirection: "column",
-                            gap: 2,
-                          }}
-                        >
-                          {overlay.icono}
-                          <Typography
-                            variant="h6"
-                            sx={{ color: overlay.color, fontWeight: "bold" }}
-                          >
-                            {overlay.mensaje}
-                          </Typography>
-                        </Box>
-                      );
-                    },
-                  }}
-                />
+                {gridLista && (
+                  <DataGrid
+                    rows={pedidosFiltrados}
+                    columns={columns}
+                    localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+                    getRowId={getPedidoRowId}
+                    initialState={gridInitialState}
+                    pageSizeOptions={[12, 20, 30]}
+                    sx={gridSx}
+                    slots={gridSlots}
+                    slotProps={gridSlotProps}
+                  />
+                )}
               </Box>
             </Grid2>
           </Grid2>
