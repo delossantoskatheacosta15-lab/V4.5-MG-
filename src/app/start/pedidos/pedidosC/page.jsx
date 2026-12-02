@@ -4494,7 +4494,8 @@ export const PedidosC = () => {
           consultarGestion: "/start/procesos/consultarGestion",
           recepcion: "/start/procesos/recepcion",
           asignacion: "/start/procesos/asignacionPedidos",
-          buscarProd: "/start/buscarProd",
+          // ?volver=1: Buscar Producto restaura la búsqueda que se tenía
+          buscarProd: "/start/buscarProd/?volver=1",
         };
 
         if (from && rutas[from]) {

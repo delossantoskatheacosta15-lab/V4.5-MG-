@@ -3,7 +3,7 @@
 import Swal from "sweetalert2";
 import PropTypes from "prop-types";
 import Grid from "@mui/material/Grid";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { DataGrid, GridClearIcon } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
 import Banner from "@/app/components/banner/Banner";
@@ -83,6 +83,11 @@ const formatoNumero = (
   }).format(numero);
 };
 
+// Estado de la búsqueda para poder volver desde el pedido ("✖" en pedidosC)
+// tal como se dejó: criterio, texto, artículo, pestaña y datos ya cargados.
+const CLAVE_ESTADO_BUSQUEDA = "buscarProdEstado";
+let guardarEstadoBusqueda = () => {};
+
 // Número de pedido como link a la pantalla del pedido (igual que en las demás pantallas)
 const renderLinkPedido = (params) => {
   const numeroPedido = params.value;
@@ -98,7 +103,10 @@ const renderLinkPedido = (params) => {
   return (
     <Link
       href={`/start/pedidos/pedidosC?${query}`}
-      onClick={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        guardarEstadoBusqueda();
+      }}
       style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
     >
       {numeroPedido}
@@ -367,6 +375,55 @@ const BuscarProductos = () => {
   const [errorBusqueda, setErrorBusqueda] = useState(false);
   const theme = useTheme();
   const textFieldRef = useRef(null);
+
+  // Guardar la búsqueda actual antes de abrir un pedido
+  useEffect(() => {
+    guardarEstadoBusqueda = () => {
+      const estado = {
+        criterio, valorBusqueda, productos, seleccionarArticulo,
+        value, pedidos, facturas, busquedaRealizada,
+      };
+      try {
+        sessionStorage.setItem(CLAVE_ESTADO_BUSQUEDA, JSON.stringify(estado));
+      } catch {
+        // Si no cabe (muchas facturas), se guarda sin ellas
+        try {
+          sessionStorage.setItem(
+            CLAVE_ESTADO_BUSQUEDA,
+            JSON.stringify({ ...estado, facturas: [], value: value === 2 ? 0 : value }),
+          );
+        } catch {
+          // Sin espacio: al volver se mostrará la búsqueda vacía
+        }
+      }
+    };
+    return () => {
+      guardarEstadoBusqueda = () => {};
+    };
+  }, [criterio, valorBusqueda, productos, seleccionarArticulo, value, pedidos, facturas, busquedaRealizada]);
+
+  // Al volver desde el pedido (?volver=1), restaurar la búsqueda
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("volver") !== "1") return;
+    window.history.replaceState(null, "", window.location.pathname);
+
+    const guardado = sessionStorage.getItem(CLAVE_ESTADO_BUSQUEDA);
+    if (!guardado) return;
+    try {
+      const estado = JSON.parse(guardado);
+      setCriterio(estado.criterio || "CODIGO");
+      setValorBusqueda(estado.valorBusqueda || "");
+      setProductos(Array.isArray(estado.productos) ? estado.productos : []);
+      setSeleccionarArticulo(estado.seleccionarArticulo || "");
+      setPedidos(Array.isArray(estado.pedidos) ? estado.pedidos : []);
+      setFacturas(Array.isArray(estado.facturas) ? estado.facturas : []);
+      setBusquedaRealizada(Boolean(estado.busquedaRealizada));
+      setValue(Number(estado.value) || 0);
+    } catch {
+      sessionStorage.removeItem(CLAVE_ESTADO_BUSQUEDA);
+    }
+  }, []);
 
   const options = [{ label: "CODIGO" }, { label: "REFERENCIA" }];
 
