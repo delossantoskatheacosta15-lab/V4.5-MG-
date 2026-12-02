@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/authContext";
 import Grid2 from "@mui/material/Grid";
 import {
@@ -202,7 +203,30 @@ function RecepcionPedidos() {
 
   const columns = [
     { field: "fechaGestion", headerName: "FECHA GESTIÓN", width: 250, renderCell: (p) => fDate(p.value) },
-    { field: "pedido", headerName: "PEDIDO", width: 150 },
+    {
+      field: "pedido",
+      headerName: "PEDIDO",
+      width: 150,
+      renderCell: (params) => {
+        const numeroPedido = params.value;
+        if (!numeroPedido || numeroPedido === "-") return numeroPedido || "";
+
+        const query = new URLSearchParams({
+          pedidoId: String(numeroPedido),
+          from: "recepcion",
+        }).toString();
+
+        return (
+          <Link
+            href={`/start/pedidos/pedidosC?${query}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+          >
+            {numeroPedido}
+          </Link>
+        );
+      },
+    },
     { field: "gestion", headerName: "GESTIÓN", width: 150 },
     { field: "entregado", headerName: "ENTREGADO POR", width: 330 },
     {

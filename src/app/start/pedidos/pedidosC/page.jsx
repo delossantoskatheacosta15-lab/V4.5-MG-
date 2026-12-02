@@ -4491,6 +4491,7 @@ export const PedidosC = () => {
           clientes: "/start/clientes/clientesTemp/?tab=pedidos",
           digitadosFacturar: "/start/procesos/DetallePendientesFacturar",
           consultarGestion: "/start/procesos/consultarGestion",
+          recepcion: "/start/procesos/recepcion",
         };
 
         if (from && rutas[from]) {

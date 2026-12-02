@@ -1,6 +1,8 @@
 "use client";
 
 import { createTheme } from "@mui/material";
+import { esES as esESMaterial } from "@mui/material/locale";
+import { esES as esESTablas } from "@mui/x-data-grid/locales";
 
 const baseTheme = createTheme({
   breakpoints: {
@@ -33,7 +35,12 @@ const baseTheme = createTheme({
     fontFamily: "Sora",
   },
   fontSize: 25,
-});
+},
+// Textos en español para todos los componentes y tablas (paginación,
+// "filas seleccionadas", filtros, columnas...), sin repetir localeText
+// en cada DataGrid.
+esESMaterial,
+esESTablas);
 
 export default baseTheme;
 
