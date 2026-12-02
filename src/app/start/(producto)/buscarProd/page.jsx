@@ -560,12 +560,19 @@ const BuscarProductos = () => {
           // Aquí sí es válido decir "no hay pedidos"
           return [];
         }
+        if (response.status >= 500) {
+          // El backend falla con algunos artículos (p. ej. sin pedidos):
+          // se informa dentro de la tabla, sin ventana emergente.
+          console.warn(`El servidor no pudo consultar los pedidos (${response.status})`);
+          setErrorConexionPedidos("servidor");
+          return null;
+        }
         throw new Error(`Error en la solicitud: ${response.status}`);
       }
 
       return await response.json();
     } catch (error) {
-      console.error("Error al cargar los pedidos", error);
+      console.warn("Error al cargar los pedidos", error);
       setErrorConexionPedidos(true); // marcamos error de conexión
       Swal.fire({
         title: "❌ Error al cargar los pedidos",
@@ -592,15 +599,22 @@ const BuscarProductos = () => {
 
       if (!response.ok) {
         if (response.status === 404) {
-          // Aquí sí es válido decir "no hay pedidos"
+          // Aquí sí es válido decir "no hay facturas"
           return [];
+        }
+        if (response.status >= 500) {
+          // El backend falla con algunos artículos (p. ej. sin facturas):
+          // se informa dentro de la tabla, sin ventana emergente.
+          console.warn(`El servidor no pudo consultar las facturas (${response.status})`);
+          setErrorConexionFacturas("servidor");
+          return null;
         }
         throw new Error(`Error en la solicitud: ${response.status}`);
       }
 
       return await response.json();
     } catch (error) {
-      console.error("Error al cargar las facturas", error);
+      console.warn("Error al cargar las facturas", error);
       setErrorConexionFacturas(true); // marcamos error de conexión
       Swal.fire({
         title: "❌ Error al cargar las facturas",
@@ -1024,7 +1038,9 @@ const BuscarProductos = () => {
                                 color: "#ff0000",
                               }}
                             >
-                              Error de conexión. No se cargaron los pedidos.
+                              {errorConexionPedidos === "servidor"
+                                ? "El servidor no pudo consultar los pedidos de este artículo."
+                                : "Error de conexión. No se cargaron los pedidos."}
                             </Box>
                           ) : (
                             <Box
@@ -1084,7 +1100,9 @@ const BuscarProductos = () => {
                                 color: "#ff0000",
                               }}
                             >
-                              Error de conexión. No se cargaron las facturas.
+                              {errorConexionFacturas === "servidor"
+                                ? "El servidor no pudo consultar las facturas de este artículo."
+                                : "Error de conexión. No se cargaron las facturas."}
                             </Box>
                           ) : (
                             <Box
