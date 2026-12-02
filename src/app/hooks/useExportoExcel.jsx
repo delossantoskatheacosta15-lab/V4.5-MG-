@@ -5,6 +5,24 @@ import { useState } from "react";
 import { Button } from "@mui/material";
 import Swal from "sweetalert2";
 
+// Campos de dinero: se exportan redondeados (sin decimales).
+// Porcentajes (PORC_*) y cantidades se dejan como vienen.
+const esCampoDinero = (campo) =>
+  /^(PRECIO.*|TOTAL|TOTAL_A_FACTURAR|TOTAL_MERCADERIA)$/i.test(campo);
+
+const redondearDinero = (datos) =>
+  datos.map((fila) => {
+    if (!fila || typeof fila !== "object") return fila;
+    const copia = { ...fila };
+    for (const campo of Object.keys(copia)) {
+      const valor = copia[campo];
+      if (!esCampoDinero(campo) || valor === null || valor === "") continue;
+      const numero = Number(valor);
+      if (!isNaN(numero)) copia[campo] = Math.round(numero);
+    }
+    return copia;
+  });
+
 const BotonExcel = ({ datos, disabled = false, nombreArchivo = "datos.xlsx" }) => {
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +41,7 @@ const BotonExcel = ({ datos, disabled = false, nombreArchivo = "datos.xlsx" }) =
 
     try {
       const libro = XLSX.utils.book_new();
-      const hoja = XLSX.utils.json_to_sheet(datos);
+      const hoja = XLSX.utils.json_to_sheet(redondearDinero(datos));
       XLSX.utils.book_append_sheet(libro, hoja, "Datos");
       XLSX.writeFile(libro, nombreArchivo);
     } catch (error) {

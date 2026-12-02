@@ -25,6 +25,24 @@ import TableViewIcon from "@mui/icons-material/TableView";
 
 const getPedidoRowId = (row) => row.NUMPED || `${row.FECHA_PEDIDO}-${row.CODCLIENTE}`;
 
+// Fecha compacta en formato 24 horas: "02/12/2026 08:53"
+const formatearFechaHora = (value) => {
+  if (!value) return "";
+  const fecha = new Date(value);
+  if (isNaN(fecha)) return "";
+  const fechaTexto = fecha.toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  });
+  const horaTexto = fecha.toLocaleTimeString("es-CO", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  return `${fechaTexto} ${horaTexto}`;
+};
+
 const columns = [
   {
     field: "NUMPED",
@@ -54,17 +72,7 @@ const columns = [
     field: "FECHA_PEDIDO",
     headerName: "FECHA PEDIDO",
     width: 180,
-    valueFormatter: (value) => {
-      if (!value) return "";
-      const fecha = new Date(value);
-      return fecha.toLocaleDateString("es-CO", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    },
+    valueFormatter: (value) => formatearFechaHora(value),
   },
   { field: "CODCLIENTE", headerName: "COD. CLIENTE", width: 140 },
   { field: "NOMCLIENTE", headerName: "CLIENTE", width: 250 },
@@ -105,17 +113,7 @@ const columns = [
     field: "FECHA_RECIBIDO_MG",
     headerName: "RECIBIDO MG",
     width: 150,
-    valueFormatter: (value) => {
-      if (!value) return "";
-      const fecha = new Date(value);
-      return fecha.toLocaleDateString("es-CO", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    },
+    valueFormatter: (value) => formatearFechaHora(value),
   },
   { field: "ENTREGADO_POR", headerName: "ENTREGADO POR", width: 150 },
   { field: "ESTADO_WMS", headerName: "ESTADO WMS", width: 130 },
@@ -123,17 +121,7 @@ const columns = [
     field: "FECHA_ENTREGA_WMS",
     headerName: "FECHA ENTREGA WMS",
     width: 170,
-    valueFormatter: (value) => {
-      if (!value) return "";
-      const fecha = new Date(value);
-      return fecha.toLocaleDateString("es-CO", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-      });
-    },
+    valueFormatter: (value) => formatearFechaHora(value),
   },
   { field: "USUARIO_PICKING", headerName: "USUARIO PICKING", width: 150 },
   { field: "DETALLE_GESTION", headerName: "DETALLE GESTIÓN", width: 300 },
@@ -343,7 +331,7 @@ const DetalleDigitadosPorFacturar = () => {
       hoja.addRow([
         fila.NOMVE ?? "", fila.NUMPED ?? "", fila.FECHA_PEDIDO ?? "",
         fila.CODCLIENTE ?? "", fila.NOMCLIENTE ?? "", fila.CIUDAD ?? "",
-        Number(fila.TOTAL_PEDIDO) || 0, Number(fila.TOTAL_DISPONIBLE) || 0,
+        Math.round(Number(fila.TOTAL_PEDIDO) || 0), Math.round(Number(fila.TOTAL_DISPONIBLE) || 0),
         fila.DETALLE_GESTION ?? "",
       ]);
     });
