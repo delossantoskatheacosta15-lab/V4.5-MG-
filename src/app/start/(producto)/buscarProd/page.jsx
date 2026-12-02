@@ -22,6 +22,7 @@ import {
   InputAdornment,
   Tooltip,
 } from "@mui/material";
+import Link from "next/link";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -80,6 +81,27 @@ const formatoNumero = (
     minimumFractionDigits: minimoDecimales,
     maximumFractionDigits: maximoDecimales,
   }).format(numero);
+};
+
+// Número de pedido como link a la pantalla del pedido (igual que en las demás pantallas)
+const renderLinkPedido = (params) => {
+  const numeroPedido = params.value;
+  if (!numeroPedido) return "";
+
+  const query = new URLSearchParams({
+    pedidoId: String(numeroPedido),
+    from: "buscarProd",
+  }).toString();
+
+  return (
+    <Link
+      href={`/start/pedidos/pedidosC?${query}`}
+      onClick={(event) => event.stopPropagation()}
+      style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+    >
+      {numeroPedido}
+    </Link>
+  );
 };
 
 const columns = [
@@ -152,7 +174,7 @@ const columnsP = [
     field: "PEDIDO",
     headerName: "PEDIDO",
     width: 130,
-    cellClassName: "pedido-cell",
+    renderCell: renderLinkPedido,
   },
   {
     field: "PED",
@@ -232,7 +254,7 @@ const columnsF = [
     field: "PEDIDO",
     headerName: "PEDIDO",
     width: 130,
-    cellClassName: "pedido-cell",
+    renderCell: renderLinkPedido,
   },
   { field: "ARTICULO", headerName: "ARTICULO", width: 150 },
   { field: "DESCRIPCION", headerName: "DESCRIPCION", width: 500 },

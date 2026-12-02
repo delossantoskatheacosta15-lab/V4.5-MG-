@@ -4494,6 +4494,7 @@ export const PedidosC = () => {
           consultarGestion: "/start/procesos/consultarGestion",
           recepcion: "/start/procesos/recepcion",
           asignacion: "/start/procesos/asignacionPedidos",
+          buscarProd: "/start/buscarProd",
         };
 
         if (from && rutas[from]) {
