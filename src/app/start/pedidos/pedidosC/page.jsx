@@ -1827,11 +1827,14 @@ export const PedidosC = () => {
                   pedidoEncontrado.ESTADO ||
                   "",
                 AUTORIZADONOM:
-                  pedidoEncontrado.AUTORIZADO === "F"
-                    ? "APROBADO"
-                    : pedidoEncontrado.AUTORIZADO === "N"
-                      ? "NO TIENE"
-                      : pedidoEncontrado.AUTORIZADO || "",
+                  pedidoEncontrado.AUTORIZADONOM ||
+                  // Códigos reales: S = APROBADO, F = RETENIDO, N = NO TIENE
+                  // (antes "F" se mostraba como APROBADO por error)
+                  { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" }[
+                    pedidoEncontrado.AUTORIZADO
+                  ] ||
+                  pedidoEncontrado.AUTORIZADO ||
+                  "",
                 IMPRESONOM:
                   pedidoEncontrado.IMPRESO === "S"
                     ? "SI"

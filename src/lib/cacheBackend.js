@@ -67,6 +67,17 @@ export async function conCache(clave, obtener, { refrescar = false } = {}) {
   return consultar(clave, obtener);
 }
 
+/**
+ * Datos guardados sin disparar ningún refresco (undefined si no hay o si son
+ * más viejos que edadMaxima). Útil cuando otra consulta rápida no debe
+ * quedar en cola detrás del refresco (el backend atiende de una en una).
+ */
+export function leerCache(clave, edadMaxima = MAXIMO_MS) {
+  const entrada = leer(clave);
+  if (entrada.datos === undefined || !entrada.fecha) return undefined;
+  return Date.now() - entrada.fecha <= edadMaxima ? entrada.datos : undefined;
+}
+
 /** Milisegundos desde la última actualización (Infinity si no hay datos). */
 export function edadCache(clave) {
   const entrada = leer(clave);

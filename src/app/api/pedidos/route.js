@@ -1,12 +1,11 @@
 // app/api/pedidos/route.js
 import { Conexion } from "@/conexion";
 import { respuestaJson } from "@/lib/respuestaJson";
-import { conCache, invalidarCache, edadCache } from "@/lib/cacheBackend";
+import { conCache, invalidarCache, leerCache, edadCache } from "@/lib/cacheBackend";
 
 export const dynamic = "force-dynamic";
 
 const CLAVE = "pedidos/listar";
-const FRESCO_BUSQUEDA_MS = 15 * 1000;
 
 const obtenerPedidos = async () => {
   const res = await fetch(`${Conexion.url}/pedidos/listar`, { cache: "no-store" });
@@ -18,10 +17,64 @@ const obtenerPedidos = async () => {
 
 const normalizar = (valor) => String(valor ?? "").trim().toUpperCase();
 
+// Códigos -> nombres que muestra la app (iguales a los de /pedidos/listar)
+const NOMBRES = {
+  ESTADO: ["ESTADONOMBRE", { N: "NORMAL", B: "BACKORDER", F: "FACTURADO", C: "CANCELADO" }],
+  AUTORIZADO: ["AUTORIZADONOM", { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" }],
+  IMPRESO: ["IMPRESONOM", { S: "SI", N: "NO" }],
+};
+// Campos que se toman siempre del encabezado (consulta rápida y al día)
+const CAMPOS_FRESCOS = [
+  "ESTADO", "AUTORIZADO", "IMPRESO", "U_COMPESPECIAL", "TOTAL_A_FACTURAR",
+  "TOTAL_MERCADERIA", "TOTAL_IMPUESTO1", "U_EDITADOPOR", "OBSERVACIONES", "VENDEDOR",
+];
+
+// Encabezado de un pedido: ~0,07 s (la lista completa tarda ~2,5 s)
+async function obtenerEncabezado(pedidoId) {
+  try {
+    const res = await fetch(
+      `${Conexion.url}/pedidos/encabezado/${encodeURIComponent(pedidoId)}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    return Array.isArray(data) ? data[0] ?? null : data;
+  } catch {
+    return null;
+  }
+}
+
+function actualizarConEncabezado(fila, encabezado) {
+  if (!encabezado) return fila;
+  const resultado = { ...fila };
+  for (const campo of CAMPOS_FRESCOS) {
+    if (encabezado[campo] !== undefined && encabezado[campo] !== null) {
+      resultado[campo] = encabezado[campo];
+    }
+  }
+  for (const [codigo, [nombre, mapa]] of Object.entries(NOMBRES)) {
+    const valor = normalizar(resultado[codigo]);
+    if (mapa[valor]) resultado[nombre] = mapa[valor];
+  }
+  return resultado;
+}
+
+// Mantener la lista en caché "caliente" para que abrir un pedido desde
+// cualquier pantalla (links) sea tan rápido como desde la lista de Pedidos.
+const REFRESCO_FONDO_MS = 4 * 60 * 1000;
+function mantenerCacheCaliente() {
+  if (globalThis.__pedidosCacheCaliente) return;
+  globalThis.__pedidosCacheCaliente = setInterval(() => {
+    conCache(CLAVE, obtenerPedidos, { refrescar: true }).catch(() => {});
+  }, REFRESCO_FONDO_MS);
+  globalThis.__pedidosCacheCaliente.unref?.();
+}
+
 // GET /api/pedidos              -> lista completa (con caché)
 // GET /api/pedidos?pedidoId=X   -> solo ese pedido (arreglo de 0 o 1 elemento)
 export async function GET(request) {
   try {
+    mantenerCacheCaliente();
     const { searchParams } = new URL(request.url);
     const pedidoId = searchParams.get("pedidoId");
     const refrescar = searchParams.get("refrescar") === "1";
@@ -30,21 +83,37 @@ export async function GET(request) {
       return respuestaJson(request, await conCache(CLAVE, obtenerPedidos, { refrescar }));
     }
 
-    // Búsqueda de un pedido: se exige un caché reciente, y si no aparece
-    // (p. ej. un pedido recién creado) se consulta de nuevo al backend.
+    // Un pedido: se busca en la lista guardada (respuesta inmediata aunque
+    // tenga unos minutos) y se pide su encabezado (~0,07 s), que actualiza
+    // estado, autorización, impreso y totales. El refresco de la lista se
+    // lanza DESPUÉS: el backend atiende de una en una y, si se lanzara antes,
+    // el encabezado quedaría esperando los ~2,5 s de la lista completa.
     const buscado = normalizar(pedidoId);
     const buscar = (lista) => lista.filter((p) => normalizar(p.PEDIDO) === buscado);
+    const encabezadoPromesa = obtenerEncabezado(pedidoId.trim());
 
-    const reciente = !refrescar && edadCache(CLAVE) < FRESCO_BUSQUEDA_MS;
-    let lista = await conCache(CLAVE, obtenerPedidos, { refrescar: !reciente });
+    let lista = refrescar ? undefined : leerCache(CLAVE);
+    if (!lista) lista = await conCache(CLAVE, obtenerPedidos, { refrescar: true });
     let resultado = buscar(lista);
+    const encabezado = await encabezadoPromesa;
 
-    if (resultado.length === 0 && reciente) {
+    // No está en la lista guardada (p. ej. pedido recién creado): consultar de nuevo
+    if (resultado.length === 0 && !refrescar) {
       lista = await conCache(CLAVE, obtenerPedidos, { refrescar: true });
       resultado = buscar(lista);
     }
 
-    return respuestaJson(request, resultado);
+    // Refrescar en segundo plano solo si la lista tiene más de 3 minutos: el
+    // encabezado ya trae el estado al día, y cada refresco ocupa el backend
+    // ~2,5 s (atiende de una en una), demorando a los demás usuarios.
+    if (edadCache(CLAVE) > 3 * 60 * 1000) {
+      setTimeout(() => conCache(CLAVE, obtenerPedidos).catch(() => {}), 0);
+    }
+
+    return respuestaJson(
+      request,
+      resultado.map((fila) => actualizarConEncabezado(fila, encabezado)),
+    );
   } catch (error) {
     return respuestaJson(request, { error: "Error al obtener pedidos" }, 500);
   }
