@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
+import Link from "next/link";
 import Grid2 from "@mui/material/Grid2";
 import {
   Box,
@@ -146,7 +147,30 @@ function ConsultarGestion() {
       width: 250,
       renderCell: (params) => fDate(params.value),
     },
-    { field: "PEDIDO", headerName: "PEDIDO", width: 150 },
+    {
+      field: "PEDIDO",
+      headerName: "PEDIDO",
+      width: 150,
+      renderCell: (params) => {
+        const numeroPedido = params.value;
+        if (!numeroPedido) return "";
+
+        const query = new URLSearchParams({
+          pedidoId: String(numeroPedido),
+          from: "consultarGestion",
+        }).toString();
+
+        return (
+          <Link
+            href={`/start/pedidos/pedidosC?${query}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+          >
+            {numeroPedido}
+          </Link>
+        );
+      },
+    },
     { field: "GESTION", headerName: "GESTIÓN", width: 150 },
     { field: "NOMBRE", headerName: "RESPONSABLE", width: 330 },
     {
