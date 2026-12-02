@@ -1123,7 +1123,10 @@ const PedidosPendientesCartera = () => {
         );
         setModalOpen(true);
       } catch (error) {
-        console.error("Error al cargar cartera:", error);
+        // El backend responde 500 con clientes sin documentos de cartera; la
+        // pantalla ya lo maneja (detalle vacío + aviso). warn en vez de error
+        // para no abrir el overlay de errores del modo desarrollo.
+        console.warn("Error al cargar cartera:", error);
         setClienteSeleccionado({
           cliente: params.row.CLIENTE,
           clienteCodigo: params.row.CLIENTE,
