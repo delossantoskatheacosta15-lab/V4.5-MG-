@@ -420,8 +420,44 @@ const ClientesTemp = () => {
     cargarDatos();
   }, [value, clienteT]);
 
+  // Abrir un cliente desde un link: /start/clientes/clientesTemp/?cliente=<código>
+  // (p. ej. desde el número de cliente en la pantalla del pedido).
+  useEffect(() => {
+    const codigo = new URLSearchParams(window.location.search).get("cliente")?.trim();
+    if (!codigo) return;
+
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(
+          `${Conexion.url}/clientes/listar/${encodeURIComponent(codigo)}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const cliente = Array.isArray(data) ? data[0] : data;
+        if (!cliente || cliente.CLIENTE == null) throw new Error("Cliente no encontrado");
+
+        localStorage.setItem("clienteTemp", JSON.stringify([cliente]));
+        setClienteT(cliente);
+        setValue(1); // Mostrar el detalle del cliente
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.warn("No se pudo abrir el cliente desde el link:", error.message);
+        Swal.fire({
+          icon: "error",
+          title: "Cliente no encontrado",
+          text: `No se pudo cargar la información del cliente ${codigo}.`,
+          confirmButtonColor: "#808080",
+        });
+      }
+    })();
+    return () => controller.abort();
+  }, []);
+
   // Recuperar cliente de localStorage al montar
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("cliente")) return; // lo carga el efecto anterior
     const clienteGuardado = localStorage.getItem("clienteTemp");
     if (!clienteGuardado) return;
 

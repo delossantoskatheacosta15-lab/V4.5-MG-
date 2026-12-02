@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
 import Grid from "@mui/material/Grid";
@@ -5126,7 +5127,23 @@ export const PedidosC = () => {
                           lineHeight: 1.2,
                         }}
                       >
-                        {clienteP?.CLIENTE || ""}
+                        {clienteP?.CLIENTE ? (
+                          <Link
+                            href={`/start/clientes/clientesTemp/?cliente=${encodeURIComponent(
+                              String(clienteP.CLIENTE).trim(),
+                            )}`}
+                            title="Ver información del cliente"
+                            style={{
+                              color: "#00796b",
+                              fontWeight: 600,
+                              textDecoration: "underline",
+                            }}
+                          >
+                            {clienteP.CLIENTE}
+                          </Link>
+                        ) : (
+                          ""
+                        )}
                       </Typography>
                     )}
                   </Box>
