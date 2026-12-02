@@ -167,7 +167,9 @@ export default function DetalleDigitadosPorFacturar({ vendedor }) {
       <Box sx={{ p: 2, textAlign: "center" }}>
         <Typography
           variant="body2"
-          color="text.secondary"
+          sx={{
+            color: "text.secondary"
+          }}
         >
           Seleccione un vendedor para ver el reporte
         </Typography>
@@ -196,7 +198,9 @@ export default function DetalleDigitadosPorFacturar({ vendedor }) {
       <Box sx={{ p: 2, textAlign: "center" }}>
         <Typography
           variant="body2"
-          color="text.secondary"
+          sx={{
+            color: "text.secondary"
+          }}
         >
           No hay datos para este vendedor
         </Typography>
@@ -233,33 +237,35 @@ export default function DetalleDigitadosPorFacturar({ vendedor }) {
             onChange={(e) => setBusqueda(e.target.value)}
             inputRef={inputRef}
             sx={{ flex: 1 }}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <IconButton
-                    onClick={handleFilterClick}
-                    edge="start"
-                    size="small"
-                    sx={{
-                      color:
-                        filtroCampo !== "todo" ? "primary.main" : "inherit",
-                    }}
-                  >
-                    <FilterAltIcon fontSize="small" />
-                  </IconButton>
-                </InputAdornment>
-              ),
-              endAdornment: busqueda && (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={handleClearBusqueda}
-                    edge="end"
-                    size="small"
-                  >
-                    <ClearIcon fontSize="small" />
-                  </IconButton>
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <IconButton
+                      onClick={handleFilterClick}
+                      edge="start"
+                      size="small"
+                      sx={{
+                        color:
+                          filtroCampo !== "todo" ? "primary.main" : "inherit",
+                      }}
+                    >
+                      <FilterAltIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+                endAdornment: busqueda && (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={handleClearBusqueda}
+                      edge="end"
+                      size="small"
+                    >
+                      <ClearIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }
             }}
           />
           {/* Menú para seleccionar campo de filtro */}
@@ -330,9 +336,10 @@ export default function DetalleDigitadosPorFacturar({ vendedor }) {
         {/* Contador de resultados */}
         <Typography
           variant="body2"
-          color="text.secondary"
-          sx={{ whiteSpace: "nowrap" }}
-        >
+          sx={{
+            color: "text.secondary",
+            whiteSpace: "nowrap"
+          }}>
           {datosFiltrados.length} resultados
         </Typography>
       </Paper>

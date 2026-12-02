@@ -9,6 +9,7 @@ import {
   Link as MuiLink,
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows }) => {
   const fDate = (dateString) => {
@@ -172,7 +173,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
         autoHeight // ✅ Añadir esta prop
         getRowId={(row) => row.ID}
         pageSizeOptions={[10, 20, 30]}
-        rowSelectionModel={selectedRows}
+        rowSelectionModel={modeloSeleccion(selectedRows)}
         initialState={{
           pagination: {
             paginationModel: { page: 0, pageSize: 10 },
@@ -216,7 +217,9 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
                     color: "#ff0000",
                   }}
                 >
-                  <Typography color="error" textAlign="center">
+                  <Typography color="error" sx={{
+                    textAlign: "center"
+                  }}>
                     {errorMensaje || "No se pudieron cargar las facturas."}
                     <br />
                     El servicio de facturas respondió con un error.

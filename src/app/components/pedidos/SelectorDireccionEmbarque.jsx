@@ -148,36 +148,38 @@ const SelectorDireccionEmbarque = ({
             : "No especificada"
         }
         disabled={!editandoEncabezado}
-        InputProps={{
-          readOnly: !editandoEncabezado,
-          endAdornment: (
-            <InputAdornment position="end">
-              {cargando ? (
-                <CircularProgress size={20} />
-              ) : (
-                <IconButton
-                  edge="end"
-                  size="small"
-                  onClick={handleClickCampo}
-                  disabled={!editandoEncabezado || !clienteId}
-                >
-                  <ArrowDropDownIcon
-                    sx={{
-                      color: editandoEncabezado ? "action.active" : "disabled",
-                      transform: mostrarSelector ? "rotate(180deg)" : "none",
-                      transition: "transform 0.2s",
-                    }}
-                    fontSize="small"
-                  />
-                </IconButton>
-              )}
-            </InputAdornment>
-          ),
-        }}
         sx={{
           "& .MuiInputBase-input": {
             cursor: editandoEncabezado ? "pointer" : "default",
           },
+        }}
+        slotProps={{
+          input: {
+            readOnly: !editandoEncabezado,
+            endAdornment: (
+              <InputAdornment position="end">
+                {cargando ? (
+                  <CircularProgress size={20} />
+                ) : (
+                  <IconButton
+                    edge="end"
+                    size="small"
+                    onClick={handleClickCampo}
+                    disabled={!editandoEncabezado || !clienteId}
+                  >
+                    <ArrowDropDownIcon
+                      sx={{
+                        color: editandoEncabezado ? "action.active" : "disabled",
+                        transform: mostrarSelector ? "rotate(180deg)" : "none",
+                        transition: "transform 0.2s",
+                      }}
+                      fontSize="small"
+                    />
+                  </IconButton>
+                )}
+              </InputAdornment>
+            ),
+          }
         }}
       />
       {mostrarSelector && editandoEncabezado && (
@@ -200,9 +202,10 @@ const SelectorDireccionEmbarque = ({
               </Typography>
               <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{ mt: 1 }}
-              >
+                sx={{
+                  color: "text.secondary",
+                  mt: 1
+                }}>
                 Intenta nuevamente haciendo clic en el campo
               </Typography>
             </Box>
@@ -212,14 +215,17 @@ const SelectorDireccionEmbarque = ({
             </Box>
           ) : direcciones.length === 0 ? (
             <Box sx={{ p: 3, textAlign: "center" }}>
-              <Typography color="text.secondary" variant="body2">
+              <Typography variant="body2" sx={{
+                color: "text.secondary"
+              }}>
                 No hay direcciones de embarque disponibles
               </Typography>
               <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{ mt: 1 }}
-              >
+                sx={{
+                  color: "text.secondary",
+                  mt: 1
+                }}>
                 Para este cliente
               </Typography>
             </Box>
@@ -227,7 +233,9 @@ const SelectorDireccionEmbarque = ({
             <>
               {direccionesFiltradas.length === 0 ? (
                 <Box sx={{ p: 2, textAlign: "center" }}>
-                  <Typography color="text.secondary" variant="body2">
+                  <Typography variant="body2" sx={{
+                    color: "text.secondary"
+                  }}>
                     No hay direcciones que coincidan con &quot;{textoBusqueda}&quot;
                   </Typography>
                 </Box>
@@ -254,9 +262,10 @@ const SelectorDireccionEmbarque = ({
                   >
                     <Typography
                       variant="body2"
-                      color="text.secondary"
-                      sx={{ fontWeight: "bold" }}
-                    >
+                      sx={{
+                        color: "text.secondary",
+                        fontWeight: "bold"
+                      }}>
                       {direccion.DESCRIPCION || "Sin descripcion"}
                     </Typography>
                   </Box>

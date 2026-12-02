@@ -244,28 +244,30 @@ const DatosCliente = React.memo(
                 errorCliente ||
                 "Ingrese el código del cliente o use la lupa para buscar"
               }
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    {cargandoCliente ? (
-                      <CircularProgress size={16} />
-                    ) : (
-                      <User size={18} />
-                    )}
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={onAbrirBuscador}
-                      disabled={cargandoCliente}
-                      title="Buscar cliente"
-                      size="small"
-                    >
-                      <Search size={18} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      {cargandoCliente ? (
+                        <CircularProgress size={16} />
+                      ) : (
+                        <User size={18} />
+                      )}
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={onAbrirBuscador}
+                        disabled={cargandoCliente}
+                        title="Buscar cliente"
+                        size="small"
+                      >
+                        <Search size={18} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
           </Grid>
@@ -283,7 +285,9 @@ const DatosCliente = React.memo(
             <Box sx={{ textAlign: "right" }}>
               <Typography
                 variant="caption"
-                color="text.secondary"
+                sx={{
+                  color: "text.secondary"
+                }}
               >
                 Nro:
               </Typography>
@@ -405,12 +409,14 @@ const DatosCliente = React.memo(
                     size="small"
                     value={datosGuia.destino}
                     onChange={handleChange("destino")}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <MapPin size={18} />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <MapPin size={18} />
+                          </InputAdornment>
+                        ),
+                      }
                     }}
                   />
                 </Grid>
@@ -424,12 +430,14 @@ const DatosCliente = React.memo(
                     size="small"
                     value={datosGuia.telefono}
                     onChange={handleChange("telefono")}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <Phone size={18} />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Phone size={18} />
+                          </InputAdornment>
+                        ),
+                      }
                     }}
                   />
                 </Grid>
@@ -473,19 +481,23 @@ const DatosCliente = React.memo(
                   {...params}
                   label="Transportador"
                   placeholder="Buscar transportador..."
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <React.Fragment>
-                        {cargandoTransportadores ? (
-                          <CircularProgress
-                            color="inherit"
-                            size={20}
-                          />
-                        ) : null}
-                        {params.InputProps.endAdornment}
-                      </React.Fragment>
-                    ),
+                  slotProps={{
+                    ...params.slotProps,
+
+                    input: {
+                      ...params.slotProps.input,
+                      endAdornment: (
+                        <React.Fragment>
+                          {cargandoTransportadores ? (
+                            <CircularProgress
+                              color="inherit"
+                              size={20}
+                            />
+                          ) : null}
+                          {params.slotProps.input.endAdornment}
+                        </React.Fragment>
+                      ),
+                    }
                   }}
                 />
               )}
@@ -537,19 +549,23 @@ const DatosCliente = React.memo(
                   {...params}
                   label="Conductor"
                   placeholder="Buscar conductor..."
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <React.Fragment>
-                        {cargandoTransportadores ? (
-                          <CircularProgress
-                            color="inherit"
-                            size={20}
-                          />
-                        ) : null}
-                        {params.InputProps.endAdornment}
-                      </React.Fragment>
-                    ),
+                  slotProps={{
+                    ...params.slotProps,
+
+                    input: {
+                      ...params.slotProps.input,
+                      endAdornment: (
+                        <React.Fragment>
+                          {cargandoTransportadores ? (
+                            <CircularProgress
+                              color="inherit"
+                              size={20}
+                            />
+                          ) : null}
+                          {params.slotProps.input.endAdornment}
+                        </React.Fragment>
+                      ),
+                    }
                   }}
                 />
               )}

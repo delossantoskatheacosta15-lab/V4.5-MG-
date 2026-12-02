@@ -3,7 +3,7 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
-import Grid from "@mui/material/Grid2";
+import Grid from "@mui/material/Grid";
 import { DataGrid } from "@mui/x-data-grid";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/authContext";
@@ -4609,7 +4609,9 @@ export const PedidosC = () => {
               boxShadow: 3,
             }}
           >
-            <Typography variant="body2" fontWeight="bold">
+            <Typography variant="body2" sx={{
+              fontWeight: "bold"
+            }}>
               Cargando Pedido
             </Typography>
             <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
@@ -4645,16 +4647,15 @@ export const PedidosC = () => {
             }}
           >
             <Box
-              flexWrap={{ xs: "wrap", sm: "nowrap" }}
               sx={{
+                flexWrap: { xs: "wrap", sm: "nowrap" },
                 display: "flex",
                 alignItems: { xs: "center" },
                 justifyContent: { xs: "center", sm: "flex-start" },
                 textAlign: "flex-start",
                 mb: { xs: 0, md: 0 },
-                gap: { xs: 1 },
-              }}
-            >
+                gap: { xs: 1 }
+              }}>
               <Typography
                 variant="h5"
                 sx={{
@@ -4996,9 +4997,11 @@ export const PedidosC = () => {
               <Grid
                 container
                 spacing={1}
-                alignItems="center"
-                sx={{ mb: 0, width: "100%" }}
-              >
+                sx={{
+                  alignItems: "center",
+                  mb: 0,
+                  width: "100%"
+                }}>
                 <Grid size={{ xs: 4, sm: 2 }}>
                   <Typography variant="body1">
                     Estado:
@@ -5052,11 +5055,12 @@ export const PedidosC = () => {
 
                 <Grid size={{ xs: 12, sm: 4, md: 3 }}>
                   <Box
-                    display="flex"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    flexDirection={{ xs: "column", sm: "row" }}
-                    gap={{ xs: 0.5, sm: 1 }}
-                  >
+                    sx={{
+                      display: "flex",
+                      alignItems: { xs: "flex-start", sm: "center" },
+                      flexDirection: { xs: "column", sm: "row" },
+                      gap: { xs: 0.5, sm: 1 }
+                    }}>
                     <Typography
                       variant="body1"
                       sx={{
@@ -5069,11 +5073,12 @@ export const PedidosC = () => {
                     </Typography>
                     {editandoEncabezado ? (
                       <Box
-                        display="flex"
-                        alignItems="center"
-                        gap={1}
-                        width={{ xs: "100%", sm: "auto" }}
-                      >
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1,
+                          width: { xs: "100%", sm: "auto" }
+                        }}>
                         <TextField
                           size="small"
                           value={clienteP?.CLIENTE || ""}
@@ -5127,11 +5132,12 @@ export const PedidosC = () => {
 
                 <Grid size={{ xs: 12, sm: 8, md: 6 }}>
                   <Box
-                    display="flex"
-                    alignItems={{ xs: "flex-start", sm: "center" }}
-                    flexDirection={{ xs: "column", sm: "row" }}
-                    gap={{ xs: 0.5, sm: 1 }}
-                  >
+                    sx={{
+                      display: "flex",
+                      alignItems: { xs: "flex-start", sm: "center" },
+                      flexDirection: { xs: "column", sm: "row" },
+                      gap: { xs: 0.5, sm: 1 }
+                    }}>
                     <Typography
                       variant="body1"
                       sx={{
@@ -5189,7 +5195,9 @@ export const PedidosC = () => {
                     </AccordionSummary>
 
                     <AccordionDetails sx={{ p: 3 }}>
-                      <Grid container spacing={1} alignItems="center">
+                      <Grid container spacing={1} sx={{
+                        alignItems: "center"
+                      }}>
                         <Grid size={{ xs: 12 }}>
                           <Box
                             sx={{
@@ -5372,19 +5380,21 @@ export const PedidosC = () => {
                                   ? "pointer"
                                   : "default",
                             }}
-                            InputProps={{
-                              readOnly:
-                                !editandoEncabezado || esRedireccionDesdeCrear,
-                            }}
-                            InputLabelProps={{
-                              shrink: !!clienteP?.RUBRO3,
-                            }}
                             onClick={() => {
                               if (!editandoEncabezado && clienteP?.RUBRO3) {
                                 window.location.href = `/start/pedidos/pedidosC?pedidoId=${clienteP.RUBRO3}`;
                               }
                             }}
-                          />
+                            slotProps={{
+                              input: {
+                                readOnly:
+                                  !editandoEncabezado || esRedireccionDesdeCrear,
+                              },
+
+                              inputLabel: {
+                                shrink: !!clienteP?.RUBRO3,
+                              }
+                            }} />
                         </Grid>
 
                         {/* Campo RUBRO4 - Pendiente */}
@@ -5406,19 +5416,21 @@ export const PedidosC = () => {
                                   ? "pointer"
                                   : "default",
                             }}
-                            InputProps={{
-                              readOnly:
-                                !editandoEncabezado || esRedireccionDesdeCrear,
-                            }}
-                            InputLabelProps={{
-                              shrink: !!clienteP?.RUBRO4,
-                            }}
                             onClick={() => {
                               if (!editandoEncabezado && clienteP?.RUBRO4) {
                                 window.location.href = `/start/pedidos/pedidosC?pedidoId=${clienteP.RUBRO4}`;
                               }
                             }}
-                          />
+                            slotProps={{
+                              input: {
+                                readOnly:
+                                  !editandoEncabezado || esRedireccionDesdeCrear,
+                              },
+
+                              inputLabel: {
+                                shrink: !!clienteP?.RUBRO4,
+                              }
+                            }} />
                         </Grid>
 
                         <Grid size={{ xs: 12, sm: 10 }}>

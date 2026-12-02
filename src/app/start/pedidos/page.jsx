@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
@@ -27,6 +27,7 @@ import {
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const quitarTildes = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -521,34 +522,36 @@ const Pedidos = () => {
                   onChange={handleBusquedaChange}
                   inputRef={inputRef}
                   sx={{ flex: 1 }}
-                  InputProps={{
-                    startAdornment: (
-                      <InputAdornment position="start">
-                        <IconButton
-                          onClick={handleFilterClick}
-                          edge="start"
-                          size="small"
-                          sx={{
-                            color:
-                              filtroCampo !== "todo" ? "primary.main" : "#D33",
-                          }}
-                        >
-                          <FilterAltIcon fontSize="small" />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
-                    endAdornment: busqueda && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={handleClearBusqueda}
-                          edge="end"
-                          size="small"
-                          aria-label="Limpiar búsqueda"
-                        >
-                          <GridCloseIcon fontSize="small" />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <InputAdornment position="start">
+                          <IconButton
+                            onClick={handleFilterClick}
+                            edge="start"
+                            size="small"
+                            sx={{
+                              color:
+                                filtroCampo !== "todo" ? "primary.main" : "#D33",
+                            }}
+                          >
+                            <FilterAltIcon fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                      endAdornment: busqueda && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            onClick={handleClearBusqueda}
+                            edge="end"
+                            size="small"
+                            aria-label="Limpiar búsqueda"
+                          >
+                            <GridCloseIcon fontSize="small" />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
                 <Menu
@@ -641,10 +644,12 @@ const Pedidos = () => {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               <Grid2 xs={12} md={4} sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>PEDIDOS</strong>
@@ -652,7 +657,9 @@ const Pedidos = () => {
               </Grid2>
 
               <Grid2 xs={12} md={4} sx={{ flexGrow: 1 }}>
-                <Grid2 container spacing={2} justifyContent="flex-end">
+                <Grid2 container spacing={2} sx={{
+                  justifyContent: "flex-end"
+                }}>
                   <Grid2 xs={6} sm={6}>
                     <Button
                       title="Actualizar tabla pedidos"
@@ -705,8 +712,8 @@ const Pedidos = () => {
                   onPaginationModelChange={handlePaginationModelChange}
                   pageSizeOptions={[12, 20, 30]}
                   paginationMode="client"
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
+                  onRowSelectionModelChange={(modelo, detalles) => handleSelection(idsSeleccion(modelo, detalles))}
+                  rowSelectionModel={modeloSeleccion(selectedRows)}
                   getRowId={(row) => row.PEDIDO}
                   sx={{
                     "& .MuiDataGrid-columnHeaderTitle": {
@@ -795,7 +802,7 @@ const Pedidos = () => {
                     },
                   }}
                   autoHeight
-                />
+                  showToolbar />
                 {cargando && filteredOrders.length > 0 && (
                   <Box sx={{ px: 2, py: 1.5 }}>
                     <LinearProgress

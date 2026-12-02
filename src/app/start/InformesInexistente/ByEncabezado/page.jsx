@@ -1,7 +1,7 @@
 "use client";
 
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
@@ -73,7 +73,9 @@ const MensajeSinPedidos = ({ loading, message, error }) => {
       <Typography
         variant="body1"
         color={error ? "error.main" : "text.secondary"}
-        fontWeight={loading ? 400 : 600}
+        sx={{
+          fontWeight: loading ? 400 : 600
+        }}
       >
         {texto}
       </Typography>
@@ -258,10 +260,12 @@ const PedidosSinSubirMovil = () => {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               <Grid2
                 xs={12}
                 md={4}
@@ -280,7 +284,9 @@ const PedidosSinSubirMovil = () => {
                 <Grid2
                   container
                   spacing={2}
-                  justifyContent="flex-end"
+                  sx={{
+                    justifyContent: "flex-end"
+                  }}
                 >
                   <Grid2
                     xs={6}
@@ -350,18 +356,20 @@ const PedidosSinSubirMovil = () => {
                   autoFocus
                   inputRef={inputRef}
                   size="small"
-                  InputProps={{
-                    endAdornment: busqueda && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="Limpiar búsqueda"
-                          onClick={handleClear}
-                          edge="end"
-                        >
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: busqueda && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="Limpiar búsqueda"
+                            onClick={handleClear}
+                            edge="end"
+                          >
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
               </Grid2>
@@ -390,7 +398,9 @@ const PedidosSinSubirMovil = () => {
                         justifyContent: "center",
                       }}
                     >
-                      <Typography variant="body1" color="text.secondary">
+                      <Typography variant="body1" sx={{
+                        color: "text.secondary"
+                      }}>
                         Consultando pedidos…
                       </Typography>
                     </Box>

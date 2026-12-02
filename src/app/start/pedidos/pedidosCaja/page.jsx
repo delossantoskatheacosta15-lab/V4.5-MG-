@@ -26,6 +26,7 @@ import {
 } from "@mui/icons-material";
 import Swal from "sweetalert2";
 import { CircularProgress } from "@mui/material";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -719,10 +720,10 @@ const PedidosCaja = () => {
               columns={columnsP}
               editMode="row"
               getRowId={(row) => row.ARTICULO}
-              rowSelectionModel={selectedRowsP}
+              rowSelectionModel={modeloSeleccion(selectedRowsP)}
               rowModesModel={rowModesModel}
               onRowModesModelChange={handleRowModesModelChange}
-              onRowSelectionModelChange={handleSelectionChanges}
+              onRowSelectionModelChange={(modelo, detalles) => handleSelectionChanges(idsSeleccion(modelo, detalles))}
               onRowEditStop={handleRowEditStop}
               processRowUpdate={processRowUpdate}
               onProcessRowUpdateError={(error) => {
@@ -1075,7 +1076,7 @@ const PedidosCaja = () => {
               columns={columns}
               getRowId={(row) => row.ARTICULO}
               pageSizeOptions={[10, 15, 20, 30]}
-              onRowSelectionModelChange={handleSelectionChange}
+              onRowSelectionModelChange={(modelo, detalles) => handleSelectionChange(idsSeleccion(modelo, detalles))}
               initialState={{
                 pagination: {
                   paginationModel: { page: 0, pageSize: 15 },
@@ -1084,7 +1085,7 @@ const PedidosCaja = () => {
               onSelectionModelChange={(newSelection) =>
                 setSelectedRows(newSelection)
               }
-              rowSelectionModel={selectedRows}
+              rowSelectionModel={modeloSeleccion(selectedRows)}
               loading={cargando}
               slots={{
                 noRowsOverlay: CustomNoRowsOverlay,

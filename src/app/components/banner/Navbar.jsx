@@ -21,10 +21,12 @@ const Navbar = ({ page }) => {
             >
               <ListItemIcon>{link.icon}</ListItemIcon>
               <ListItemText
-                primaryTypographyProps={{
-                  fontSize: 15,
-                  fontWeight: "medium",
-                  letterSpacing: 0,
+                slotProps={{
+                  primary: {
+                    fontSize: 15,
+                    fontWeight: "medium",
+                    letterSpacing: 0,
+                  }
                 }}
               >
                 {link.title}

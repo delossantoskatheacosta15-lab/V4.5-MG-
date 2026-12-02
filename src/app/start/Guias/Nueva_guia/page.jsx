@@ -210,7 +210,9 @@ export default function GuiaDespachoModerna() {
                 </Typography>
                 <Typography
                   variant="body2"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Por favor espere
                 </Typography>

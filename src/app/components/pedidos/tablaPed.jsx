@@ -132,22 +132,24 @@ const ProductoRow = memo(
               value={getInputValue(row.CPed)}
               onChange={(e) => handleNumberChange("CPed", e)}
               sx={{ width: 80 }}
-              InputProps={{
-                inputProps: {
-                  min: 0,
-                  step: 1,
-                  // Esto evita que el usuario pueda poner números negativos manualmente
-                  onKeyDown: (e) => {
-                    if (e.key === "-" || e.key === "e") {
-                      e.preventDefault();
-                    }
-                  },
-                },
-              }}
               error={row.CPed !== null && row.CPed < 0}
               helperText={
                 row.CPed !== null && row.CPed < 0 ? "No negativo" : ""
               }
+              slotProps={{
+                input: {
+                  inputProps: {
+                    min: 0,
+                    step: 1,
+                    // Esto evita que el usuario pueda poner números negativos manualmente
+                    onKeyDown: (e) => {
+                      if (e.key === "-" || e.key === "e") {
+                        e.preventDefault();
+                      }
+                    },
+                  },
+                }
+              }}
             />
           ) : (
             <Typography variant="body2">{mostrarValor(row.CPed)}</Typography>
@@ -161,21 +163,23 @@ const ProductoRow = memo(
               value={getInputValue(row.AFACT)}
               onChange={(e) => handleNumberChange("AFACT", e)}
               sx={{ width: 80 }}
-              InputProps={{
-                inputProps: {
-                  min: 0,
-                  step: 1,
-                  onKeyDown: (e) => {
-                    if (e.key === "-" || e.key === "e") {
-                      e.preventDefault();
-                    }
-                  },
-                },
-              }}
               error={row.AFACT !== null && row.AFACT < 0}
               helperText={
                 row.AFACT !== null && row.AFACT < 0 ? "No negativo" : ""
               }
+              slotProps={{
+                input: {
+                  inputProps: {
+                    min: 0,
+                    step: 1,
+                    onKeyDown: (e) => {
+                      if (e.key === "-" || e.key === "e") {
+                        e.preventDefault();
+                      }
+                    },
+                  },
+                }
+              }}
             />
           ) : (
             <Typography variant="body2">{mostrarValor(row.AFACT)}</Typography>
@@ -192,21 +196,23 @@ const ProductoRow = memo(
               value={getInputValue(row.PRECIO)}
               onChange={(e) => handleNumberChange("PRECIO", e)}
               sx={{ width: 100 }}
-              InputProps={{
-                inputProps: {
-                  min: 0,
-                  step: 1,
-                  onKeyDown: (e) => {
-                    if (e.key === "-" || e.key === "e") {
-                      e.preventDefault();
-                    }
-                  },
-                },
-              }}
               error={row.PRECIO !== null && row.PRECIO < 0}
               helperText={
                 row.PRECIO !== null && row.PRECIO < 0 ? "No negativo" : ""
               }
+              slotProps={{
+                input: {
+                  inputProps: {
+                    min: 0,
+                    step: 1,
+                    onKeyDown: (e) => {
+                      if (e.key === "-" || e.key === "e") {
+                        e.preventDefault();
+                      }
+                    },
+                  },
+                }
+              }}
             />
           ) : (
             <Typography variant="body2">{mostrarValor(row.PRECIO)}</Typography>
@@ -228,18 +234,6 @@ const ProductoRow = memo(
               value={getInputValue(row.PORC_DCTO)}
               onChange={(e) => handleNumberChange("PORC_DCTO", e)}
               sx={{ width: 70 }}
-              InputProps={{
-                inputProps: {
-                  min: 0,
-                  max: 100,
-                  step: 1,
-                  onKeyDown: (e) => {
-                    if (e.key === "-" || e.key === "e") {
-                      e.preventDefault();
-                    }
-                  },
-                },
-              }}
               error={
                 row.PORC_DCTO !== null &&
                 (row.PORC_DCTO < 0 || row.PORC_DCTO > 100)
@@ -251,6 +245,20 @@ const ProductoRow = memo(
                     ? "Máximo 100%"
                     : ""
               }
+              slotProps={{
+                input: {
+                  inputProps: {
+                    min: 0,
+                    max: 100,
+                    step: 1,
+                    onKeyDown: (e) => {
+                      if (e.key === "-" || e.key === "e") {
+                        e.preventDefault();
+                      }
+                    },
+                  },
+                }
+              }}
             />
           ) : (
             <Typography variant="body2">

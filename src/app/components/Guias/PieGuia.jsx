@@ -16,7 +16,9 @@ const PieGuia = React.memo(({ datosGuia }) => (
       gap: 2,
     }}
   >
-    <Typography variant="body2" color="text.secondary">
+    <Typography variant="body2" sx={{
+      color: "text.secondary"
+    }}>
       <strong>Digitado por:</strong> {datosGuia.digitadoPor}
     </Typography>
   </Box>

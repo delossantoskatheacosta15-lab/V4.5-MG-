@@ -7,7 +7,7 @@ import {
   Typography,
   TextField,
   Button,
-  Grid2,
+  Grid as Grid2,
   CircularProgress,
   useMediaQuery,
   useTheme,
@@ -705,19 +705,23 @@ const DepuracionPendientes = () => {
                       height: "40px",
                     },
                   }}
-                  InputProps={{
-                    ...params.InputProps,
-                    endAdornment: (
-                      <>
-                        {cargandoVendedores && (
-                          <CircularProgress
-                            color="inherit"
-                            size={20}
-                          />
-                        )}
-                        {params.InputProps.endAdornment}
-                      </>
-                    ),
+                  slotProps={{
+                    ...params.slotProps,
+
+                    input: {
+                      ...params.slotProps.input,
+                      endAdornment: (
+                        <>
+                          {cargandoVendedores && (
+                            <CircularProgress
+                              color="inherit"
+                              size={20}
+                            />
+                          )}
+                          {params.slotProps.input.endAdornment}
+                        </>
+                      ),
+                    }
                   }}
                 />
               )}
@@ -1224,9 +1228,10 @@ const DepuracionPendientes = () => {
                                       ) : (
                                         <Typography
                                           variant="body2"
-                                          color="text.secondary"
-                                          sx={{ fontSize: "0.75rem" }}
-                                        >
+                                          sx={{
+                                            color: "text.secondary",
+                                            fontSize: "0.75rem"
+                                          }}>
                                           {cliente.pedidosCargados
                                             ? "Este cliente no tiene pedidos."
                                             : "Cargando pedidos..."}
@@ -1282,13 +1287,17 @@ const DepuracionPendientes = () => {
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Typography
                         variant="body2"
-                        color="text.secondary"
+                        sx={{
+                          color: "text.secondary"
+                        }}
                       >
                         Registros:
                       </Typography>
                       <Typography
                         variant="body1"
-                        fontWeight="medium"
+                        sx={{
+                          fontWeight: "medium"
+                        }}
                       >
                         {clientesFiltrados.length}
                       </Typography>
@@ -1296,14 +1305,18 @@ const DepuracionPendientes = () => {
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Typography
                         variant="body2"
-                        color="text.secondary"
+                        sx={{
+                          color: "text.secondary"
+                        }}
                       >
                         Total Pendiente:
                       </Typography>
                       <Typography
                         variant="body1"
-                        fontWeight="medium"
                         color="primary"
+                        sx={{
+                          fontWeight: "medium"
+                        }}
                       >
                         {formatearMoneda(totalPendiente)}
                       </Typography>
@@ -1311,15 +1324,18 @@ const DepuracionPendientes = () => {
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                       <Typography
                         variant="body2"
-                        color="text.secondary"
+                        sx={{
+                          color: "text.secondary"
+                        }}
                       >
                         Total Disponible:
                       </Typography>
                       <Typography
                         variant="body1"
-                        fontWeight="medium"
-                        color="success.main"
-                      >
+                        sx={{
+                          fontWeight: "medium",
+                          color: "success.main"
+                        }}>
                         {formatearMoneda(totalDisponible)}
                       </Typography>
                     </Box>
@@ -1359,10 +1375,11 @@ const DepuracionPendientes = () => {
       >
         <DialogTitle sx={{ bgcolor: "#ffebee", color: "#c62828" }}>
           <Box
-            display="flex"
-            alignItems="center"
-            gap={1}
-          >
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1
+            }}>
             <WarningAmber color="warning" />
             <Typography variant="h6">Confirmar anulación de pedido</Typography>
           </Box>
@@ -1383,13 +1400,17 @@ const DepuracionPendientes = () => {
               <Grid2 size={{ xs: 6 }}>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Cliente
                 </Typography>
                 <Typography
                   variant="body1"
-                  fontWeight="medium"
+                  sx={{
+                    fontWeight: "medium"
+                  }}
                 >
                   {
                     clientes.find((c) => c.id === confirmDialog.clienteId)
@@ -1405,13 +1426,17 @@ const DepuracionPendientes = () => {
               <Grid2 size={{ xs: 6 }}>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Pedido
                 </Typography>
                 <Typography
                   variant="body1"
-                  fontWeight="medium"
+                  sx={{
+                    fontWeight: "medium"
+                  }}
                 >
                   {confirmDialog.pedido?.PEDIDO}
                 </Typography>
@@ -1419,7 +1444,9 @@ const DepuracionPendientes = () => {
               <Grid2 size={{ xs: 6 }}>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Fecha
                 </Typography>
@@ -1438,7 +1465,9 @@ const DepuracionPendientes = () => {
               <Grid2 size={{ xs: 6 }}>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Estado
                 </Typography>
@@ -1449,14 +1478,18 @@ const DepuracionPendientes = () => {
               <Grid2 size={{ xs: 6 }}>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Total pedido
                 </Typography>
                 <Typography
                   variant="body1"
-                  fontWeight="bold"
                   color="primary"
+                  sx={{
+                    fontWeight: "bold"
+                  }}
                 >
                   {formatearMoneda(parseMonto(confirmDialog.pedido?.SUBTOTAL))}
                 </Typography>
@@ -1464,7 +1497,9 @@ const DepuracionPendientes = () => {
               <Grid2 size={{ xs: 6 }}>
                 <Typography
                   variant="caption"
-                  color="text.secondary"
+                  sx={{
+                    color: "text.secondary"
+                  }}
                 >
                   Total dipo
                 </Typography>
@@ -1519,13 +1554,15 @@ const DepuracionPendientes = () => {
       {/* Modal de carga para PDF */}
       <Dialog
         open={modalCargandoPDF}
-        PaperProps={{
-          style: {
-            borderRadius: 16,
-            padding: 24,
-            minWidth: 300,
-            textAlign: "center",
-          },
+        slotProps={{
+          paper: {
+            style: {
+              borderRadius: 16,
+              padding: 24,
+              minWidth: 300,
+              textAlign: "center",
+            },
+          }
         }}
       >
         <DialogContent>
@@ -1542,7 +1579,9 @@ const DepuracionPendientes = () => {
           </Typography>
           <Typography
             variant="body2"
-            color="text.secondary"
+            sx={{
+              color: "text.secondary"
+            }}
           >
             Por favor espere...
           </Typography>

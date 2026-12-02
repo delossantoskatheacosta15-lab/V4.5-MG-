@@ -154,11 +154,13 @@ const EncabezadoGuia = forwardRef(
           onClose={handleCancelarSalida}
           aria-labelledby="alert-dialog-title"
           aria-describedby="alert-dialog-description"
-          PaperProps={{
-            sx: {
-              borderRadius: 2,
-              minWidth: 400,
-            },
+          slotProps={{
+            paper: {
+              sx: {
+                borderRadius: 2,
+                minWidth: 400,
+              },
+            }
           }}
         >
           <DialogTitle
@@ -243,10 +245,11 @@ const EncabezadoGuia = forwardRef(
         {/* Header principal */}
         <Grid
           container
-          alignItems="center"
-          justifyContent="space-between"
           spacing={2}
-        >
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}>
           {/* Sección de título e icono */}
           <Grid
             item
@@ -458,12 +461,11 @@ const EncabezadoGuia = forwardRef(
           {guardando && (
             <Typography
               variant="caption"
-              color="text.secondary"
               sx={{
+                color: "text.secondary",
                 display: "block",
-                fontStyle: "italic",
-              }}
-            >
+                fontStyle: "italic"
+              }}>
               Guardando encabezado, facturas y empaques...
             </Typography>
           )}
@@ -472,12 +474,11 @@ const EncabezadoGuia = forwardRef(
           {!imprimirHabilitado && numeroGuia && (
             <Typography
               variant="caption"
-              color="text.secondary"
               sx={{
+                color: "text.secondary",
                 display: "block",
-                fontStyle: "italic",
-              }}
-            >
+                fontStyle: "italic"
+              }}>
               {hayCambiosSinGuardar
                 ? "⚠️ Guarde los cambios antes de imprimir"
                 : !guiaGuardada
@@ -489,12 +490,11 @@ const EncabezadoGuia = forwardRef(
           {imprimirHabilitado && (
             <Typography
               variant="caption"
-              color="success.main"
               sx={{
+                color: "success.main",
                 display: "block",
-                fontWeight: 500,
-              }}
-            >
+                fontWeight: 500
+              }}>
               ✓ Guía lista para imprimir
             </Typography>
           )}

@@ -210,21 +210,6 @@ const CeldaFacturaEditable = React.memo(
           disabled={cargando}
           size="small"
           variant="standard"
-          InputProps={{
-            disableUnderline: !editando,
-            endAdornment: cargando ? (
-              <CircularProgress size={14} />
-            ) : facturasDisponiblesFiltradas.length > 0 ? (
-              <Search
-                size={14}
-                style={{ cursor: "pointer" }}
-                onClick={() => {
-                  setAbrirDropdown(!abrirDropdown);
-                  setEditando(!abrirDropdown);
-                }}
-              />
-            ) : null,
-          }}
           sx={{
             width: "100%",
             "& .MuiInputBase-input": {
@@ -243,6 +228,23 @@ const CeldaFacturaEditable = React.memo(
               ? "N° factura."
               : "N° factura."
           }
+          slotProps={{
+            input: {
+              disableUnderline: !editando,
+              endAdornment: cargando ? (
+                <CircularProgress size={14} />
+              ) : facturasDisponiblesFiltradas.length > 0 ? (
+                <Search
+                  size={14}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => {
+                    setAbrirDropdown(!abrirDropdown);
+                    setEditando(!abrirDropdown);
+                  }}
+                />
+              ) : null,
+            }
+          }}
         />
 
         {/* Dropdown con facturas disponibles */}
@@ -413,15 +415,6 @@ const CeldaEmpaqueEditable = React.memo(
         multiline={multiline}
         rows={multiline ? 1 : 1}
         placeholder={placeholder}
-        InputProps={{
-          disableUnderline: !editando,
-          sx: {
-            fontSize: "13px",
-            "&:hover": {
-              backgroundColor: editando ? "transparent" : "#f8fafc",
-            },
-          },
-        }}
         sx={{
           width: "100%",
           "& .MuiInputBase-input": {
@@ -429,6 +422,17 @@ const CeldaEmpaqueEditable = React.memo(
             fontSize: "13px",
             height: multiline ? "auto" : "24px",
           },
+        }}
+        slotProps={{
+          input: {
+            disableUnderline: !editando,
+            sx: {
+              fontSize: "13px",
+              "&:hover": {
+                backgroundColor: editando ? "transparent" : "#f8fafc",
+              },
+            },
+          }
         }}
       />
     );
@@ -749,7 +753,9 @@ const TablaEmpaque = React.memo(
               />
               <Typography
                 variant="caption"
-                color="text.secondary"
+                sx={{
+                  color: "text.secondary"
+                }}
               >
                 {modoEdicion
                   ? "Enter en kilos crea nueva fila • Click en 🗑️ para eliminar"
@@ -762,13 +768,17 @@ const TablaEmpaque = React.memo(
             <Box sx={{ display: "flex", gap: 2 }}>
               <Typography
                 variant="caption"
-                color="text.secondary"
+                sx={{
+                  color: "text.secondary"
+                }}
               >
                 Unidades: <strong>{totalUnidades}</strong>
               </Typography>
               <Typography
                 variant="caption"
-                color="text.secondary"
+                sx={{
+                  color: "text.secondary"
+                }}
               >
                 Kilos: <strong>{totalKilos.toFixed(2)} kg</strong>
               </Typography>
@@ -1048,9 +1058,11 @@ const TabsGuia = React.memo(
                     {facturasDisponiblesFiltradas.length > 8 && (
                       <Typography
                         variant="caption"
-                        color="text.secondary"
-                        sx={{ alignSelf: "center", ml: 1 }}
-                      >
+                        sx={{
+                          color: "text.secondary",
+                          alignSelf: "center",
+                          ml: 1
+                        }}>
                         +{facturasDisponiblesFiltradas.length - 8} más
                       </Typography>
                     )}
@@ -1059,9 +1071,12 @@ const TabsGuia = React.memo(
 
                 <Typography
                   variant="caption"
-                  color="text.secondary"
-                  sx={{ display: "block", mb: 1, fontSize: "0.7rem" }}
-                >
+                  sx={{
+                    color: "text.secondary",
+                    display: "block",
+                    mb: 1,
+                    fontSize: "0.7rem"
+                  }}>
                   Vista de facturas disponibles (solo consulta)
                 </Typography>
               </Box>
@@ -1271,9 +1286,12 @@ const TabsGuia = React.memo(
 
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ mt: 0.5, display: "block", fontSize: "0.7rem" }}
-            >
+              sx={{
+                color: "text.secondary",
+                mt: 0.5,
+                display: "block",
+                fontSize: "0.7rem"
+              }}>
               {modoEdicionFacturas
                 ? "Click en el campo factura para ver disponibles • Enter busca automáticamente • Click en 🗑️ para eliminar"
                 : "Active el modo edición desde el botón 'Editar' para modificar"}

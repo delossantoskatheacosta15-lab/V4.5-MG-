@@ -248,29 +248,31 @@ const DatosCliente = React.memo(
                 errorCliente ||
                 "Ingrese el código del cliente o use la lupa para buscar"
               }
-              InputProps={{
-                readOnly: true,
-                startAdornment: (
-                  <InputAdornment position="start">
-                    {cargandoCliente ? (
-                      <CircularProgress size={16} />
-                    ) : (
-                      <User size={18} />
-                    )}
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={onAbrirBuscador}
-                      disabled={modoEdicion || cargandoCliente}
-                      title="Buscar cliente"
-                      size="small"
-                    >
-                      <Search size={18} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
+              slotProps={{
+                input: {
+                  readOnly: true,
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      {cargandoCliente ? (
+                        <CircularProgress size={16} />
+                      ) : (
+                        <User size={18} />
+                      )}
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={onAbrirBuscador}
+                        disabled={modoEdicion || cargandoCliente}
+                        title="Buscar cliente"
+                        size="small"
+                      >
+                        <Search size={18} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
           </Grid>
@@ -288,7 +290,9 @@ const DatosCliente = React.memo(
             <Box sx={{ textAlign: "right" }}>
               <Typography
                 variant="caption"
-                color="text.secondary"
+                sx={{
+                  color: "text.secondary"
+                }}
               >
                 Nro:
               </Typography>
@@ -414,12 +418,14 @@ const DatosCliente = React.memo(
                     value={datosGuia.destino || ""}
                     onChange={handleChange("destino")}
                     disabled={true}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <MapPin size={18} />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <MapPin size={18} />
+                          </InputAdornment>
+                        ),
+                      }
                     }}
                   />
                 </Grid>
@@ -434,12 +440,14 @@ const DatosCliente = React.memo(
                     value={datosGuia.telefono || ""}
                     onChange={handleChange("telefono")}
                     disabled={true}
-                    InputProps={{
-                      startAdornment: (
-                        <InputAdornment position="start">
-                          <Phone size={18} />
-                        </InputAdornment>
-                      ),
+                    slotProps={{
+                      input: {
+                        startAdornment: (
+                          <InputAdornment position="start">
+                            <Phone size={18} />
+                          </InputAdornment>
+                        ),
+                      }
                     }}
                   />
                 </Grid>
@@ -483,21 +491,6 @@ const DatosCliente = React.memo(
                   {...params}
                   label="Transportador"
                   placeholder="Buscar transportador..."
-                  InputProps={{
-                    ...params.InputProps,
-                    readOnly: !modoEdicion,
-                    endAdornment: (
-                      <React.Fragment>
-                        {cargandoTransportadores ? (
-                          <CircularProgress
-                            color="inherit"
-                            size={20}
-                          />
-                        ) : null}
-                        {params.InputProps.endAdornment}
-                      </React.Fragment>
-                    ),
-                  }}
                   sx={{
                     "& .MuiOutlinedInput-root": {
                       "& fieldset": {
@@ -510,6 +503,25 @@ const DatosCliente = React.memo(
                         borderColor: !modoEdicion ? "transparent" : undefined,
                       },
                     },
+                  }}
+                  slotProps={{
+                    ...params.slotProps,
+
+                    input: {
+                      ...params.slotProps.input,
+                      readOnly: !modoEdicion,
+                      endAdornment: (
+                        <React.Fragment>
+                          {cargandoTransportadores ? (
+                            <CircularProgress
+                              color="inherit"
+                              size={20}
+                            />
+                          ) : null}
+                          {params.slotProps.input.endAdornment}
+                        </React.Fragment>
+                      ),
+                    }
                   }}
                 />
               )}
@@ -561,21 +573,6 @@ const DatosCliente = React.memo(
                   {...params}
                   label="Conductor"
                   placeholder="Buscar conductor..."
-                  InputProps={{
-                    ...params.InputProps,
-                    readOnly: !modoEdicion,
-                    endAdornment: (
-                      <React.Fragment>
-                        {cargandoTransportadores ? (
-                          <CircularProgress
-                            color="inherit"
-                            size={20}
-                          />
-                        ) : null}
-                        {params.InputProps.endAdornment}
-                      </React.Fragment>
-                    ),
-                  }}
                   sx={{
                     "& .MuiOutlinedInput-root": {
                       "& fieldset": {
@@ -588,6 +585,25 @@ const DatosCliente = React.memo(
                         borderColor: !modoEdicion ? "transparent" : undefined,
                       },
                     },
+                  }}
+                  slotProps={{
+                    ...params.slotProps,
+
+                    input: {
+                      ...params.slotProps.input,
+                      readOnly: !modoEdicion,
+                      endAdornment: (
+                        <React.Fragment>
+                          {cargandoTransportadores ? (
+                            <CircularProgress
+                              color="inherit"
+                              size={20}
+                            />
+                          ) : null}
+                          {params.slotProps.input.endAdornment}
+                        </React.Fragment>
+                      ),
+                    }
                   }}
                 />
               )}
@@ -617,20 +633,6 @@ const DatosCliente = React.memo(
               value={datosGuia.notas || ""}
               onChange={handleChange("notas")}
               disabled={!modoEdicion}
-              InputProps={{
-                readOnly: !modoEdicion,
-                sx: {
-                  fontSize: "0.8rem",
-                  backgroundColor: !modoEdicion ? "transparent" : "inherit",
-                  "&.Mui-disabled": {
-                    color: "text.primary",
-                    WebkitTextFillColor: "unset",
-                  },
-                },
-              }}
-              InputLabelProps={{
-                sx: { fontSize: "0.8rem" },
-              }}
               sx={{
                 "& .MuiOutlinedInput-root": {
                   "& fieldset": {
@@ -645,7 +647,23 @@ const DatosCliente = React.memo(
                 },
               }}
               placeholder={modoEdicion ? "Notas adicionales..." : ""}
-            />
+              slotProps={{
+                input: {
+                  readOnly: !modoEdicion,
+                  sx: {
+                    fontSize: "0.8rem",
+                    backgroundColor: !modoEdicion ? "transparent" : "inherit",
+                    "&.Mui-disabled": {
+                      color: "text.primary",
+                      WebkitTextFillColor: "unset",
+                    },
+                  },
+                },
+
+                inputLabel: {
+                  sx: { fontSize: "0.8rem" },
+                }
+              }} />
           </Grid>
         </Grid>
       </Paper>

@@ -164,38 +164,40 @@ const ConfirmarAutorizacionModal = ({
           disabled={loading}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          InputLabelProps={{
-            shrink: comentario.length > 0 || isFocused,
-            sx: {
-              color: COLORS.inputLabel,
-              fontWeight: 500,
-              opacity: isFocused && comentario.length === 0 ? 0 : 1,
-              transition: "opacity 0.15s ease",
-              "&.MuiInputLabel-shrink": {
-                opacity: 1,
-              },
-            },
-          }}
-          InputProps={{
-            sx: {
-              color: COLORS.inputText,
-              backgroundColor: COLORS.inputBackground,
-              borderRadius: 2,
-              "& .MuiOutlinedInput-notchedOutline": {
-                borderColor: COLORS.inputBorder,
-                borderWidth: 1,
-              },
-              "&:hover .MuiOutlinedInput-notchedOutline": {
-                borderColor: COLORS.accent,
-              },
-              "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                borderColor: COLORS.accent,
-                borderWidth: 2,
-              },
-            },
-          }}
           sx={{ mb: 3 }}
-        />
+          slotProps={{
+            input: {
+              sx: {
+                color: COLORS.inputText,
+                backgroundColor: COLORS.inputBackground,
+                borderRadius: 2,
+                "& .MuiOutlinedInput-notchedOutline": {
+                  borderColor: COLORS.inputBorder,
+                  borderWidth: 1,
+                },
+                "&:hover .MuiOutlinedInput-notchedOutline": {
+                  borderColor: COLORS.accent,
+                },
+                "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                  borderColor: COLORS.accent,
+                  borderWidth: 2,
+                },
+              },
+            },
+
+            inputLabel: {
+              shrink: comentario.length > 0 || isFocused,
+              sx: {
+                color: COLORS.inputLabel,
+                fontWeight: 500,
+                opacity: isFocused && comentario.length === 0 ? 0 : 1,
+                transition: "opacity 0.15s ease",
+                "&.MuiInputLabel-shrink": {
+                  opacity: 1,
+                },
+              },
+            }
+          }} />
 
         {/* BOTONES */}
         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>

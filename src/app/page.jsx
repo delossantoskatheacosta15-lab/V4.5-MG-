@@ -31,20 +31,19 @@ export function Copyright(props) {
   return (
     <Typography
       variant="body2"
-      color="text.secondary"
       align="center"
       {...props}
-      sx={{
+      sx={[{
+        color: "text.secondary",
         width: "100%",
         my: 2,
+
         overflowWrap:
-          "break-word" /* SOLO EL "overflowWrap" SOLUCIONÓ EL PROBLEMA DE DESBORDE */,
+          "break-word" /* SOLO EL "overflowWrap" SOLUCIONÓ EL PROBLEMA DE DESBORDE */
         /* wordBreak: "break-word", */
         /* whiteSpace: "normal", */
-      }}
-    >
-      Departamento de Sistemas © {new Date().getFullYear()}.
-      <br />
+      }, ...(Array.isArray(props.sx) ? props.sx : [props.sx])]}>Departamento de Sistemas © {new Date().getFullYear()}.
+            <br />
       <Version />
     </Typography>
   );

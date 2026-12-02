@@ -1,7 +1,7 @@
 "use client";
 
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
@@ -448,10 +448,12 @@ const DetalleDigitadosPorFacturar = () => {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               {/* Bloque 1: Título */}
               <Grid2
                 xs={12}
@@ -472,7 +474,9 @@ const DetalleDigitadosPorFacturar = () => {
                 <Grid2
                   container
                   spacing={2}
-                  justifyContent="flex-end"
+                  sx={{
+                    justifyContent: "flex-end"
+                  }}
                 >
                   <Grid2
                     xs={3}
@@ -572,18 +576,20 @@ const DetalleDigitadosPorFacturar = () => {
                   disabled={cargando}
                   inputRef={inputRef}
                   size="small"
-                  InputProps={{
-                    endAdornment: busqueda && !cargando && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="Limpiar búsqueda"
-                          onClick={handleClear}
-                          edge="end"
-                        >
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: busqueda && !cargando && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="Limpiar búsqueda"
+                            onClick={handleClear}
+                            edge="end"
+                          >
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
               </Grid2>
@@ -629,7 +635,7 @@ const DetalleDigitadosPorFacturar = () => {
                       },
                     }}
                     slots={{ toolbar: GridToolbar }}
-                  />
+                    showToolbar />
                 )}
               </Box>
             </Grid2>

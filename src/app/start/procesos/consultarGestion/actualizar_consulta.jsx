@@ -252,20 +252,24 @@ export default function ActualizarConsulta({
               label="Seleccionar nuevo responsable"
               size="small"
               required
-              InputProps={{
-                ...params.InputProps,
-                endAdornment: (
-                  <>
-                    {(!listaEmpleados.length && (
-                      <CircularProgress
-                        color="inherit"
-                        size={20}
-                      />
-                    )) ||
-                      null}
-                    {params.InputProps.endAdornment}
-                  </>
-                ),
+              slotProps={{
+                ...params.slotProps,
+
+                input: {
+                  ...params.slotProps.input,
+                  endAdornment: (
+                    <>
+                      {(!listaEmpleados.length && (
+                        <CircularProgress
+                          color="inherit"
+                          size={20}
+                        />
+                      )) ||
+                        null}
+                      {params.slotProps.input.endAdornment}
+                    </>
+                  ),
+                }
               }}
             />
           )}

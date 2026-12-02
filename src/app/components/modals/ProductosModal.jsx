@@ -15,6 +15,7 @@ import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import { useCallback, useEffect, useState, useRef } from "react";
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const modalStyle = {
   position: "absolute",
@@ -128,10 +129,12 @@ const ProductosModal = ({
           variant="outlined"
           size="small"
           type="number"
-          inputProps={{
-            inputMode: "decimal",
-            step: "0.1",
-            min: 0,
+          slotProps={{
+            htmlInput: {
+              inputMode: "decimal",
+              step: "0.1",
+              min: 0,
+            }
           }}
         />
       ),
@@ -196,9 +199,11 @@ const ProductosModal = ({
           sx={{ width: "130px" }}
           variant="outlined"
           size="small"
-          inputProps={{
-            inputMode: "numeric",
-            min: 0,
+          slotProps={{
+            htmlInput: {
+              inputMode: "numeric",
+              min: 0,
+            }
           }}
         />
       ),
@@ -249,11 +254,13 @@ const ProductosModal = ({
           variant="outlined"
           size="small"
           type="number"
-          inputProps={{
-            inputMode: "decimal",
-            step: "0.1",
-            min: 0,
-            max: 100,
+          slotProps={{
+            htmlInput: {
+              inputMode: "decimal",
+              step: "0.1",
+              min: 0,
+              max: 100,
+            }
           }}
         />
       ),
@@ -666,7 +673,11 @@ const ProductosModal = ({
             <Typography variant="h5" sx={{ fontWeight: "bold" }}>
               PRODUCTOS
             </Typography>
-            <Box display="flex" gap={1}>
+            <Box
+              sx={{
+                display: "flex",
+                gap: 1
+              }}>
               <Button
                 type="button"
                 variant="contained"
@@ -724,14 +735,16 @@ const ProductosModal = ({
             fullWidth
             disabled={cargando}
             inputRef={inputRef}
-            InputProps={{
-              endAdornment: busqueda && !cargando && (
-                <InputAdornment position="end">
-                  <IconButton onClick={handleClear} edge="end">
-                    <GridCloseIcon />
-                  </IconButton>
-                </InputAdornment>
-              ),
+            slotProps={{
+              input: {
+                endAdornment: busqueda && !cargando && (
+                  <InputAdornment position="end">
+                    <IconButton onClick={handleClear} edge="end">
+                      <GridCloseIcon />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }
             }}
           />
 
@@ -745,10 +758,8 @@ const ProductosModal = ({
               pageSizeOptions={[12, 20, 30]}
               rowCount={totalProductos}
               paginationMode="server"
-              onRowSelectionModelChange={(newSelectionModel) =>
-                setSelectedProductRows(newSelectionModel)
-              }
-              rowSelectionModel={selectedProductRows}
+              onRowSelectionModelChange={(modelo, detalles) => setSelectedProductRows(idsSeleccion(modelo, detalles))}
+              rowSelectionModel={modeloSeleccion(selectedProductRows)}
               getRowId={(row) => row.ARTICULO || row.id}
               sx={{
                 "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
@@ -812,7 +823,7 @@ const ProductosModal = ({
                 },
               }}
               autoHeight
-            />
+              showToolbar />
           </Box>
         </Box>
       </Box>

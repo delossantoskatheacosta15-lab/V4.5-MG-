@@ -8,6 +8,7 @@ import {
   Link as MuiLink,
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows }) => {
   const fDate = (dateString) => {
@@ -160,7 +161,7 @@ const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows }) 
         loading={cargando}
         getRowId={(row) => row.NUMDOC}
         pageSizeOptions={[10, 20, 30]}
-        rowSelectionModel={selectedRows}
+        rowSelectionModel={modeloSeleccion(selectedRows)}
         initialState={{
           pagination: {
             paginationModel: { page: 0, pageSize: 10 },

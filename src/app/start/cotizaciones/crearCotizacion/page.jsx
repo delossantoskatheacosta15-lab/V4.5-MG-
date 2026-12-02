@@ -1159,8 +1159,10 @@ const CrearCotizacion = () => {
               onChange={(e) => setNotas(e.target.value)}
               variant="outlined"
               fullWidth
-              InputProps={{
-                sx: { alignItems: "start" },
+              slotProps={{
+                input: {
+                  sx: { alignItems: "start" },
+                }
               }}
             />
             <TextField
@@ -1185,11 +1187,13 @@ const CrearCotizacion = () => {
               }}
               variant="outlined"
               fullWidth
-              inputProps={{
-                step: "0.1",
-                min: 0,
-                max: 100,
-                inputMode: "decimal",
+              slotProps={{
+                htmlInput: {
+                  step: "0.1",
+                  min: 0,
+                  max: 100,
+                  inputMode: "decimal",
+                }
               }}
             />
           </Paper>

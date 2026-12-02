@@ -70,12 +70,14 @@ const CarteraModal = ({ open, onClose, pedidoId, nitcliente, onConfirm }) => {
       onClose={cargando ? null : onClose}
       maxWidth="sm"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          p: 1,
-          border: "2px solid #000000",
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 2,
+            p: 1,
+            border: "2px solid #000000",
+          },
+        }
       }}
     >
       <DialogTitle sx={{ pb: 1 }}>

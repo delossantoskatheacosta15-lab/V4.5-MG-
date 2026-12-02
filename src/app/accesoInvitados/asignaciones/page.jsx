@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import {
   Box,
   TextField,
@@ -12,6 +12,7 @@ import {
 import { DataGrid, GridClearIcon, GridToolbar } from "@mui/x-data-grid";
 import Swal from "sweetalert2";
 import BannerInvitados from "../bannerInvitados/BannerInvitados";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 function ConsultarAsignacion() {
   const [cargando, setCargando] = useState(true);
@@ -182,20 +183,22 @@ function ConsultarAsignacion() {
                   maxWidth: { xs: "100%", md: "40%" },
                 }}
                 disabled={cargando}
-                InputProps={{
-                  endAdornment: busqueda && !cargando && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        onClick={() => {
-                          setBusqueda("");
-                          busquedaRef.current?.focus();
-                        }}
-                      >
-                        <GridClearIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    endAdornment: busqueda && !cargando && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          onClick={() => {
+                            setBusqueda("");
+                            busquedaRef.current?.focus();
+                          }}
+                        >
+                          <GridClearIcon />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }
                 }}
               />
             </Box>
@@ -204,10 +207,11 @@ function ConsultarAsignacion() {
             <Box sx={{ width: "100%" }}>
               <Typography
                 variant="h6"
-                fontWeight="bold"
                 gutterBottom
-                overflow="hidden"
-              >
+                sx={{
+                  fontWeight: "bold",
+                  overflow: "hidden"
+                }}>
                 Gestiones Asignadas
               </Typography>
               <DataGrid
@@ -226,8 +230,8 @@ function ConsultarAsignacion() {
                   },
                 }}
                 pageSizeOptions={[12, 20, 30]}
-                onRowSelectionModelChange={(model) => setSelectedRows(model)}
-                rowSelectionModel={selectedRows}
+                onRowSelectionModelChange={(modelo, detalles) => setSelectedRows(idsSeleccion(modelo, detalles))}
+                rowSelectionModel={modeloSeleccion(selectedRows)}
                 slots={{
                   toolbar: GridToolbar,
                   noRowsOverlay: () =>
@@ -262,7 +266,7 @@ function ConsultarAsignacion() {
                 sx={{
                   "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
                 }}
-              />
+                showToolbar />
             </Box>
           </Grid2>
         </Box>

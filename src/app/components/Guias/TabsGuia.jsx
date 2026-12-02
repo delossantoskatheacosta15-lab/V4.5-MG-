@@ -165,18 +165,6 @@ const CeldaFacturaEditable = React.memo(
           disabled={cargando}
           size="small"
           variant="standard"
-          InputProps={{
-            disableUnderline: true,
-            endAdornment: cargando ? (
-              <CircularProgress size={14} />
-            ) : facturasDisponiblesFiltradas.length > 0 ? (
-              <Search
-                size={14}
-                style={{ cursor: "pointer" }}
-                onClick={() => setAbrirDropdown(!abrirDropdown)}
-              />
-            ) : null,
-          }}
           sx={{
             width: "100%",
             "& .MuiInputBase-input": {
@@ -192,6 +180,20 @@ const CeldaFacturaEditable = React.memo(
               ? "N° factura."
               : "N° factura."
           }
+          slotProps={{
+            input: {
+              disableUnderline: true,
+              endAdornment: cargando ? (
+                <CircularProgress size={14} />
+              ) : facturasDisponiblesFiltradas.length > 0 ? (
+                <Search
+                  size={14}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => setAbrirDropdown(!abrirDropdown)}
+                />
+              ) : null,
+            }
+          }}
         />
 
         {/* DROPDOWN CON FACTURAS DISPONIBLES */}
@@ -334,15 +336,6 @@ const CeldaEmpaqueEditable = React.memo(
         multiline={multiline}
         rows={multiline ? 1 : 1}
         placeholder={placeholder}
-        InputProps={{
-          disableUnderline: !editando,
-          sx: {
-            fontSize: "13px",
-            "&:hover": {
-              backgroundColor: editando ? "transparent" : "#f8fafc",
-            },
-          },
-        }}
         sx={{
           width: "100%",
           "& .MuiInputBase-input": {
@@ -350,6 +343,17 @@ const CeldaEmpaqueEditable = React.memo(
             fontSize: "13px",
             height: multiline ? "auto" : "24px",
           },
+        }}
+        slotProps={{
+          input: {
+            disableUnderline: !editando,
+            sx: {
+              fontSize: "13px",
+              "&:hover": {
+                backgroundColor: editando ? "transparent" : "#f8fafc",
+              },
+            },
+          }
         }}
       />
     );
@@ -685,7 +689,9 @@ const TablaEmpaque = React.memo(
           <Tooltip title="Haga clic en cualquier celda para editar • Presione Enter en kilos para nueva fila">
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
               <Info size={12} color="#6b7280" />
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
                 Enter en kilos crea nueva fila • Click en 🗑️ para eliminar
               </Typography>
             </Box>
@@ -693,10 +699,14 @@ const TablaEmpaque = React.memo(
 
           {(totalUnidades > 0 || totalKilos > 0) && (
             <Box sx={{ display: "flex", gap: 2 }}>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
                 Unidades: <strong>{totalUnidades}</strong>
               </Typography>
-              <Typography variant="caption" color="text.secondary">
+              <Typography variant="caption" sx={{
+                color: "text.secondary"
+              }}>
                 Kilos: <strong>{totalKilos.toFixed(2)} kg</strong>
               </Typography>
             </Box>
@@ -1062,9 +1072,12 @@ const TabsGuia = React.memo(
 
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ mt: 0.5, display: "block", fontSize: "0.7rem" }}
-            >
+              sx={{
+                color: "text.secondary",
+                mt: 0.5,
+                display: "block",
+                fontSize: "0.7rem"
+              }}>
               💡 Click en el campo factura para ver disponibles • Enter busca
               automáticamente • Click en 🗑️ para eliminar
             </Typography>

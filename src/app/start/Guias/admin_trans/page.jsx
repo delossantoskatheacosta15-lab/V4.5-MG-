@@ -4,7 +4,7 @@ import Swal from "sweetalert2";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CloseIcon from "@mui/icons-material/Close"; // <-- NUEVO
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef } from "react";
@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 import Banner from "@/app/components/banner/Banner";
 import GuiasModal from "@/app/components/modals/GuiasModal";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const style = {
   position: "absolute",
@@ -666,10 +667,12 @@ function Transportadores() {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               {/* Columna izquierda: título */}
               <Grid2
                 xs={12}
@@ -715,19 +718,21 @@ function Transportadores() {
                     autoFocus
                     disabled={cargando}
                     inputRef={inputRef}
-                    InputProps={{
-                      endAdornment: busqueda && !cargando && (
-                        <InputAdornment position="end">
-                          <IconButton
-                            onClick={handleClear}
-                            edge="end"
-                          >
-                            <GridCloseIcon />
-                          </IconButton>
-                        </InputAdornment>
-                      ),
-                    }}
                     sx={{ minWidth: 200 }}
+                    slotProps={{
+                      input: {
+                        endAdornment: busqueda && !cargando && (
+                          <InputAdornment position="end">
+                            <IconButton
+                              onClick={handleClear}
+                              edge="end"
+                            >
+                              <GridCloseIcon />
+                            </IconButton>
+                          </InputAdornment>
+                        ),
+                      }
+                    }}
                   />
 
                   {/* CloseIcon – abre el modal GuiasModal */}
@@ -781,8 +786,8 @@ function Transportadores() {
                       },
                     }}
                     getRowId={(row) => row.codtransportador}
-                    onRowSelectionModelChange={handleSelection}
-                    rowSelectionModel={selectedRows}
+                    onRowSelectionModelChange={(modelo, detalles) => handleSelection(idsSeleccion(modelo, detalles))}
+                    rowSelectionModel={modeloSeleccion(selectedRows)}
                     slots={{
                       toolbar: GridToolbar,
                       noRowsOverlay: errorCarga
@@ -825,7 +830,7 @@ function Transportadores() {
                       visibility: "visible",
                     },
                     }}
-                  />
+                    showToolbar />
                 </NoSsr>
               </Box>
             </Grid2>

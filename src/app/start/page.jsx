@@ -290,7 +290,9 @@ const Inicio = () => {
         anchorEl={anchorProductos}
         open={Boolean(anchorProductos)}
         onClose={handleMenuClose(setAnchorProductos)}
-        MenuListProps={{ "aria-labelledby": "productos-button" }}
+        slotProps={{
+          list: { "aria-labelledby": "productos-button" }
+        }}
       >
         <MenuItem
           component={Link}
@@ -320,7 +322,9 @@ const Inicio = () => {
         anchorEl={anchorProcesos}
         open={Boolean(anchorProcesos)}
         onClose={handleMenuClose(setAnchorProcesos)}
-        MenuListProps={{ "aria-labelledby": "procesos-button" }}
+        slotProps={{
+          list: { "aria-labelledby": "procesos-button" }
+        }}
       >
         <MenuItem
           component={Link}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useAuth } from "@/context/authContext";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import {
   Box,
   TextField,
@@ -226,7 +226,9 @@ function RecepcionPedidos() {
       <Box className="container">
         <Grid2 container direction="column" sx={{ bgcolor: "#fff", p: 2 }}>
           <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 1, mb: 2, alignItems: "center" }}>
-            <Typography variant="h5" fontWeight="bold">Recibir pedido de </Typography>
+            <Typography variant="h5" sx={{
+              fontWeight: "bold"
+            }}>Recibir pedido de </Typography>
 
             <Box component="form" onSubmit={asignarPedido} sx={{ display: "flex", gap: 1, flex: 1 }}>
               <Autocomplete
@@ -269,10 +271,12 @@ function RecepcionPedidos() {
               value={busqueda}
               inputRef={busquedaRef}
               onChange={(e) => setBusqueda(e.target.value)}
-              InputProps={{
-                endAdornment: busqueda && (
-                  <IconButton size="small" onClick={() => setBusqueda("")}><GridClearIcon /></IconButton>
-                ),
+              slotProps={{
+                input: {
+                  endAdornment: busqueda && (
+                    <IconButton size="small" onClick={() => setBusqueda("")}><GridClearIcon /></IconButton>
+                  ),
+                }
               }}
             />
             <IconButton onClick={() => setAbrirGuiasModal(true)} sx={{ color: "#b60c0c" }}><CloseIcon /></IconButton>

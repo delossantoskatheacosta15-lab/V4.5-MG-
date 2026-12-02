@@ -2,7 +2,7 @@
 
 import Box from "@mui/material/Box";
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import Button from "@mui/material/Button";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
@@ -80,9 +80,10 @@ const Toolbar = ({
       <Grid2
         container
         spacing={2}
-        alignItems="center"
-        sx={{ gap: { xs: 1.5, sm: 2 } }}
-      >
+        sx={{
+          alignItems: "center",
+          gap: { xs: 1.5, sm: 2 }
+        }}>
         {/* Buscador */}
         <Grid2 size={{ xs: 12, sm: 6, md: 8 }}>
           <TextField
@@ -96,28 +97,30 @@ const Toolbar = ({
             autoFocus
             inputRef={inputRef}
             fullWidth
-            InputProps={{
-              sx: {
-                fontSize: { xs: "0.875rem", sm: "1rem" },
-                pr: busqueda ? "30px" : "14px",
-                borderRadius: 2,
-                "&:focus-within": {
-                  boxShadow: `0 0 0 2px ${COLORS.primary}33`,
-                  borderColor: COLORS.primary,
+            slotProps={{
+              input: {
+                sx: {
+                  fontSize: { xs: "0.875rem", sm: "1rem" },
+                  pr: busqueda ? "30px" : "14px",
+                  borderRadius: 2,
+                  "&:focus-within": {
+                    boxShadow: `0 0 0 2px ${COLORS.primary}33`,
+                    borderColor: COLORS.primary,
+                  },
                 },
-              },
-              endAdornment: busqueda && (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={handleClear}
-                    edge="end"
-                    size="small"
-                    sx={{ p: 0.5 }}
-                  >
-                    <ClearIcon sx={{ fontSize: "1.1rem" }} />
-                  </IconButton>
-                </InputAdornment>
-              ),
+                endAdornment: busqueda && (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={handleClear}
+                      edge="end"
+                      size="small"
+                      sx={{ p: 0.5 }}
+                    >
+                      <ClearIcon sx={{ fontSize: "1.1rem" }} />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }
             }}
           />
         </Grid2>
@@ -597,7 +600,7 @@ const Clientes = () => {
                 }}
                 autoHeight
                 disableVirtualization={true}
-              />
+                showToolbar />
             </Box>
           </Paper>
         </Box>

@@ -216,7 +216,9 @@ const Banner = () => {
           anchorEl={productosAnchor}
           open={Boolean(productosAnchor)}
           onClose={handleCloseProductos}
-          MenuListProps={{ "aria-labelledby": "productos-button" }}
+          slotProps={{
+            list: { "aria-labelledby": "productos-button" }
+          }}
         >
           <MenuItem
             onClick={handleCloseProductos}
@@ -250,7 +252,9 @@ const Banner = () => {
           open={Boolean(mobileMenuAnchor)}
           onClose={handleCloseNavMenu}
           sx={{ display: { xs: "block", md: "none" } }}
-          MenuListProps={{ "aria-labelledby": "menu-mobile-button" }}
+          slotProps={{
+            list: { "aria-labelledby": "menu-mobile-button" }
+          }}
         >
           <Navbar page={page} />
         </Menu>

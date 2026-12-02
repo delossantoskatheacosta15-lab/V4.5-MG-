@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import {
   Alert,
   Box,
@@ -315,7 +315,9 @@ const Registro = ({ onClose }) => {
         autoHideDuration={2000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        TransitionComponent={Fade}
+        slots={{
+          transition: Fade
+        }}
       >
         <Alert
           onClose={handleClose}
@@ -337,7 +339,9 @@ const Registro = ({ onClose }) => {
         autoHideDuration={3500}
         onClose={handleClose}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        TransitionComponent={Fade}
+        slots={{
+          transition: Fade
+        }}
       >
         <Alert
           onClose={handleClose}

@@ -9,7 +9,7 @@ import {
   IconButton,
   InputAdornment,
   Button,
-  Grid2,
+  Grid as Grid2,
   Chip,
   CircularProgress,
   useMediaQuery,
@@ -542,9 +542,10 @@ const Toolbar = ({
       <Grid2
         container
         spacing={2}
-        alignItems="center"
-        sx={{ gap: { xs: 1.5, sm: 2 } }}
-      >
+        sx={{
+          alignItems: "center",
+          gap: { xs: 1.5, sm: 2 }
+        }}>
         {/* Búsqueda con filtro */}
         <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -557,47 +558,49 @@ const Toolbar = ({
               autoFocus
               inputRef={inputRef}
               fullWidth
-              InputProps={{
-                sx: {
-                  fontSize: { xs: "0.875rem", sm: "1rem" },
-                  pr: busqueda ? "30px" : "14px",
-                  borderRadius: 2,
-                  "&:focus-within": {
-                    boxShadow: `0 0 0 2px ${COLORS.primary}33`,
-                    borderColor: COLORS.primary,
+              slotProps={{
+                input: {
+                  sx: {
+                    fontSize: { xs: "0.875rem", sm: "1rem" },
+                    pr: busqueda ? "30px" : "14px",
+                    borderRadius: 2,
+                    "&:focus-within": {
+                      boxShadow: `0 0 0 2px ${COLORS.primary}33`,
+                      borderColor: COLORS.primary,
+                    },
                   },
-                },
-                startAdornment: (
-                  <InputAdornment
-                    position="start"
-                    sx={{ mr: 0.5 }}
-                  >
-                    <IconButton
-                      onClick={handleFilterClick}
-                      edge="start"
-                      size="small"
-                      sx={{
-                        p: 0.5,
-                        color:
-                          filtroEstado !== "todos" ? COLORS.primary : "inherit",
-                      }}
+                  startAdornment: (
+                    <InputAdornment
+                      position="start"
+                      sx={{ mr: 0.5 }}
                     >
-                      <FilterAltIcon sx={{ fontSize: "1.1rem" }} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-                endAdornment: busqueda && (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={handleClear}
-                      edge="end"
-                      size="small"
-                      sx={{ p: 0.5 }}
-                    >
-                      <ClearIcon sx={{ fontSize: "1.1rem" }} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
+                      <IconButton
+                        onClick={handleFilterClick}
+                        edge="start"
+                        size="small"
+                        sx={{
+                          p: 0.5,
+                          color:
+                            filtroEstado !== "todos" ? COLORS.primary : "inherit",
+                        }}
+                      >
+                        <FilterAltIcon sx={{ fontSize: "1.1rem" }} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                  endAdornment: busqueda && (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={handleClear}
+                        edge="end"
+                        size="small"
+                        sx={{ p: 0.5 }}
+                      >
+                        <ClearIcon sx={{ fontSize: "1.1rem" }} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
             {!isMobile && filtroEstado !== "todos" && (

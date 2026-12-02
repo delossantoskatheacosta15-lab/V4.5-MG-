@@ -3,6 +3,7 @@ import theme from "./style/style.jsx";
 import { Sora } from "next/font/google";
 import { AuthProvider } from "@/context/authContext";
 import { Box, CssBaseline, ThemeProvider } from "@mui/material";
+import { AppRouterCacheProvider } from "@mui/material-nextjs/v16-appRouter";
 import Footer from "./components/footer/Footer";
 
 const sora = Sora({
@@ -30,26 +31,31 @@ export default function RootLayout({ children }) {
         className={sora.className}
         style={{ height: "100%", margin: 0 }}
       >
-        <AuthProvider>
-          <ThemeProvider theme={theme}>
-            <CssBaseline />
-            <Box
-              sx={{
-                minHeight: "100vh",
-                display: "flex",
-                flexDirection: "column",
-              }}
-            >
+        {/* Necesario para Material UI con el App Router de Next: los estilos
+            de Emotion se insertan en el <head> y no entre el HTML, así el
+            servidor y el navegador dibujan lo mismo (evita el error #418). */}
+        <AppRouterCacheProvider>
+          <AuthProvider>
+            <ThemeProvider theme={theme}>
+              <CssBaseline />
               <Box
-                component="main"
-                sx={{ flex: 1 }}
+                sx={{
+                  minHeight: "100vh",
+                  display: "flex",
+                  flexDirection: "column",
+                }}
               >
-                {children}
+                <Box
+                  component="main"
+                  sx={{ flex: 1 }}
+                >
+                  {children}
+                </Box>
+                <Footer />
               </Box>
-              <Footer />
-            </Box>
-          </ThemeProvider>
-        </AuthProvider>
+            </ThemeProvider>
+          </AuthProvider>
+        </AppRouterCacheProvider>
       </body>
     </html>
   );

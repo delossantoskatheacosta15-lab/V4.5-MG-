@@ -1,7 +1,7 @@
 "use client";
 
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
@@ -272,10 +272,12 @@ const ProductosPorBodega = () => {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 1, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 1,
+                width: "100%"
+              }}>
               {/* Selector de bodega (izquierda) */}
               <Grid2
                 xs={12}
@@ -324,7 +326,9 @@ const ProductosPorBodega = () => {
                 <Grid2
                   container
                   spacing={2}
-                  justifyContent="flex-end"
+                  sx={{
+                    justifyContent: "flex-end"
+                  }}
                 >
                   <Grid2
                     xs={6}
@@ -381,18 +385,20 @@ const ProductosPorBodega = () => {
                   disabled={cargando}
                   inputRef={inputRef}
                   size="small"
-                  InputProps={{
-                    endAdornment: busqueda && !cargando && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="Limpiar búsqueda"
-                          onClick={handleClear}
-                          edge="end"
-                        >
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: busqueda && !cargando && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="Limpiar búsqueda"
+                            onClick={handleClear}
+                            edge="end"
+                          >
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
               </Grid2>
@@ -437,52 +443,67 @@ const ProductosPorBodega = () => {
                   </Box>
                 ) : (
                   <DataGrid
-                  rows={cargando ? [] : productos}
-                  columns={columns}
-                  localeText={esES.components.MuiDataGrid.defaultProps.localeText}
-                  loading={cargando}
-                  getRowId={(row) => row.ARTICULO}
-                  paginationMode="server"
-                  rowCount={totalProductos}
-                  paginationModel={paginationModel}
-                  onPaginationModelChange={handlePaginationModelChange}
-                  pageSizeOptions={[12, 20, 30]}
-                  disableRowSelectionOnClick
-                  sx={{
-                    "& .MuiDataGrid-columnHeaderTitle": {
-                      fontWeight: "bold",
-                    },
-                    "& .MuiDataGrid-root": {
-                      display: "flex",
-                      flexDirection: "column",
-                    },
-                  }}
-                  slots={{
-                    toolbar: GridToolbar,
-                    noRowsOverlay: () => {
-                      if (cargando) {
-                        return (
-                          <Box
-                            sx={{
-                              height: "400px",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              flexDirection: "column",
-                              gap: 2,
-                            }}
-                          >
-                            <CircularProgress size={40} />
-                            <Typography
-                              variant="h6"
-                              sx={{ color: "#1976d2" }}
+                    rows={cargando ? [] : productos}
+                    columns={columns}
+                    localeText={esES.components.MuiDataGrid.defaultProps.localeText}
+                    loading={cargando}
+                    getRowId={(row) => row.ARTICULO}
+                    paginationMode="server"
+                    rowCount={totalProductos}
+                    paginationModel={paginationModel}
+                    onPaginationModelChange={handlePaginationModelChange}
+                    pageSizeOptions={[12, 20, 30]}
+                    disableRowSelectionOnClick
+                    sx={{
+                      "& .MuiDataGrid-columnHeaderTitle": {
+                        fontWeight: "bold",
+                      },
+                      "& .MuiDataGrid-root": {
+                        display: "flex",
+                        flexDirection: "column",
+                      },
+                    }}
+                    slots={{
+                      toolbar: GridToolbar,
+                      noRowsOverlay: () => {
+                        if (cargando) {
+                          return (
+                            <Box
+                              sx={{
+                                height: "400px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                flexDirection: "column",
+                                gap: 2,
+                              }}
                             >
-                              Cargando productos...
-                            </Typography>
-                          </Box>
-                        );
-                      }
-                      if (errorCarga) {
+                              <CircularProgress size={40} />
+                              <Typography
+                                variant="h6"
+                                sx={{ color: "#1976d2" }}
+                              >
+                                Cargando productos...
+                              </Typography>
+                            </Box>
+                          );
+                        }
+                        if (errorCarga) {
+                          return (
+                            <Box
+                              sx={{
+                                height: "400px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: "1rem",
+                                color: "#ff0000",
+                              }}
+                            >
+                              Error de conexión. No se cargaron los datos
+                            </Box>
+                          );
+                        }
                         return (
                           <Box
                             sx={{
@@ -492,32 +513,17 @@ const ProductosPorBodega = () => {
                               justifyContent: "center",
                               fontSize: "1rem",
                               color: "#ff0000",
+                              fontWeight: "bold",
                             }}
                           >
-                            Error de conexión. No se cargaron los datos
+                            No se encontraron resultados
                           </Box>
                         );
-                      }
-                      return (
-                        <Box
-                          sx={{
-                            height: "400px",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: "1rem",
-                            color: "#ff0000",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          No se encontraron resultados
-                        </Box>
-                      );
-                    },
-                  }}
-                  autoHeight
-                  disableVirtualization={true}
-                />
+                      },
+                    }}
+                    autoHeight
+                    disableVirtualization={true}
+                    showToolbar />
                 )}
               </Box>
             </Grid2>

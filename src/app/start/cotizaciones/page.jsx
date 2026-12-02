@@ -4,7 +4,7 @@ import { Conexion } from "@/conexion";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import "../../../fonts/Sora-normal";
-import Grid from "@mui/material/Grid2";
+import Grid from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
@@ -30,6 +30,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import PrintIcon from "@mui/icons-material/Print";
 import { format } from "date-fns";
 import SendIcon from "@mui/icons-material/Send";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const fDate = (value) => {
   if (!value) return "";
@@ -592,10 +593,12 @@ const Cotizaciones = () => {
             <Grid
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               <Grid xs={12} md={4} sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>COTIZACIONES</strong>
@@ -603,7 +606,9 @@ const Cotizaciones = () => {
               </Grid>
 
               <Grid xs={12} md={4} sx={{ flexGrow: 1 }}>
-                <Grid container spacing={2} justifyContent="flex-end">
+                <Grid container spacing={2} sx={{
+                  justifyContent: "flex-end"
+                }}>
                   <Grid xs={6} sm={6}>
                     <Button
                       title="Actualizar tabla cotizaciones"
@@ -656,14 +661,16 @@ const Cotizaciones = () => {
                   autoFocus
                   disabled={cargando}
                   inputRef={inputRef}
-                  InputProps={{
-                    endAdornment: busqueda && !cargando && (
-                      <InputAdornment position="end">
-                        <IconButton onClick={handleClear} edge="end">
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: busqueda && !cargando && (
+                        <InputAdornment position="end">
+                          <IconButton onClick={handleClear} edge="end">
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
               </Grid>
@@ -690,7 +697,7 @@ const Cotizaciones = () => {
                     },
                   }}
                   pageSizeOptions={[12, 20, 30]}
-                  onRowSelectionModelChange={handleSelection}
+                  onRowSelectionModelChange={(modelo, detalles) => handleSelection(idsSeleccion(modelo, detalles))}
                   slots={{
                     toolbar: GridToolbar,
                     noRowsOverlay: errorCarga
@@ -710,14 +717,14 @@ const Cotizaciones = () => {
                         )
                       : undefined,
                   }}
-                  rowSelectionModel={selectedRows}
+                  rowSelectionModel={modeloSeleccion(selectedRows)}
                   getRowId={(row) => row.ID}
                   sx={{
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
                     },
                   }}
-                />
+                  showToolbar />
               </Box>
             </Grid>
           </Grid>

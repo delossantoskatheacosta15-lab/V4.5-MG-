@@ -1,7 +1,7 @@
 "use client";
 
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { useEffect, useState } from "react";
 import { useForm } from "@/app/hooks/useForm";
 import {
@@ -297,7 +297,9 @@ const UsuarioActualizar = ({ usuario, onClose }) => {
         autoHideDuration={2000}
         onClose={handleClose}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        TransitionComponent={Fade}
+        slots={{
+          transition: Fade
+        }}
       >
         <Alert
           onClose={handleClose}
@@ -314,7 +316,9 @@ const UsuarioActualizar = ({ usuario, onClose }) => {
         autoHideDuration={3500}
         onClose={handleClose}
         anchorOrigin={{ vertical: "top", horizontal: "center" }}
-        TransitionComponent={Fade}
+        slots={{
+          transition: Fade
+        }}
       >
         <Alert
           onClose={handleClose}

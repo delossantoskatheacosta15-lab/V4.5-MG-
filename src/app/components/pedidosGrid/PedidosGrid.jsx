@@ -9,6 +9,7 @@ import {
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { useState } from "react";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const PedidosGrid = ({
   pedidos,
@@ -106,7 +107,7 @@ const PedidosGrid = ({
         pageSizeOptions={[10, 20, 30]}
         paginationModel={paginationModel}
         onPaginationModelChange={setPaginationModel}
-        rowSelectionModel={selectedRows}
+        rowSelectionModel={modeloSeleccion(selectedRows)}
         onRowDoubleClick={(params) => onOpenPedido(params.row)}
         sx={{
           height: "auto", // Cambiado de 100% a auto

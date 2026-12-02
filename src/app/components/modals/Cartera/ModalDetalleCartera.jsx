@@ -13,7 +13,7 @@ import {
   TableSortLabel,
   Paper,
   Divider,
-  Grid2,
+  Grid as Grid2,
   Button,
   IconButton,
   useTheme,
@@ -573,20 +573,23 @@ const ModalDetalleCartera = ({
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   sx={{ width: { xs: "60%", sm: "280px" } }}
-                  InputProps={{
-                    startAdornment: (
-                      <SearchIcon
-                        fontSize="small"
-                        sx={{ mr: 0.5, color: "text.secondary" }}
-                      />
-                    ),
+                  slotProps={{
+                    input: {
+                      startAdornment: (
+                        <SearchIcon
+                          fontSize="small"
+                          sx={{ mr: 0.5, color: "text.secondary" }}
+                        />
+                      ),
+                    }
                   }}
                 />
                 <Typography
                   variant="body2"
-                  color="text.secondary"
-                  sx={{ fontWeight: 500 }}
-                >
+                  sx={{
+                    color: "text.secondary",
+                    fontWeight: 500
+                  }}>
                   {filteredDocumentos.length} documento(s)
                 </Typography>
               </Box>

@@ -153,14 +153,16 @@ const GuiasModal = ({ open, onClose }) => {
       onClose={onClose}
       maxWidth="md"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 0,
-          boxShadow: 24,
-          maxWidth: 700,
-          minHeight: 550,
-          overflow: "hidden",
-        },
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 0,
+            boxShadow: 24,
+            maxWidth: 700,
+            minHeight: 550,
+            overflow: "hidden",
+          },
+        }
       }}
     >
       {/* Encabezado minimalista */}

@@ -76,12 +76,14 @@ const ReciboCaja = () => {
         >
           <Typography
             variant="body1"
-            textAlign="center"
-            margin="20px 0"
-            sx={{ fontSize: 50, marginBottom: "15px" }}
-            color="#00796b"
             gutterBottom
-          >
+            sx={{
+              textAlign: "center",
+              margin: "20px 0",
+              color: "#00796b",
+              fontSize: 50,
+              marginBottom: "15px"
+            }}>
             Valor a Cancelar: {formatoDinero(caja.total)}
           </Typography>
 
@@ -176,10 +178,12 @@ const ReciboCaja = () => {
                 >
                   <Typography
                     className={sora.className}
-                    sx={{ fontSize: 17, flexDirection: "column" }}
-                    color="text.secondary"
                     gutterBottom
-                  >
+                    sx={{
+                      color: "text.secondary",
+                      fontSize: 17,
+                      flexDirection: "column"
+                    }}>
                     ...........Miguel Gómez & Cia.................
                     <br />
                     ...................Tel:777777.................

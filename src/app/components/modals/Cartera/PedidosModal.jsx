@@ -2,7 +2,7 @@
 
 import React from "react";
 import PropTypes from "prop-types";
-import Grid from "@mui/material/Grid2";
+import Grid from "@mui/material/Grid";
 import { DataGrid } from "@mui/x-data-grid";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
@@ -400,15 +400,17 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
       maxWidth="xl"
       fullWidth
       scroll="paper"
-      PaperProps={{
-        sx: {
-          borderRadius: 4,
-          boxShadow: "0 20px 40px rgba(0, 0, 0, 0.452)",
-          transition: "all 0.3s ease",
-          overflow: "hidden",
-        },
-      }}
       aria-labelledby="pedido-modal-title"
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 4,
+            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.452)",
+            transition: "all 0.3s ease",
+            overflow: "hidden",
+          },
+        }
+      }}
     >
       {/* Header del modal con título y botón de cerrar */}
       <DialogTitle
@@ -421,15 +423,17 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
         }}
       >
         <Box
-          display="flex"
-          justifyContent="space-between"
-          alignItems="center"
-        >
+          sx={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center"
+          }}>
           <Box
-            display="flex"
-            alignItems="center"
-            gap={1}
-          >
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1
+            }}>
             <DescriptionIcon sx={{ color: "#000" }} />
             <Typography
               variant="h6"
@@ -504,9 +508,10 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                     <Grid
                       container
                       spacing={1}
-                      alignItems="center"
-                      sx={{ width: "100%" }}
-                    >
+                      sx={{
+                        alignItems: "center",
+                        width: "100%"
+                      }}>
                       {/* Primera fila: estado, autorización, impreso, número */}
                       <Grid size={{ xs: 10, sm: 3 }}>
                         <Typography
@@ -553,10 +558,11 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                       {/* Segunda fila: código y nombre del cliente */}
                       <Grid size={{ xs: 12, sm: 4, md: 3 }}>
                         <Box
-                          display="flex"
-                          alignItems="center"
-                          gap={1}
-                        >
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1
+                          }}>
                           <Typography
                             variant="body1"
                             sx={{ color: "#000" }}
@@ -616,7 +622,9 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                             <Grid
                               container
                               spacing={1}
-                              alignItems="center"
+                              sx={{
+                                alignItems: "center"
+                              }}
                             >
                               <Grid size={{ xs: 12, sm: 4 }}>
                                 <Typography
@@ -656,9 +664,10 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
                                   size="small"
                                   sx={{ width: "100%" }}
                                   disabled
-                                  InputLabelProps={{ sx: { color: "#000" } }}
-                                  InputProps={{ sx: { color: "#000" } }}
-                                />
+                                  slotProps={{
+                                    input: { sx: { color: "#000" } },
+                                    inputLabel: { sx: { color: "#000" } }
+                                  }} />
                               </Grid>
                             </Grid>
                           </AccordionDetails>

@@ -59,14 +59,16 @@ const DialogoConfirmacion = React.memo(
         onClose={onClose} // Función al intentar cerrar
         maxWidth="xs"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 4,
-            overflow: "hidden",
-            boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
-            border: `1px solid ${colors.border}`,
-            background: colors.gradient,
-          },
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 4,
+              overflow: "hidden",
+              boxShadow: "0 10px 40px rgba(0,0,0,0.15)",
+              border: `1px solid ${colors.border}`,
+              background: colors.gradient,
+            },
+          }
         }}
       >
         {/* ENCABEZADO DEL DIÁLOGO */}

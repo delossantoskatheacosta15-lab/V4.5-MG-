@@ -52,10 +52,10 @@ const Footer = () => {
           >
             <Typography
               variant="body2"
-              /* color="text.primary" */
-              color="#ffffff"
-              textAlign="center"
-            >
+              sx={{
+                color: "#ffffff",
+                textAlign: "center"
+              }}>
               © 2026 Miguel Gómez & Cía. Todos los derechos reservados.
               <br />
               Departamento de Sistemas MG - Versión 4.5

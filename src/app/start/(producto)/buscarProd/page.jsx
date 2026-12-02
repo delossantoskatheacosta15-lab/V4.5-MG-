@@ -2,7 +2,7 @@
 
 import Swal from "sweetalert2";
 import PropTypes from "prop-types";
-import Grid from "@mui/material/Grid2";
+import Grid from "@mui/material/Grid";
 import { useRef, useState } from "react";
 import { DataGrid, GridClearIcon } from "@mui/x-data-grid";
 import SearchIcon from "@mui/icons-material/Search";
@@ -705,32 +705,33 @@ const BuscarProductos = () => {
                       }
                       fullWidth
                       sx={{ minWidth: { xs: "100%", sm: 240 }, flex: 1 }}
-                      // BOTON DE LIMPIAR CAMPO
-                      InputProps={{
-                        endAdornment: (
-                          <>
-                            {valorBusqueda && (
-                              <InputAdornment position="end">
-                                <IconButton
-                                  aria-label="Limpiar búsqueda"
-                                  onClick={() => {
-                                    setValorBusqueda("");
-                                    setProductos([]);
-                                    setBusquedaRealizada(false);
-                                    setSeleccionarArticulo("");
-                                    setFacturas([]);
-                                    setPedidos([]);
-                                    setValue(0); // Reiniciar pestaña
-                                    textFieldRef.current?.focus(); // Devuelve el foco
-                                  }}
-                                  size="small"
-                                >
-                                  <GridClearIcon />
-                                </IconButton>
-                              </InputAdornment>
-                            )}
-                          </>
-                        ),
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <>
+                              {valorBusqueda && (
+                                <InputAdornment position="end">
+                                  <IconButton
+                                    aria-label="Limpiar búsqueda"
+                                    onClick={() => {
+                                      setValorBusqueda("");
+                                      setProductos([]);
+                                      setBusquedaRealizada(false);
+                                      setSeleccionarArticulo("");
+                                      setFacturas([]);
+                                      setPedidos([]);
+                                      setValue(0); // Reiniciar pestaña
+                                      textFieldRef.current?.focus(); // Devuelve el foco
+                                    }}
+                                    size="small"
+                                  >
+                                    <GridClearIcon />
+                                  </IconButton>
+                                </InputAdornment>
+                              )}
+                            </>
+                          ),
+                        }
                       }}
                     />
 
@@ -850,9 +851,11 @@ const BuscarProductos = () => {
                   </Tabs>
                   <Typography
                     variant="body2"
-                    color="text.secondary"
-                    sx={{ px: 1, whiteSpace: "nowrap" }}
-                  >
+                    sx={{
+                      color: "text.secondary",
+                      px: 1,
+                      whiteSpace: "nowrap"
+                    }}>
                     {productos.length} {productos.length === 1 ? "producto" : "productos"}
                   </Typography>
                 </Box>

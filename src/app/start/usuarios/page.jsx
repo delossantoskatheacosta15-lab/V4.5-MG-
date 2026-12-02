@@ -3,7 +3,7 @@
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import EditIcon from "@mui/icons-material/Edit";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import Registro from "./registrar/page";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
@@ -21,7 +21,7 @@ import {
   TextField,
   useMediaQuery,
 } from "@mui/material";
-import { alignProperty } from "@mui/material/styles/cssUtils";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 
 const style = {
@@ -278,10 +278,12 @@ function Usuarios() {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               <Grid2
                 xs={12}
                 md={4}
@@ -300,7 +302,9 @@ function Usuarios() {
                 <Grid2
                   container
                   spacing={2}
-                  justifyContent="flex-end"
+                  sx={{
+                    justifyContent: "flex-end"
+                  }}
                 >
                   <Grid2
                     xs={6}
@@ -332,17 +336,19 @@ function Usuarios() {
                   autoFocus
                   disabled={cargando}
                   inputRef={inputRef}
-                  InputProps={{
-                    endAdornment: busqueda && !cargando && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          onClick={handleClear}
-                          edge="end"
-                        >
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: busqueda && !cargando && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            onClick={handleClear}
+                            edge="end"
+                          >
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
               </Grid2>
@@ -376,8 +382,8 @@ function Usuarios() {
                   }}
                   pageSizeOptions={[12, 20, 30]}
                   getRowId={(row) => row.IdPer}
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
+                  onRowSelectionModelChange={(modelo, detalles) => handleSelection(idsSeleccion(modelo, detalles))}
+                  rowSelectionModel={modeloSeleccion(selectedRows)}
                   slots={{
                     toolbar: GridToolbar,
                     noRowsOverlay: errorCarga
@@ -404,7 +410,7 @@ function Usuarios() {
                       fontWeight: "bold",
                     },
                   }}
-                />
+                  showToolbar />
               </Box>
             </Grid2>
           </Grid2>

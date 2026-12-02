@@ -67,8 +67,10 @@ const BuscadorClientesDialog = React.memo(
         onClose={onClose} // Función que se llama al intentar cerrar
         maxWidth="md"
         fullWidth
-        PaperProps={{
-          sx: { borderRadius: 2 },
+        slotProps={{
+          paper: {
+            sx: { borderRadius: 2 },
+          }
         }}
       >
         {/* TÍTULO DEL DIÁLOGO */}
@@ -93,11 +95,13 @@ const BuscadorClientesDialog = React.memo(
             onChange={(e) => setTerminoBusqueda(e.target.value)}
             sx={{ mb: 2, mt: 1 }}
             placeholder="Ingrese código, nombre, ciudad o dirección del cliente..."
-            InputProps={{
-              // Ícono al inicio del campo
-              startAdornment: (
-                <Search size={18} style={{ marginRight: 8, color: "#666" }} />
-              ),
+            slotProps={{
+              input: {
+                // Ícono al inicio del campo
+                startAdornment: (
+                  <Search size={18} style={{ marginRight: 8, color: "#666" }} />
+                ),
+              }
             }}
           />
 
@@ -123,9 +127,11 @@ const BuscadorClientesDialog = React.memo(
               {" "}
               <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{ mb: 1, display: "block" }}
-              >
+                sx={{
+                  color: "text.secondary",
+                  mb: 1,
+                  display: "block"
+                }}>
                 {terminoBusqueda
                   ? `Mostrando ${clientesFiltrados.length} de ${todosLosClientes.length} clientes`
                   : `Mostrando primeros 10 de ${todosLosClientes.length} clientes`}
@@ -212,7 +218,9 @@ const BuscadorClientesDialog = React.memo(
                       >
                         <MapPin size={12} color="#666" />{" "}
                         {/* Ícono de ubicación */}
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           {cliente.DIRECCION}
                         </Typography>
                       </Box>
@@ -225,7 +233,9 @@ const BuscadorClientesDialog = React.memo(
                       >
                         <Phone size={12} color="#666" />{" "}
                         {/* Ícono de teléfono */}
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           {cliente.TELEFONO1}
                         </Typography>
                       </Box>
@@ -237,7 +247,9 @@ const BuscadorClientesDialog = React.memo(
                         sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                       >
                         <User size={12} color="#666" /> {/* Ícono de usuario */}
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography variant="caption" sx={{
+                          color: "text.secondary"
+                        }}>
                           Vendedor: {cliente.NOMVENDEDOR || cliente.VENDEDOR}
                         </Typography>
                       </Box>
@@ -258,9 +270,10 @@ const BuscadorClientesDialog = React.memo(
           {!terminoBusqueda && (
             <Typography
               variant="caption"
-              color="text.secondary"
-              sx={{ flex: 1 }}
-            >
+              sx={{
+                color: "text.secondary",
+                flex: 1
+              }}>
               {todosLosClientes.length} clientes cargados
             </Typography>
           )}

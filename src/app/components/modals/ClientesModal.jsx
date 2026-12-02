@@ -2,12 +2,13 @@
 
 import Box from "@mui/material/Box";
 import { Conexion } from "@/conexion";
-import Grid from "@mui/material/Grid2";
+import Grid from "@mui/material/Grid";
 import { IconButton, InputAdornment, Modal, TextField } from "@mui/material";
 import { DataGrid, GridCloseIcon } from "@mui/x-data-grid";
 import { useAuth } from "@/context/authContext";
 import { useCallback, useEffect, useState, useRef } from "react";
 import Swal from "sweetalert2";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const modalStyle = {
   position: "absolute",
@@ -290,18 +291,20 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
                 inputRef={inputRef}
                 autoFocus
                 disabled={cargando}
-                InputProps={{
-                  endAdornment: busqueda && !cargando && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        onClick={limpiarBusqueda}
-                        edge="end"
-                        aria-label="Limpiar búsqueda"
-                      >
-                        <GridCloseIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    endAdornment: busqueda && !cargando && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={limpiarBusqueda}
+                          edge="end"
+                          aria-label="Limpiar búsqueda"
+                        >
+                          <GridCloseIcon />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }
                 }}
               />
             </Grid>
@@ -323,8 +326,8 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
                 columns={columns}
                 loading={cargando}
                 pageSizeOptions={[10, 20, 30]}
-                onRowSelectionModelChange={handleSelectionChange}
-                rowSelectionModel={selectedRows}
+                onRowSelectionModelChange={(modelo, detalles) => handleSelectionChange(idsSeleccion(modelo, detalles))}
+                rowSelectionModel={modeloSeleccion(selectedRows)}
                 getRowId={(row) => row.CLIENTE}
                 sx={{ backgroundColor: "#ffffff" }}
                 initialState={{

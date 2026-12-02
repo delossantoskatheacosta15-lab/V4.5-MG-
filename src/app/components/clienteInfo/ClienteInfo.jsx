@@ -66,7 +66,9 @@ const ClienteInfo = ({
   if (!cliente) {
     return (
       <Paper elevation={3} sx={{ p: 2, my: 1 }}>
-        <Typography color="text.secondary">
+        <Typography sx={{
+          color: "text.secondary"
+        }}>
           No hay cliente seleccionado.
         </Typography>
       </Paper>
@@ -97,7 +99,11 @@ const ClienteInfo = ({
           <Grid container spacing={1}>
             {/* NIT */}
             <Grid item xs={12} sm={4}>
-              <Box display="flex" alignItems="center">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center"
+                }}>
                 <BadgeIcon
                   sx={{ mr: 1, fontSize: "1.2rem", color: "primary.main" }}
                 />
@@ -124,7 +130,11 @@ const ClienteInfo = ({
             </Grid>
             {/* Nombre */}
             <Grid item xs={12} sm={8}>
-              <Box display="flex" alignItems="center">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center"
+                }}>
                 <EmojiPeopleIcon
                   sx={{ mr: 1, fontSize: "1.2rem", color: "primary.main" }}
                 />
@@ -157,7 +167,11 @@ const ClienteInfo = ({
           <Grid container spacing={1}>
             {/* Dirección de Embarque - AHORA ES UN SELECTOR */}
             <Grid item xs={12} sm={4}>
-              <Box display="flex" alignItems="flex-start">
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "flex-start"
+                }}>
                 <LocationOnIcon
                   sx={{
                     mr: 1,
@@ -209,7 +223,9 @@ const ClienteInfo = ({
                           <Typography variant="body2">
                             <strong>{option.DIRECCION || "Sin código"}</strong>
                           </Typography>
-                          <Typography variant="caption" color="text.secondary">
+                          <Typography variant="caption" sx={{
+                            color: "text.secondary"
+                          }}>
                             {option.DESCRIPCION || "Sin descripción"}
                           </Typography>
                         </Box>
@@ -223,7 +239,11 @@ const ClienteInfo = ({
             {/* Tipo de pedido */}
             {tiposPedido && tiposPedido.length > 0 && (
               <Grid item xs={12} sm={4}>
-                <Box display="flex" alignItems="center">
+                <Box
+                  sx={{
+                    display: "flex",
+                    alignItems: "center"
+                  }}>
                   <CategoryIcon
                     sx={{ mr: 1, fontSize: "1.2rem", color: "primary.main" }}
                   />

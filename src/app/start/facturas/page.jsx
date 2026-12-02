@@ -762,18 +762,20 @@ const Factura = () => {
                   onChange={changed}
                   inputRef={facturaInputRef}
                   placeholder="digite una factura"
-                  InputProps={{
-                    endAdornment: form.factura && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="Limpiar campo de factura"
-                          onClick={limpiarFactura}
-                          edge="end"
-                        >
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: form.factura && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="Limpiar campo de factura"
+                            onClick={limpiarFactura}
+                            edge="end"
+                          >
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
 

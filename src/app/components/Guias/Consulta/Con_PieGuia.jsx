@@ -29,7 +29,9 @@ const PieGuia = React.memo(({ datosGuia }) => {
         <User style={{ width: 16, height: 16, color: "#6B7280" }} />
         <Typography
           variant="body2"
-          color="text.secondary"
+          sx={{
+            color: "text.secondary"
+          }}
         >
           <strong>Digitado por:</strong> {digitadoPor}
         </Typography>

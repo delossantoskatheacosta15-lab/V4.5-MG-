@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import Link from "next/link";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import {
   Box,
   TextField,
@@ -20,6 +20,7 @@ import Banner from "@/app/components/banner/Banner";
 import ActualizarAsignacion from "./actualizar_consulta";
 import CloseIcon from "@mui/icons-material/Close";
 import GuiasModal from "@/app/components/modals/GuiasModal";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 function ConsultarGestion() {
   const [cargando, setCargando] = useState(true);
@@ -259,20 +260,22 @@ function ConsultarGestion() {
                   maxWidth: { xs: "100%", md: "40%" },
                 }}
                 disabled={cargando}
-                InputProps={{
-                  endAdornment: busqueda && !cargando && (
-                    <InputAdornment position="end">
-                      <IconButton
-                        size="small"
-                        onClick={() => {
-                          setBusqueda("");
-                          busquedaRef.current?.focus();
-                        }}
-                      >
-                        <GridClearIcon />
-                      </IconButton>
-                    </InputAdornment>
-                  ),
+                slotProps={{
+                  input: {
+                    endAdornment: busqueda && !cargando && (
+                      <InputAdornment position="end">
+                        <IconButton
+                          size="small"
+                          onClick={() => {
+                            setBusqueda("");
+                            busquedaRef.current?.focus();
+                          }}
+                        >
+                          <GridClearIcon />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }
                 }}
               />
               <Tooltip title="informes y procesos">
@@ -297,8 +300,10 @@ function ConsultarGestion() {
             <Box sx={{ width: "100%" }}>
               <Typography
                 variant="h6"
-                fontWeight="bold"
                 gutterBottom
+                sx={{
+                  fontWeight: "bold"
+                }}
               >
                 Gestiones Asignadas
               </Typography>
@@ -319,8 +324,8 @@ function ConsultarGestion() {
                     columns: { columnVisibilityModel: { ID: false } },
                   }}
                   pageSizeOptions={[12, 20, 30]}
-                  onRowSelectionModelChange={(model) => setSelectedRows(model)}
-                  rowSelectionModel={selectedRows}
+                  onRowSelectionModelChange={(modelo, detalles) => setSelectedRows(idsSeleccion(modelo, detalles))}
+                  rowSelectionModel={modeloSeleccion(selectedRows)}
                   sx={{
                     "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
                     // 🔹 Estilos para altura automática
@@ -392,7 +397,7 @@ function ConsultarGestion() {
                   }}
                   // 🔹 Propiedades para comportamiento responsive
                   autoHeight
-                />
+                  showToolbar />
               </Box>
             </Box>
           </Grid2>

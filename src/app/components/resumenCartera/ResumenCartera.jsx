@@ -31,24 +31,24 @@ const ResumenCartera = ({ clienteT, cartera }) => {
       }}
     >
       <Box
-        display="flex"
         sx={{
+          display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           width: "100%",
-          gap: 3,
-        }}
-      >
+          gap: 3
+        }}>
         {/* BLOQUE 1 */}
-        <Grid flex="2">
+        <Grid sx={{
+          flex: "2"
+        }}>
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -68,14 +68,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -93,14 +92,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -118,14 +116,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -145,14 +142,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -172,14 +168,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -199,14 +194,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -224,14 +218,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -251,14 +244,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -280,14 +272,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -306,16 +297,17 @@ const ResumenCartera = ({ clienteT, cartera }) => {
         </Grid>
 
         {/* BLOQUE 2 */}
-        <Grid flex="2">
+        <Grid sx={{
+          flex: "2"
+        }}>
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -335,14 +327,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -362,14 +353,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -387,14 +377,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -412,14 +401,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -437,14 +425,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -462,14 +449,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -487,14 +473,13 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box sx={{ width: { xs: "100%", md: "50%" } }}>
               <Typography
                 variant="body1"
@@ -514,20 +499,20 @@ const ResumenCartera = ({ clienteT, cartera }) => {
           </Grid>
 
           <Grid
-            display="flex"
             sx={{
+              display: "flex",
               flexDirection: { xs: "column", md: "row" },
               justifyContent: "space-between",
               pb: 1,
-              width: "100%",
-            }}
-          >
+              width: "100%"
+            }}>
             <Box
-              display="flex"
-              alignItems="flex-start"
-              flexWrap="wrap"
-              sx={{ width: { xs: "100%", sm: "80%", md: "70%" } }}
-            >
+              sx={{
+                display: "flex",
+                alignItems: "flex-start",
+                flexWrap: "wrap",
+                width: { xs: "100%", sm: "80%", md: "70%" }
+              }}>
               <Typography
                 variant="body1"
                 sx={{ fontWeight: "bold", wordBreak: "break-word" }}

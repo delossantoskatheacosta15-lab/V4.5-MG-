@@ -14,7 +14,7 @@ import {
   CircularProgress,
   InputAdornment,
 } from "@mui/material";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { DataGrid } from "@mui/x-data-grid";
 import CheckIcon from "@mui/icons-material/Check";
 import EditIcon from "@mui/icons-material/Edit";
@@ -329,10 +329,12 @@ export default function SeguimientoPedidos() {
         >
           <Typography
             variant="h5"
-            fontWeight="bold"
-            textAlign={isSmall ? "center" : "left"}
-            sx={{ flex: 1, minWidth: 200 }}
-          >
+            sx={{
+              fontWeight: "bold",
+              textAlign: isSmall ? "center" : "left",
+              flex: 1,
+              minWidth: 200
+            }}>
             SEGUIMIENTO PEDIDOS
           </Typography>
 
@@ -388,39 +390,41 @@ export default function SeguimientoPedidos() {
               inputRef={pedidoInputRef}
               onChange={(e) => setPedido(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && buscarPedido()}
-              InputProps={{
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={buscarPedido}
-                      edge="end"
-                      sx={{
-                        color: "#2e7d32",
-                        "&:hover": {
-                          color: "#1b5e20",
-                          transform: "scale(1.08)",
-                        },
-                        transition: "all 0.2s ease",
-                      }}
-                    >
-                      {cargando ? (
-                        <CircularProgress
-                          size={20}
-                          color="success"
-                        />
-                      ) : (
-                        <SearchIcon />
-                      )}
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
               sx={{
                 flex: isSmall ? "1 1 100%" : "1 1 60%",
                 "& .MuiOutlinedInput-root": {
                   borderRadius: 2,
                   "&:hover fieldset": { borderColor: "#2e7d32" },
                 },
+              }}
+              slotProps={{
+                input: {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={buscarPedido}
+                        edge="end"
+                        sx={{
+                          color: "#2e7d32",
+                          "&:hover": {
+                            color: "#1b5e20",
+                            transform: "scale(1.08)",
+                          },
+                          transition: "all 0.2s ease",
+                        }}
+                      >
+                        {cargando ? (
+                          <CircularProgress
+                            size={20}
+                            color="success"
+                          />
+                        ) : (
+                          <SearchIcon />
+                        )}
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
               }}
             />
           </Box>
@@ -508,10 +512,11 @@ export default function SeguimientoPedidos() {
 
         <Typography
           variant="h6"
-          fontWeight="bold"
-          mb={1}
-          textAlign={isSmall ? "center" : "left"}
-        >
+          sx={{
+            fontWeight: "bold",
+            mb: 1,
+            textAlign: isSmall ? "center" : "left"
+          }}>
           Resultados de la búsqueda
         </Typography>
 

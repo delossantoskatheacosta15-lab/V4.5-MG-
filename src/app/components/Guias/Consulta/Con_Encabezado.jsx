@@ -71,13 +71,15 @@ const DialogoCancelarEdicion = React.memo(
         onClose={onClose}
         maxWidth="xs"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 3,
-            overflow: "hidden",
-            boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
-            border: "1px solid #e5e7eb",
-          },
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 3,
+              overflow: "hidden",
+              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
+              border: "1px solid #e5e7eb",
+            },
+          }
         }}
       >
         <DialogTitle
@@ -502,14 +504,16 @@ const EncabezadoGuia = forwardRef(
         <Dialog
           open={openDialog}
           onClose={handleCancelarSalida}
-          PaperProps={{
-            sx: {
-              borderRadius: 3,
-              minWidth: 420,
-              overflow: "hidden",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
-              border: "1px solid #e5e7eb",
-            },
+          slotProps={{
+            paper: {
+              sx: {
+                borderRadius: 3,
+                minWidth: 420,
+                overflow: "hidden",
+                boxShadow: "0 8px 32px rgba(0, 0, 0, 0.08)",
+                border: "1px solid #e5e7eb",
+              },
+            }
           }}
         >
           <DialogTitle
@@ -641,13 +645,15 @@ const EncabezadoGuia = forwardRef(
           onClose={handleCerrarBuscador}
           maxWidth="md"
           fullWidth
-          PaperProps={{
-            sx: {
-              borderRadius: 2,
-              maxHeight: "80vh",
-              display: "flex",
-              flexDirection: "column",
-            },
+          slotProps={{
+            paper: {
+              sx: {
+                borderRadius: 2,
+                maxHeight: "80vh",
+                display: "flex",
+                flexDirection: "column",
+              },
+            }
           }}
         >
           <DialogTitle
@@ -671,7 +677,9 @@ const EncabezadoGuia = forwardRef(
             <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
               <Typography
                 variant="caption"
-                color="text.secondary"
+                sx={{
+                  color: "text.secondary"
+                }}
               >
                 {paginacionBackend.totalGuias > 0 &&
                   `Total: ${paginacionBackend.totalGuias} guías`}
@@ -700,37 +708,41 @@ const EncabezadoGuia = forwardRef(
                 value={terminoBusquedaModalLocal}
                 onChange={(e) => handleBuscarEnTiempoReal(e.target.value)}
                 placeholder="Buscar por codigo de cliente..."
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      {cargandoGuiasExistentes ? (
-                        <CircularProgress size={16} />
-                      ) : (
-                        <Search size={18} />
-                      )}
-                    </InputAdornment>
-                  ),
-                  endAdornment: terminoBusquedaModalLocal && (
-                    <IconButton
-                      size="small"
-                      onClick={handleLimpiarBusquedaModal}
-                      edge="end"
-                    >
-                      <X size={16} />
-                    </IconButton>
-                  ),
-                }}
                 sx={{
                   "& .MuiInputBase-input": {
                     fontSize: "0.9rem",
                   },
                 }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        {cargandoGuiasExistentes ? (
+                          <CircularProgress size={16} />
+                        ) : (
+                          <Search size={18} />
+                        )}
+                      </InputAdornment>
+                    ),
+                    endAdornment: terminoBusquedaModalLocal && (
+                      <IconButton
+                        size="small"
+                        onClick={handleLimpiarBusquedaModal}
+                        edge="end"
+                      >
+                        <X size={16} />
+                      </IconButton>
+                    ),
+                  }
+                }}
               />
               <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{ mt: 0.5, display: "block" }}
-              >
+                sx={{
+                  color: "text.secondary",
+                  mt: 0.5,
+                  display: "block"
+                }}>
                 Se buscará automáticamente al dejar de escribir (300ms)
               </Typography>
             </Box>
@@ -805,7 +817,9 @@ const EncabezadoGuia = forwardRef(
                     height: 200,
                   }}
                 >
-                  <Typography color="text.secondary">
+                  <Typography sx={{
+                    color: "text.secondary"
+                  }}>
                     {terminoBusquedaModalLocal
                       ? `No se encontraron guías para "${terminoBusquedaModalLocal}"`
                       : "No hay guías cargadas"}
@@ -905,10 +919,11 @@ const EncabezadoGuia = forwardRef(
         {/* Interfaz principal del encabezado */}
         <Grid
           container
-          alignItems="center"
-          justifyContent="space-between"
           spacing={2}
-        >
+          sx={{
+            alignItems: "center",
+            justifyContent: "space-between"
+          }}>
           <Grid
             item
             xs={12}
@@ -1077,45 +1092,47 @@ const EncabezadoGuia = forwardRef(
                 generandoPDF || buscandoGuia || modoEdicion || guardando
               }
               placeholder="Ingrese el número de guía y presione Enter o la lupa para buscar"
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    {buscandoGuia ? (
-                      <CircularProgress size={18} />
-                    ) : (
-                      <Search size={18} />
-                    )}
-                  </InputAdornment>
-                ),
-                endAdornment: (
-                  <InputAdornment position="end">
-                    <IconButton
-                      onClick={handleAbrirBuscador}
-                      disabled={
-                        generandoPDF || buscandoGuia || modoEdicion || guardando
-                      }
-                      size="small"
-                      title="Buscar guías existentes"
-                      sx={{
-                        color:
-                          generandoPDF ||
-                          buscandoGuia ||
-                          modoEdicion ||
-                          guardando
-                            ? "text.disabled"
-                            : "primary.main",
-                      }}
-                    >
-                      <ManageSearchIcon size={18} />
-                    </IconButton>
-                  </InputAdornment>
-                ),
-              }}
               helperText={
                 modoEdicion
                   ? "Modo edición activado. Deshabilita la búsqueda de guías."
                   : "Ingrese el número de guía existente para cargar los datos"
               }
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      {buscandoGuia ? (
+                        <CircularProgress size={18} />
+                      ) : (
+                        <Search size={18} />
+                      )}
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        onClick={handleAbrirBuscador}
+                        disabled={
+                          generandoPDF || buscandoGuia || modoEdicion || guardando
+                        }
+                        size="small"
+                        title="Buscar guías existentes"
+                        sx={{
+                          color:
+                            generandoPDF ||
+                            buscandoGuia ||
+                            modoEdicion ||
+                            guardando
+                              ? "text.disabled"
+                              : "primary.main",
+                        }}
+                      >
+                        <ManageSearchIcon size={18} />
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }
+              }}
             />
           </Grid>
         </Grid>

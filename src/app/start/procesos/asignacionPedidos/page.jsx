@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/authContext";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import {
   Box,
   TextField,
@@ -439,9 +439,11 @@ function AsignacionPedidos() {
             >
               <Typography
                 variant="h5"
-                fontWeight="bold"
-                sx={{ flex: 1, minWidth: 200 }}
-              >
+                sx={{
+                  fontWeight: "bold",
+                  flex: 1,
+                  minWidth: 200
+                }}>
                 ASIGNAR PEDIDO
               </Typography>
 
@@ -537,21 +539,23 @@ function AsignacionPedidos() {
                 onChange={(e) => setBusqueda(e.target.value)}
                 disabled={cargando}
                 sx={{ flex: 2, minWidth: 200 }}
-                InputProps={{
-                  endAdornment:
-                    busqueda && !cargando ? (
-                      <InputAdornment position="end">
-                        <IconButton
-                          size="small"
-                          onClick={() => {
-                            setBusqueda("");
-                            busquedaRef.current?.focus();
-                          }}
-                        >
-                          <GridClearIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ) : null,
+                slotProps={{
+                  input: {
+                    endAdornment:
+                      busqueda && !cargando ? (
+                        <InputAdornment position="end">
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setBusqueda("");
+                              busquedaRef.current?.focus();
+                            }}
+                          >
+                            <GridClearIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ) : null,
+                  }
                 }}
               />
             </Box>
@@ -560,8 +564,10 @@ function AsignacionPedidos() {
           {/* Tabla */}
           <Typography
             variant="h6"
-            fontWeight="bold"
             gutterBottom
+            sx={{
+              fontWeight: "bold"
+            }}
           >
             Pedidos Asignados
           </Typography>
@@ -605,7 +611,7 @@ function AsignacionPedidos() {
               getRowClassName={(params) =>
                 resaltados.includes(params.id) ? "fila-animada" : ""
               }
-            />
+              showToolbar />
           </Box>
         </Grid2>
       </Box>

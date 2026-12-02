@@ -63,15 +63,6 @@ const CeldaEditable = memo(
         type={type}
         size="small"
         variant="standard"
-        InputProps={{
-          disableUnderline: !editando,
-          sx: {
-            fontSize: "0.8rem",
-            "&:hover": {
-              backgroundColor: editando ? "transparent" : "#f8fafc",
-            },
-          },
-        }}
         sx={{
           width: "100%",
           "& .MuiInputBase-input": {
@@ -79,6 +70,17 @@ const CeldaEditable = memo(
             fontSize: "0.8rem",
             height: "24px",
           },
+        }}
+        slotProps={{
+          input: {
+            disableUnderline: !editando,
+            sx: {
+              fontSize: "0.8rem",
+              "&:hover": {
+                backgroundColor: editando ? "transparent" : "#f8fafc",
+              },
+            },
+          }
         }}
       />
     );

@@ -2,7 +2,7 @@
 
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
-import Grid from "@mui/material/Grid2";
+import Grid from "@mui/material/Grid";
 import { useRef, useState } from "react";
 import { DataGrid, GridClearIcon } from "@mui/x-data-grid";
 import CheckIcon from "@mui/icons-material/Check";
@@ -370,28 +370,29 @@ const BuscarReferencia = () => {
                         minWidth: { xs: "100%", sm: "45%", md: 200 },
                         maxWidth: { xs: "100%", sm: "100%", md: 220 },
                       }}
-                      // BOTON DE LIMPIAR CAMPO
-                      InputProps={{
-                        endAdornment: (
-                          <>
-                            {valorBusqueda && (
-                              <InputAdornment position="end">
-                                <IconButton
-                                  onClick={() => {
-                                    setValorBusqueda("");
-                                    setProductos([]);
-                                    setSeleccionarArticulo("");
-                                    setValue(0); // Reiniciar pestaña
-                                    textFieldRef.current?.focus(); // Devuelve el foco
-                                  }}
-                                  size="small"
-                                >
-                                  <GridClearIcon />
-                                </IconButton>
-                              </InputAdornment>
-                            )}
-                          </>
-                        ),
+                      slotProps={{
+                        input: {
+                          endAdornment: (
+                            <>
+                              {valorBusqueda && (
+                                <InputAdornment position="end">
+                                  <IconButton
+                                    onClick={() => {
+                                      setValorBusqueda("");
+                                      setProductos([]);
+                                      setSeleccionarArticulo("");
+                                      setValue(0); // Reiniciar pestaña
+                                      textFieldRef.current?.focus(); // Devuelve el foco
+                                    }}
+                                    size="small"
+                                  >
+                                    <GridClearIcon />
+                                  </IconButton>
+                                </InputAdornment>
+                              )}
+                            </>
+                          ),
+                        }
                       }}
                     />
 

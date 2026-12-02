@@ -1,7 +1,7 @@
 "use client";
 
 import { Conexion } from "@/conexion";
-import Grid2 from "@mui/material/Grid2";
+import Grid2 from "@mui/material/Grid";
 import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
 import { esES } from "@mui/x-data-grid/locales";
 import BotonExcel from "@/app/hooks/useExportoExcel";
@@ -17,6 +17,7 @@ import {
   Button,
 } from "@mui/material";
 import Swal from "sweetalert2";
+import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
 const columns = [
   { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
@@ -252,10 +253,12 @@ const ProductosMG = () => {
             <Grid2
               container
               spacing={2}
-              alignItems="center"
-              justifyContent="space-between"
-              sx={{ mb: 2, width: "100%" }}
-            >
+              sx={{
+                alignItems: "center",
+                justifyContent: "space-between",
+                mb: 2,
+                width: "100%"
+              }}>
               {/* Bloque 1: Título */}
               <Grid2
                 xs={12}
@@ -276,7 +279,9 @@ const ProductosMG = () => {
                 <Grid2
                   container
                   spacing={2}
-                  justifyContent="flex-end"
+                  sx={{
+                    justifyContent: "flex-end"
+                  }}
                 >
                   <Grid2
                     xs={6}
@@ -337,18 +342,20 @@ const ProductosMG = () => {
                   autoFocus
                   disabled={cargando}
                   inputRef={inputRef}
-                  InputProps={{
-                    endAdornment: busqueda && !cargando && (
-                      <InputAdornment position="end">
-                        <IconButton
-                          aria-label="Limpiar búsqueda"
-                          onClick={handleClear}
-                          edge="end"
-                        >
-                          <GridCloseIcon />
-                        </IconButton>
-                      </InputAdornment>
-                    ),
+                  slotProps={{
+                    input: {
+                      endAdornment: busqueda && !cargando && (
+                        <InputAdornment position="end">
+                          <IconButton
+                            aria-label="Limpiar búsqueda"
+                            onClick={handleClear}
+                            edge="end"
+                          >
+                            <GridCloseIcon />
+                          </IconButton>
+                        </InputAdornment>
+                      ),
+                    }
                   }}
                 />
               </Grid2>
@@ -370,8 +377,8 @@ const ProductosMG = () => {
                   paginationModel={paginationModel}
                   onPaginationModelChange={handlePaginationModelChange}
                   pageSizeOptions={[12, 20, 30]}
-                  onRowSelectionModelChange={handleSelection}
-                  rowSelectionModel={selectedRows}
+                  onRowSelectionModelChange={(modelo, detalles) => handleSelection(idsSeleccion(modelo, detalles))}
+                  rowSelectionModel={modeloSeleccion(selectedRows)}
                   sx={{
                     "& .MuiDataGrid-columnHeaderTitle": {
                       fontWeight: "bold",
@@ -441,7 +448,7 @@ const ProductosMG = () => {
                   }}
                   autoHeight
                   disableVirtualization={true}
-                />
+                  showToolbar />
               </Box>
             </Grid2>
           </Grid2>

@@ -462,19 +462,24 @@ const ClientesTemp = () => {
           {/* CABECERA: título + buscador + botones */}
           <Stack
             direction={{ xs: "column", sm: "row" }}
-            justifyContent="space-between"
-            alignItems={{ xs: "stretch", sm: "center" }}
             spacing={2}
-            sx={{ width: { xs: "100%", md: "80%" }, mb: 2 }}
-          >
+            sx={{
+              justifyContent: "space-between",
+              alignItems: { xs: "stretch", sm: "center" },
+              width: { xs: "100%", md: "80%" },
+              mb: 2
+            }}>
             {/* Grupo izquierdo: título + buscador */}
             <Stack
               direction={{ xs: "column", sm: "row" }}
               spacing={2}
-              alignItems="center"
-              sx={{ flex: { sm: "1 1 auto" } }} // ocupa espacio disponible en sm+
-            >
-              <Typography variant="h5" component="h1" fontWeight="bold">
+              sx={{
+                alignItems: "center",
+                flex: { sm: "1 1 auto" }
+              }}>
+              <Typography variant="h5" component="h1" sx={{
+                fontWeight: "bold"
+              }}>
                 Clientes
               </Typography>
 
@@ -484,23 +489,6 @@ const ClientesTemp = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyPress={handleSearchKeyPress}
                 disabled={searchLoading}
-                InputProps={{
-                  startAdornment: <SearchIcon />,
-                  endAdornment: (
-                    <>
-                      {searchTerm && !searchLoading && (
-                        <IconButton
-                          size="small"
-                          onClick={() => setSearchTerm("")}
-                          edge="end"
-                        >
-                          <CloseIcon fontSize="small" />
-                        </IconButton>
-                      )}
-                      {searchLoading && <CircularProgress size={20} />}
-                    </>
-                  ),
-                }}
                 sx={{
                   width: { xs: "100%", sm: 280, md: 320 },
                   "& .MuiOutlinedInput-root": {
@@ -519,6 +507,25 @@ const ClientesTemp = () => {
                     },
                   },
                   "& .MuiInputBase-input": { py: 1.5, fontSize: "1rem" },
+                }}
+                slotProps={{
+                  input: {
+                    startAdornment: <SearchIcon />,
+                    endAdornment: (
+                      <>
+                        {searchTerm && !searchLoading && (
+                          <IconButton
+                            size="small"
+                            onClick={() => setSearchTerm("")}
+                            edge="end"
+                          >
+                            <CloseIcon fontSize="small" />
+                          </IconButton>
+                        )}
+                        {searchLoading && <CircularProgress size={20} />}
+                      </>
+                    ),
+                  }
                 }}
               />
             </Stack>
@@ -564,9 +571,15 @@ const ClientesTemp = () => {
           {clienteT && (
             <Box sx={{ width: { xs: "100%", md: "80%" } }}>
               <Paper elevation={3} sx={{ p: 2, boxShadow: 4 }}>
-                <Grid container spacing={2} alignItems="center">
-                  <Grid item xs={12} md={4}>
-                    <Box display="flex" alignItems="center">
+                <Grid container spacing={2} sx={{
+                  alignItems: "center"
+                }}>
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center"
+                      }}>
                       <Typography
                         variant="h6"
                         sx={{ wordBreak: "break-word", color: "#DC2626" }}
@@ -575,7 +588,7 @@ const ClientesTemp = () => {
                       </Typography>
                     </Box>
                   </Grid>
-                  <Grid item xs={12} md={8}>
+                  <Grid size={{ xs: 12, md: 8 }}>
                     <Box
                       sx={{
                         display: "flex",
@@ -688,8 +701,12 @@ const ClientesTemp = () => {
                   <Paper elevation={3} sx={{ p: 2, gap: 2, boxShadow: 4 }}>
                     <Grid container spacing={2}>
                       {/* Razón Social */}
-                      <Grid item xs={12}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <Typography
                             variant="body1"
                             sx={{ wordBreak: "break-word" }}
@@ -701,8 +718,12 @@ const ClientesTemp = () => {
                       </Grid>
 
                       {/* Email, Teléfono, Celular */}
-                      <Grid item xs={12} sm={6}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 6 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <EmailIcon
                             sx={{
                               mr: 0.5,
@@ -715,8 +736,12 @@ const ClientesTemp = () => {
                           </Typography>
                         </Box>
                       </Grid>
-                      <Grid item xs={12} sm={3}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <PhoneIcon
                             sx={{
                               mr: 0.5,
@@ -729,8 +754,12 @@ const ClientesTemp = () => {
                           </Typography>
                         </Box>
                       </Grid>
-                      <Grid item xs={12} sm={3}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <SmartphoneIcon
                             sx={{
                               mr: 0.5,
@@ -745,8 +774,12 @@ const ClientesTemp = () => {
                       </Grid>
 
                       {/* Dirección, Ciudad, Departamento */}
-                      <Grid item xs={12} sm={6}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 6 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <LocationOnIcon
                             sx={{
                               mr: 0.5,
@@ -759,8 +792,12 @@ const ClientesTemp = () => {
                           </Typography>
                         </Box>
                       </Grid>
-                      <Grid item xs={12} sm={3}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <BusinessIcon
                             sx={{
                               mr: 0.5,
@@ -773,8 +810,12 @@ const ClientesTemp = () => {
                           </Typography>
                         </Box>
                       </Grid>
-                      <Grid item xs={12} sm={3}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <MapIcon
                             sx={{
                               mr: 0.5,
@@ -789,8 +830,12 @@ const ClientesTemp = () => {
                       </Grid>
 
                       {/* Vendedor y Por Facturar */}
-                      <Grid item xs={12} sm={6}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 6 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <EmojiPeopleIcon
                             sx={{
                               mr: 0.5,
@@ -804,8 +849,12 @@ const ClientesTemp = () => {
                           </Typography>
                         </Box>
                       </Grid>
-                      <Grid item xs={12} sm={6}>
-                        <Box display="flex" alignItems="center">
+                      <Grid size={{ xs: 12, sm: 6 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center"
+                          }}>
                           <Typography variant="body1">
                             <strong>Por Facturar:</strong>{" "}
                             <strong style={{ color: "#008000" }}>
@@ -818,12 +867,13 @@ const ClientesTemp = () => {
                       </Grid>
 
                       {/* Comentarios */}
-                      <Grid item xs={12}>
+                      <Grid size={{ xs: 12 }}>
                         <Box
-                          display="flex"
-                          alignItems="flex-start"
-                          flexWrap="wrap"
-                        >
+                          sx={{
+                            display: "flex",
+                            alignItems: "flex-start",
+                            flexWrap: "wrap"
+                          }}>
                           <Typography
                             variant="body1"
                             sx={{ fontWeight: "bold", mr: 1 }}
