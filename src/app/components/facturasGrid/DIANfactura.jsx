@@ -72,7 +72,6 @@ const generarFacturaDIAN = async (
   };
 
   // Extraer información de la factura
-  const numeroFactura = fac.FACTURA || "000000";
   // Cambiamos la llamada a generarCodigoBarras, ahora no recibe parámetro
   const resultadoCodigoBarras = generarCodigoBarras();
   const barcodeDataURL = resultadoCodigoBarras?.dataURL || null;
@@ -81,16 +80,12 @@ const generarFacturaDIAN = async (
 
   // Usar valores de la API
   const subtotal = parseFloat(fac.TOTAL_MERCADERIA) || 0;
-  const descuento = ".0";
   const iva = parseFloat(fac.TOTAL_IMPUESTO1) || 0;
   const total = parseFloat(fac.TOTAL_FACTURA) || 0;
   const neto = subtotal;
 
-  const width = 150;
-  const originalWidth = 200;
-  const originalHeight = 115;
-  const ratio = originalHeight / originalWidth;
-  const height = width * ratio;
+  // Proporción del logo (200 x 115 px)
+  const ratio = 115 / 200;
 
   let qrModulos = null; // matriz del QR (se calcula una sola vez)
 
@@ -130,8 +125,21 @@ const generarFacturaDIAN = async (
       88,
     );
 
-    pdf.text("autoriza del No. FE36001 al FE440000", 300, 96);
-    pdf.text("vigencia 12 meses", 300, 104);
+    // Rango autorizado según la resolución vigente (datos del backend).
+    // Antes estaba fijo "FE36001 al FE440000": facturas nuevas (p. ej.
+    // FE474021) quedaban fuera del rango impreso.
+    const rangoDesde = fac.RES_VL_INI || "";
+    const rangoHasta = fac.RES_VL_MAX || "";
+    pdf.text(
+      rangoDesde && rangoHasta
+        ? `autoriza del No. ${rangoDesde} al ${rangoHasta}`
+        : "autoriza del No. FE440001 al FE590000",
+      300,
+      96,
+    );
+    // La vigencia no viene en los datos; Softland imprime 24 meses para la
+    // resolución 18764109215197 (antes decía 12, de la resolución anterior).
+    pdf.text("vigencia 24 meses", 300, 104);
 
     // CÓDIGO QR DIAN (vectorial: cada módulo es un rectángulo nítido,
     // se escanea bien en pantalla e impreso; sin recuadro alrededor)
