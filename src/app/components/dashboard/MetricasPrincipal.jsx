@@ -16,7 +16,7 @@ const MetricasPrincipal = ({ metricas, timeRange, activeTab }) => {
       />
       <KpiCard
         title="Ingresos"
-        value={`$${(metricas.totalIngresos / 1000).toFixed(0)}K`}
+        value={`${(metricas.totalIngresos / 1000).toFixed(0)}K`}
         subtitle="Totales"
         trend={22}
         icon="📈"
@@ -34,7 +34,7 @@ const MetricasPrincipal = ({ metricas, timeRange, activeTab }) => {
       />
       <KpiCard
         title="Ingresos Mes"
-        value={`$${(metricas.ingresosMesActual / 1000).toFixed(1)}K`}
+        value={`${(metricas.ingresosMesActual / 1000).toFixed(0)}K`}
         subtitle="Mes actual"
         trend={15}
         icon="💳"

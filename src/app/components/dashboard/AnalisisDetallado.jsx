@@ -20,7 +20,7 @@ const AnalisisDetallado = ({ data, theme = "general" }) => {
     },
     {
       label: "Ticket Prom.",
-      value: `$${Math.round(ultimoMes.ingresos / ultimoMes.tickets) || 0}`,
+      value: `${Math.round(ultimoMes.ingresos / ultimoMes.tickets) || 0}`,
       icon: "🎫",
       color: "bg-blue-50 border-blue-200 text-blue-700",
     },

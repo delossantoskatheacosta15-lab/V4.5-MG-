@@ -79,9 +79,8 @@ const columns = [
     valueFormatter: (value) => {
       if (value == null) return "";
       return new Intl.NumberFormat("es-CO", {
-        style: "currency",
-        currency: "COP",
         minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
       }).format(value);
     },
   },
@@ -93,9 +92,8 @@ const columns = [
     valueFormatter: (value) => {
       if (value == null) return "";
       return new Intl.NumberFormat("es-CO", {
-        style: "currency",
-        currency: "COP",
         minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
       }).format(value);
     },
     cellClassName: (params) => {
@@ -260,7 +258,7 @@ const DetalleDigitadosPorFacturar = () => {
     const dinero = (valor) =>
       new Intl.NumberFormat("es-CO", {
         minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
+        maximumFractionDigits: 0,
       }).format(Number(valor) || 0);
     const porVendedor = new Map();
 
@@ -392,8 +390,8 @@ const DetalleDigitadosPorFacturar = () => {
         color: { argb: "FF00695C" },
       };
     }
-    hoja.getColumn(7).numFmt = "#,##0.00";
-    hoja.getColumn(8).numFmt = "#,##0.00";
+    hoja.getColumn(7).numFmt = "#,##0";
+    hoja.getColumn(8).numFmt = "#,##0";
 
     const contenido = await libro.xlsx.writeBuffer();
     const archivo = new Blob([contenido], {

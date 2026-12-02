@@ -12,6 +12,7 @@ import {
   StyleSheet,
   Image,
 } from "@react-pdf/renderer";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 /**
  * Componente para exportar guías de despacho a PDF
@@ -900,7 +901,7 @@ const PaginaOriginal = ({
               <View style={estilosDinamicos.valorDeclaradoContent}>
                 <Text style={estilosDinamicos.valorDeclaradoText}>
                   {valorTotal > 0
-                    ? `$${valorTotal.toLocaleString("es-ES")}`
+                    ? formatoDinero(valorTotal)
                     : ""}
                 </Text>
               </View>

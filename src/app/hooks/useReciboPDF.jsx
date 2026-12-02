@@ -4,6 +4,7 @@ import "jspdf-autotable";
 import jsPDF from "jspdf";
 import { useState } from "react";
 import { format } from "date-fns";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 import "../../fonts/Sora-normal";
 
 const doc = new jsPDF();
@@ -76,7 +77,7 @@ const useGenerarPDF = (valores, valores2, auth, caja = {}) => {
 
     function agregarContenido() {
       pdf.setFontSize(10);
-      pdf.text(`TOTAL: $${caja.total}`, 12, pdf.autoTable.previous.finalY + 20);
+      pdf.text(`TOTAL: ${formatoDinero(caja.total)}`, 12, pdf.autoTable.previous.finalY + 20);
       if (valores2.length > 0) {
         const metodoPago = Object.entries(valores2[0])
           .map(([key, value]) => {
@@ -97,7 +98,7 @@ const useGenerarPDF = (valores, valores2, auth, caja = {}) => {
         );
       }
       pdf.text(
-        `CAMBIO: $${caja.cambio}`,
+        `CAMBIO: ${formatoDinero(caja.cambio)}`,
         12,
         pdf.autoTable.previous.finalY + 40
       );

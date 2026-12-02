@@ -26,6 +26,7 @@ import {
 } from "@mui/material";
 
 import { Package, Plus, Search, Info, Trash2 } from "lucide-react";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 // ✅ Componente de celda factura con dropdown y validación de duplicados
 const CeldaFacturaEditable = React.memo(
@@ -1036,7 +1037,7 @@ const TabsGuia = React.memo(
                         }}
                       >
                         {f.PRECIO_TOTAL
-                          ? `$${f.PRECIO_TOTAL.toLocaleString()}`
+                          ? formatoDinero(f.PRECIO_TOTAL)
                           : "-"}
                       </td>
                       <td style={{ padding: "2px 4px", textAlign: "center" }}>

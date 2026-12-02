@@ -33,6 +33,7 @@ import {
 } from "@mui/material";
 import Swal from "sweetalert2";
 import CloseIcon from "@mui/icons-material/Close";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 // Componente auxiliar para mostrar el contenido de cada pestaña
 function CustomTabPanel(props) {
@@ -352,14 +353,14 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
       headerName: "PRECIO",
       width: 110,
       valueFormatter: (value) =>
-        value == null ? "" : `$${Number(value).toFixed(0).toLocaleString()}`,
+        value == null ? "" : formatoDinero(value),
     },
     {
       field: "PActual",
       headerName: "P. ACTUAL",
       width: 110,
       valueFormatter: (value) =>
-        value == null ? "" : `$${Number(value).toFixed(0).toLocaleString()}`,
+        value == null ? "" : formatoDinero(value),
     },
     {
       field: "DIF",

@@ -29,7 +29,7 @@ import { useRouter } from "next/navigation";
 // FUNCIONES AUXILIARES
 // ------------------------------------------------------------
 const formatearMoneda = (valor) => {
-  if (typeof valor !== "number" || isNaN(valor)) return "$0";
+  if (typeof valor !== "number" || isNaN(valor)) return "0";
   return new Intl.NumberFormat("es-CO", {
     style: "decimal",
     minimumFractionDigits: 0,

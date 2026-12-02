@@ -19,6 +19,7 @@ import { useAuth } from "@/context/authContext";
 import { Sora } from "next/font/google";
 import Link from "next/link";
 import Banner from "@/app/components/banner/Banner";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -81,7 +82,7 @@ const ReciboCaja = () => {
             color="#00796b"
             gutterBottom
           >
-            Valor a Cancelar: $ {caja.total}
+            Valor a Cancelar: {formatoDinero(caja.total)}
           </Typography>
 
           <Divider

@@ -367,9 +367,7 @@ const generarFacturaDIAN = async (
 
   const formatearValor = (valor) => {
     const num = parseFloat(valor) || 0;
-    const parts = num.toFixed(1).split(".");
-    const parteEntera = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    return `${parteEntera}.${parts[1]}`;
+    return Math.round(num).toLocaleString("es-CO");
   };
 
   const formatearNumeroColombiano = (valor) => {
@@ -783,7 +781,7 @@ const generarFacturaDIAN = async (
   pdf.setFontSize(7.5);
   pdf.text("Subtotal:", 450, startYFirmasFijo + 11);
   pdf.text(
-    `$${formatearNumeroColombiano(subtotal)}`,
+    `${formatearNumeroColombiano(subtotal)}`,
     580,
     startYFirmasFijo + 11,
     {
@@ -792,23 +790,23 @@ const generarFacturaDIAN = async (
   );
 
   pdf.text("Descuento:", 450, startYFirmasFijo + 21);
-  pdf.text(`.0`, 580, startYFirmasFijo + 21, {
+  pdf.text(`0`, 580, startYFirmasFijo + 21, {
     align: "right",
   });
 
   pdf.text("Neto:", 450, startYFirmasFijo + 31);
-  pdf.text(`$${formatearNumeroColombiano(neto)}`, 580, startYFirmasFijo + 31, {
+  pdf.text(`${formatearNumeroColombiano(neto)}`, 580, startYFirmasFijo + 31, {
     align: "right",
   });
 
   pdf.text("IVA:", 450, startYFirmasFijo + 41);
-  pdf.text(`$${formatearNumeroColombiano(iva)}`, 580, startYFirmasFijo + 41, {
+  pdf.text(`${formatearNumeroColombiano(iva)}`, 580, startYFirmasFijo + 41, {
     align: "right",
   });
 
   pdf.setFontSize(6.5);
   pdf.text("Impuesto al consumo:", 450, startYFirmasFijo + 50);
-  pdf.text(`.0`, 580, startYFirmasFijo + 50, {
+  pdf.text(`0`, 580, startYFirmasFijo + 50, {
     align: "right",
   });
 
@@ -816,7 +814,7 @@ const generarFacturaDIAN = async (
   pdf.setFillColor(225, 225, 225);
   pdf.rect(446, startYFirmasFijo + 55, 144, 14, "F");
   pdf.text("Valor Total:", 450, startYFirmasFijo + 65);
-  pdf.text(`$${formatearNumeroColombiano(total)}`, 580, startYFirmasFijo + 65, {
+  pdf.text(`${formatearNumeroColombiano(total)}`, 580, startYFirmasFijo + 65, {
     align: "right",
   });
 

@@ -115,7 +115,6 @@ const TabVentas = ({ filteredVentasData, CATEGORIAS_DATA, sectionThemes }) => {
                     </div>
                     <div className="text-center p-1 bg-purple-50 rounded border text-xs">
                       <div className="font-bold text-purple-700">
-                        $
                         {(
                           filteredVentasData.reduce(
                             (sum, item) => sum + (item?.ingresos || 0),
@@ -168,7 +167,6 @@ const TabVentas = ({ filteredVentasData, CATEGORIAS_DATA, sectionThemes }) => {
                   </div>
                   <div className="text-center p-1.5 bg-blue-50 rounded border">
                     <div className="text-sm font-bold text-blue-700">
-                      $
                       {Math.round(
                         filteredVentasData[filteredVentasData.length - 1]
                           ?.ingresos /

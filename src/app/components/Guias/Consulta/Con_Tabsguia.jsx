@@ -43,6 +43,7 @@ import {
   Info,
   Trash2,
 } from "lucide-react";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 // Componente para editar celdas de factura con funcionalidad de búsqueda y validación
 const CeldaFacturaEditable = React.memo(
@@ -1243,7 +1244,7 @@ const TabsGuia = React.memo(
                         }}
                       >
                         {f.PRECIO_TOTAL
-                          ? `$${f.PRECIO_TOTAL.toLocaleString()}`
+                          ? formatoDinero(f.PRECIO_TOTAL)
                           : "-"}
                       </td>
                       <td style={{ padding: "2px 4px", textAlign: "center" }}>

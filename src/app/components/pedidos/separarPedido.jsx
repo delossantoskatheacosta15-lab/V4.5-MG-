@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 const SepararPedido = ({
   pedidoId,
@@ -396,14 +397,7 @@ const SepararPedido = ({
     return numero.toFixed(0);
   };
 
-  const formatearMoneda = (valor) => {
-    if (!valor) return "$0";
-    const numero = parseFloat(valor);
-    if (numero % 1 === 0) {
-      return "$" + numero.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    }
-    return "$" + numero.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  };
+  const formatearMoneda = (valor) => formatoDinero(valor);
 
   const mostrarArticulos = async (lineaSeleccionada) => {
     const articulos = await fetchArticulosSeparar(

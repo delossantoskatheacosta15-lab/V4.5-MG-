@@ -19,6 +19,7 @@ import {
   Typography,
   Divider,
 } from "@mui/material";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 const Pago = () => {
   const [pagoF] = useState([]);
@@ -343,7 +344,7 @@ const Pago = () => {
                 }
               >
                 <ListItemText
-                  primary={`Efectivo:  ${efectivo.toLocaleString("es")}`}
+                  primary={`Efectivo:  ${formatoDinero(efectivo)}`}
                 />
               </ListItem>
 
@@ -360,7 +361,7 @@ const Pago = () => {
                 }
               >
                 <ListItemText
-                  primary={"Banco:   " + banco.toLocaleString("es")}
+                  primary={"Banco:   " + formatoDinero(banco)}
                 />
               </ListItem>
 
@@ -378,7 +379,7 @@ const Pago = () => {
               >
                 <ListItemText
                   primary={
-                    "Cuenta Cliente: " + cuentaCliente.toLocaleString("es")
+                    "Cuenta Cliente: " + formatoDinero(cuentaCliente)
                   }
                 />
               </ListItem>
@@ -442,7 +443,7 @@ const Pago = () => {
                     gutterBottom
                   >
                     {" "}
-                    ${cambio.toLocaleString("es")}{" "}
+                    {formatoDinero(cambio)}{" "}
                   </Typography>
                 </Button>
 
@@ -465,7 +466,7 @@ const Pago = () => {
                     gutterBottom
                   >
                     {" "}
-                    ${restante.toLocaleString("es")}{" "}
+                    {formatoDinero(restante)}{" "}
                   </Typography>
                 </Button>
 
@@ -488,7 +489,7 @@ const Pago = () => {
                     gutterBottom
                   >
                     {" "}
-                    ${caja.total}{" "}
+                    {formatoDinero(caja.total)}{" "}
                   </Typography>
                 </Button>
               </ButtonGroup>

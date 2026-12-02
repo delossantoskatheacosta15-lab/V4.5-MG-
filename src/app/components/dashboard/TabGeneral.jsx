@@ -13,6 +13,7 @@ import {
   METAS_DATA,
   sectionThemes,
 } from "@/app/start/dashboard/constants";
+import { formatoDinero } from "@/app/utils/formatoDinero";
 
 const TabGeneral = ({ filteredVentasData = [] }) => {
   const totalVentas = filteredVentasData.reduce(
@@ -63,7 +64,7 @@ const TabGeneral = ({ filteredVentasData = [] }) => {
                   </div>
                   <div className="text-center p-1.5 bg-green-50 rounded border">
                     <div className="text-sm font-bold text-green-700">
-                      ${(totalIngresos / 1000).toFixed(0)}K
+                      {(totalIngresos / 1000).toFixed(0)}K
                     </div>
                     <div className="text-xs text-green-600">Ingresos</div>
                   </div>
@@ -162,7 +163,7 @@ const TabGeneral = ({ filteredVentasData = [] }) => {
                         </div>
                         <div className="text-right shrink-0 ml-1">
                           <div className="font-bold text-gray-900 text-[11px]">
-                            ${transaccion.monto}
+                            {formatoDinero(transaccion.monto)}
                           </div>
                           <div
                             className={`text-[9px] px-1 mt-0.5 rounded ${
