@@ -23,6 +23,7 @@ import {
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Conexion } from "@/conexion";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 // ------------------------------------------------------------
@@ -421,7 +422,19 @@ export default function DetallePendietes({ vendedor }) {
                   {row.NOMCLIENTE}
                 </TableCell>
                 <TableCell sx={{ fontSize: "0.75rem" }}>{row.CIUDAD}</TableCell>
-                <TableCell sx={{ fontSize: "0.75rem" }}>{row.NUMPED}</TableCell>
+                <TableCell sx={{ fontSize: "0.75rem" }}>
+                  <Link
+                    href={`/start/pedidos/pedidosC?data=${encodeParams({
+                      pedidoId: row.NUMPED,
+                      tab: 1,
+                      from: "pendientes",
+                    })}`}
+                    onClick={(event) => event.stopPropagation()}
+                    style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+                  >
+                    {row.NUMPED}
+                  </Link>
+                </TableCell>
                 <TableCell sx={{ fontSize: "0.75rem" }}>
                   {formatearFecha(row.FECHA_PEDIDO)}
                 </TableCell>

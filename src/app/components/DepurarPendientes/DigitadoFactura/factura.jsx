@@ -23,6 +23,7 @@ import {
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Conexion } from "@/conexion";
+import Link from "next/link";
 
 // ------------------------------------------------------------
 // FUNCIONES AUXILIARES
@@ -410,7 +411,21 @@ export default function DetalleDigitadosPorFacturar({ vendedor }) {
                 <TableCell sx={{ fontSize: "0.75rem" }}>
                   {formatearFecha(row.FECHA_PEDIDO)}
                 </TableCell>
-                <TableCell sx={{ fontSize: "0.75rem" }}>{row.NUMPED}</TableCell>
+                <TableCell sx={{ fontSize: "0.75rem" }}>
+                  {row.NUMPED ? (
+                    <Link
+                      href={`/start/pedidos/pedidosC?${new URLSearchParams({
+                        pedidoId: String(row.NUMPED),
+                        from: "pendientes",
+                      }).toString()}`}
+                      style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+                    >
+                      {row.NUMPED}
+                    </Link>
+                  ) : (
+                    ""
+                  )}
+                </TableCell>
                 <TableCell sx={{ fontSize: "0.75rem" }}>
                   {row.CODCLIENTE}
                 </TableCell>
