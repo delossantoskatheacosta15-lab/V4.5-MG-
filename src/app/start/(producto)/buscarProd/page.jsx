@@ -1035,11 +1035,16 @@ const BuscarProductos = () => {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 fontSize: "1rem",
-                                color: "#ff0000",
+                                // 5xx del backend (falla con artículos sin pedidos):
+                                // se muestra como resultado vacío, en gris
+                                color:
+                                  errorConexionPedidos === "servidor"
+                                    ? "#808080"
+                                    : "#ff0000",
                               }}
                             >
                               {errorConexionPedidos === "servidor"
-                                ? "El servidor no pudo consultar los pedidos de este artículo."
+                                ? "No se encontraron pedidos para este artículo."
                                 : "Error de conexión. No se cargaron los pedidos."}
                             </Box>
                           ) : (
@@ -1097,11 +1102,16 @@ const BuscarProductos = () => {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 fontSize: "1rem",
-                                color: "#ff0000",
+                                // 5xx del backend (falla con artículos sin facturas):
+                                // se muestra como resultado vacío, en gris
+                                color:
+                                  errorConexionFacturas === "servidor"
+                                    ? "#808080"
+                                    : "#ff0000",
                               }}
                             >
                               {errorConexionFacturas === "servidor"
-                                ? "El servidor no pudo consultar las facturas de este artículo."
+                                ? "No se encontraron facturas para este artículo."
                                 : "Error de conexión. No se cargaron las facturas."}
                             </Box>
                           ) : (
