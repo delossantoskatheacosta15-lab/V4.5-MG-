@@ -24,6 +24,7 @@ import {
 } from "@mui/material";
 import Link from "next/link";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import { conIdFila, idFila } from "@/app/utils/idFila";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -1069,9 +1070,9 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
-                      rows={ordenarPorFechaDesc(pedidos, "FECHA")}
+                      rows={conIdFila(ordenarPorFechaDesc(pedidos, "FECHA"), "PEDIDO")}
                       columns={columnsP}
-                      getRowId={(row) => row.PEDIDO}
+                      getRowId={idFila}
                       pageSizeOptions={[12, 20, 30]}
                       initialState={{
                         pagination: {
@@ -1136,7 +1137,7 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
-                      rows={ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
+                      rows={conIdFila(ordenarPorFechaDesc(facturas, "FECHA_DESPACHO"), "FACTURA")}
                       columns={columnsF}
                       initialState={{
                         pagination: {
@@ -1144,7 +1145,7 @@ const BuscarProductos = () => {
                         },
                       }}
                       pageSizeOptions={[12, 20, 30]}
-                      getRowId={(row) => row.FACTURA}
+                      getRowId={idFila}
                       sx={{
                         "& .MuiDataGrid-columnHeaderTitle": {
                           fontWeight: "bold",

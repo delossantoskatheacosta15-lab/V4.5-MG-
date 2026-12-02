@@ -14,6 +14,7 @@ import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import { useAuth } from "@/context/authContext";
 import { useRouter } from "next/navigation";
+import { conIdFila, idFila } from "@/app/utils/idFila";
 
 const Pendientes = ({
   pedidoId,
@@ -688,10 +689,10 @@ const Pendientes = ({
       <DataGrid
         density="compact"
         rowHeight={44}
-        rows={productosPendientes || []}
+        rows={conIdFila(productosPendientes, "ARTICULO")}
         columns={columnsPendientes}
         pageSizeOptions={[20, 30, 40]}
-        getRowId={(row) => row.ARTICULO}
+        getRowId={idFila}
         autoHeight
         loading={
           (loading || cargandoContenido || cargandoDesdeMultiplesFuentes) &&
