@@ -87,6 +87,8 @@ const formatoNumero = (
 const renderLinkPedido = (params) => {
   const numeroPedido = params.value;
   if (!numeroPedido) return "";
+  // Facturas antiguas sin pedido real traen solo ceros: sin link
+  if (/^0+$/.test(String(numeroPedido).trim())) return numeroPedido;
 
   const query = new URLSearchParams({
     pedidoId: String(numeroPedido),
@@ -100,6 +102,29 @@ const renderLinkPedido = (params) => {
       style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
     >
       {numeroPedido}
+    </Link>
+  );
+};
+
+// Número de factura como link: abre el PDF de remisión en otra pestaña
+// (mismo comportamiento que en Clientes y Cartera).
+const renderLinkFactura = (params) => {
+  const factura = params.value;
+  if (!factura) return "";
+
+  const query = new URLSearchParams({ factura: String(factura), tipo: "normal", auto: "1" });
+  if (params.row?.CLIENTE) query.set("cliente", String(params.row.CLIENTE));
+
+  return (
+    <Link
+      href={`/start/facturas/?${query.toString()}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Abrir PDF de remisión"
+      onClick={(event) => event.stopPropagation()}
+      style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+    >
+      {factura}
     </Link>
   );
 };
@@ -232,7 +257,7 @@ const columnsP = [
 ];
 
 const columnsF = [
-  { field: "FACTURA", headerName: "FACTURA", width: 140 },
+  { field: "FACTURA", headerName: "FACTURA", width: 140, renderCell: renderLinkFactura },
   {
     field: "FECHA_DESPACHO",
     headerName: "FECHA",
