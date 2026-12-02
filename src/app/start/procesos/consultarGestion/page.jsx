@@ -35,10 +35,12 @@ function ConsultarGestion() {
   const [openGuiasModal, setOpenGuiasModal] = useState(false);
 
   // 🟢 Cargar asignaciones
-  const fetchAsignaciones = async () => {
+  const fetchAsignaciones = async (refrescar = false) => {
     try {
       setCargando(true);
-      const res = await fetch("/api/asignaciones");
+      const res = await fetch(
+        refrescar === true ? "/api/asignaciones?refrescar=1" : "/api/asignaciones"
+      );
       if (!res.ok) throw new Error("Error en respuesta del servidor");
 
       const data = await res.json();
@@ -209,7 +211,7 @@ function ConsultarGestion() {
 
   // 🟢 Al actualizar, recargar tabla y enfocar búsqueda
   const handleUpdated = async (pedidoActualizado) => {
-    await fetchAsignaciones(); // recarga toda la data
+    await fetchAsignaciones(true); // recarga toda la data (sin caché)
     setBusqueda(pedidoActualizado.PEDIDO || pedidoActualizado.pedido || "");
     setAutoOpen(false);
     setTimeout(() => {

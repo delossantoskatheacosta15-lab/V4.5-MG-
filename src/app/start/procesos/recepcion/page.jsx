@@ -56,14 +56,17 @@ function RecepcionPedidos() {
   }, []);
 
   // 2. Carga Inicial Unificada con AbortController
-  const fetchData = async (signal) => {
+  const fetchData = async (signal, refrescar = false) => {
     try {
       setCargando(true);
       const [resEmp, resPed, resGest, resAsig] = await Promise.all([
         fetch("/api/empleadosAdmin", { signal }),
         fetch("/api/pedidos", { signal }),
         fetch("/api/tipos_gestion", { signal }),
-        fetch("/api/asignaciones", { signal }),
+        fetch(
+          refrescar === true ? "/api/asignaciones?refrescar=1" : "/api/asignaciones",
+          { signal }
+        ),
       ]);
 
       const dataEmp = await resEmp.json();
@@ -308,7 +311,7 @@ function RecepcionPedidos() {
         <ActualizarEntrega
           pedido={pedidoSeleccionado}
           empleados={empleados}
-          onUpdated={() => { setAbrirModal(false); fetchData(); }}
+          onUpdated={() => { setAbrirModal(false); fetchData(undefined, true); }}
           autoOpen={true}
         />
       )}

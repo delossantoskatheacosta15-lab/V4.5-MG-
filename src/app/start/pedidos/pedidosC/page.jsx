@@ -1116,7 +1116,7 @@ export const PedidosC = () => {
     try {
       setCargandoDesdeMultiplesFuentes(true);
 
-      const response = await fetch("/api/pedidos");
+      const response = await fetch(`/api/pedidos?pedidoId=${encodeURIComponent(String(pedidoId).trim())}`);
       if (!response.ok) throw new Error(`Error HTTP: ${response.status}`);
 
       const todosLosPedidos = await response.json();
@@ -1765,7 +1765,7 @@ export const PedidosC = () => {
             while (intento < maxIntentos && !pedidoEncontrado) {
               intento++;
               try {
-                const response = await fetch("/api/pedidos");
+                const response = await fetch(`/api/pedidos?pedidoId=${encodeURIComponent(pedidoId.trim())}`);
 
                 if (!response.ok) {
                   throw new Error(`Error HTTP: ${response.status}`);
@@ -3857,7 +3857,7 @@ export const PedidosC = () => {
       setGestiones([]);
       setDatosImpresion([]);
 
-      const response = await fetch("/api/pedidos");
+      const response = await fetch(`/api/pedidos?pedidoId=${encodeURIComponent(busqueda.trim())}`);
 
       if (!response.ok) {
         throw new Error(`Error HTTP: ${response.status}`);

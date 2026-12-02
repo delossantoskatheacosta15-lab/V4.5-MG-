@@ -99,7 +99,8 @@ export default function SeguimientoPedidos() {
   }, []);
 
   // 🔍 Buscar pedido
-  const buscarPedido = async () => {
+  // refrescar === true: ignora el caché (después de editar)
+  const buscarPedido = async (refrescar = false) => {
     if (!autorizado) {
       Swal.fire(
         "🚫 No autorizado",
@@ -118,7 +119,10 @@ export default function SeguimientoPedidos() {
     const pedidoMayus = pedido.trim().toUpperCase();
 
     try {
-      const res = await fetch(`${Conexion.url}/pedidos_gestion/listar/`);
+      const res = await fetch(
+        `/api/asignaciones?pedidoId=${encodeURIComponent(pedidoMayus)}` +
+          (refrescar === true ? "&refrescar=1" : "")
+      );
       const data = await res.json();
 
       const filtrado = data.filter(
@@ -192,12 +196,12 @@ export default function SeguimientoPedidos() {
 
     try {
       const [res1, res2] = await Promise.all([
-        fetch(`${Conexion.url}/pedidos_gestion/crear/`, {
+        fetch("/api/asignaciones", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(asignacionEmpacador),
         }),
-        fetch(`${Conexion.url}/pedidos_gestion/crear/`, {
+        fetch("/api/asignaciones", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(asignacionChequeador),
@@ -548,7 +552,7 @@ export default function SeguimientoPedidos() {
           empleados={empleados}
           onUpdated={() => {
             setAbrirModal(false);
-            buscarPedido();
+            buscarPedido(true);
           }}
           onClose={() => setAbrirModal(false)}
           autoOpen

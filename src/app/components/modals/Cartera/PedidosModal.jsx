@@ -106,7 +106,9 @@ export const PedidosModal = ({ open, onClose, pedidoId: initialPedidoId }) => {
       setErrorCarga(false);
 
       // 1. Obtener datos básicos del pedido desde la lista general
-      const responseLista = await fetch("/api/pedidos");
+      const responseLista = await fetch(
+        `/api/pedidos?pedidoId=${encodeURIComponent(String(pedidoId).trim())}`
+      );
       if (!responseLista.ok) throw new Error("Error al obtener pedidos");
 
       const todosLosPedidos = await responseLista.json();

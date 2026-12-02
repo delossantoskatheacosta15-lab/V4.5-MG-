@@ -144,10 +144,13 @@ function AsignacionPedidos() {
   }, {});
 
   // 🔹 Recarga de asignaciones
-  const fetchAsignaciones = async (signal) => {
+  const fetchAsignaciones = async (signal, refrescar = false) => {
     try {
       setCargando(true);
-      const res = await fetch("/api/asignaciones", { signal });
+      const res = await fetch(
+        refrescar === true ? "/api/asignaciones?refrescar=1" : "/api/asignaciones",
+        { signal }
+      );
       if (!res.ok) throw new Error("Error en respuesta del servidor");
 
       const data = await res.json();
@@ -614,7 +617,7 @@ function AsignacionPedidos() {
           empleados={empleados}
           onUpdated={async (pedidoActualizado) => {
             setAbrirModal(false);
-            await fetchAsignaciones();
+            await fetchAsignaciones(undefined, true);
 
             // 🧠 Aplica búsqueda automática del pedido actualizado
             if (pedidoActualizado?.PEDIDO) {
