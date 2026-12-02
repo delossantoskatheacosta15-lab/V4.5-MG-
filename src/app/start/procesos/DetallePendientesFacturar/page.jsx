@@ -344,7 +344,8 @@ const DetalleDigitadosPorFacturar = () => {
     const hoja = libro.addWorksheet("Digitados por facturar");
     const encabezados = [
       "Vendedor", "N° Pedido", "Fecha", "Código cliente", "Cliente",
-      "Ciudad", "Digitado", "Disponible", "Gestión cartera",
+      "Ciudad", "Digitado", "Disponible", "Recibido MG", "Entregado por",
+      "Estado WMS", "Entrega WMS", "Usuario picking", "Gestión cartera",
     ];
 
     hoja.addRow(["DETALLE DIGITADOS POR FACTURAR"]);
@@ -352,19 +353,24 @@ const DetalleDigitadosPorFacturar = () => {
     hoja.addRow(encabezados);
     pedidosFiltrados.forEach((fila) => {
       hoja.addRow([
-        fila.NOMVE ?? "", fila.NUMPED ?? "", fila.FECHA_PEDIDO ?? "",
+        fila.NOMVE ?? "", fila.NUMPED ?? "", formatearFechaHora(fila.FECHA_PEDIDO),
         fila.CODCLIENTE ?? "", fila.NOMCLIENTE ?? "", fila.CIUDAD ?? "",
         Math.round(Number(fila.TOTAL_PEDIDO) || 0), Math.round(Number(fila.TOTAL_DISPONIBLE) || 0),
+        formatearFechaHora(fila.FECHA_RECIBIDO_MG), fila.ENTREGADO_POR ?? "",
+        fila.ESTADO_WMS ?? "", formatearFechaHora(fila.FECHA_ENTREGA_WMS),
+        fila.USUARIO_PICKING ?? "",
         fila.DETALLE_GESTION ?? "",
       ]);
     });
 
     hoja.columns = [
       { width: 28 }, { width: 18 }, { width: 22 }, { width: 18 },
-      { width: 40 }, { width: 20 }, { width: 16 }, { width: 16 }, { width: 35 },
+      { width: 40 }, { width: 20 }, { width: 16 }, { width: 16 },
+      { width: 18 }, { width: 30 }, { width: 14 }, { width: 18 }, { width: 22 },
+      { width: 35 },
     ];
     hoja.views = [{ state: "frozen", ySplit: 2 }];
-    hoja.autoFilter = { from: "A2", to: "I2" };
+    hoja.autoFilter = { from: { row: 2, column: 1 }, to: { row: 2, column: encabezados.length } };
     hoja.eachRow((fila) => {
       for (let indiceColumna = 1; indiceColumna <= encabezados.length; indiceColumna += 1) {
         const celda = fila.getCell(indiceColumna);
