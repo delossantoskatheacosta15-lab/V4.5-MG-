@@ -40,3 +40,6 @@ next-env.d.ts
 # entorno y respaldos
 .env
 *.respaldo
+
+# resultados de las pruebas de pantallas
+/pruebas/resultados/
