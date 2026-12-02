@@ -13,7 +13,11 @@ const generarFacturaDIAN = async (
   abrirEnEstaPestana = false,
 ) => {
   const pdf = new jsPDF("portrait", "pt", "letter");
-  pdf.setFont("Sora");
+  // Helvetica: fuente estándar de PDF (normal y negrita, con tildes y ñ).
+  // No usar "Sora": es una fuente variable que jsPDF incrusta mal y el PDF
+  // se ve dañado; además no existe en negrita.
+  const FUENTE = "helvetica";
+  pdf.setFont(FUENTE, "normal");
 
   // Generar código de barras - MODIFICADO
   const generarCodigoBarras = () => {
@@ -103,30 +107,31 @@ const generarFacturaDIAN = async (
   const height = width * ratio;
 
   async function encabezado() {
-    pdf.addImage("/logo3_factura.png", "PNG", 10, 20, width, height);
+    pdf.addImage("/logo3_factura.png", "PNG", 20, 22, 118, 118 * ratio);
 
     pdf.setFontSize(9);
-    pdf.setFont("Sora", "bold");
+    pdf.setFont(FUENTE, "bold");
     pdf.text("MIGUEL GOMEZ Y CIA S.A.S", 150, 30);
-    pdf.setFont("Sora", "normal");
+    pdf.setFont(FUENTE, "normal");
+    pdf.setFontSize(8);
     pdf.text(`NIT: ${fac.NIT_EMISOR || "890900137"}-1`, 150, 40);
-    pdf.text("Tel (4)6043380 - 3203509705", 150, 60);
-    pdf.text("Calle 100 sur No. 45-345", 150, 68);
-    pdf.text("Parque logistico Quality Center", 150, 76);
-    pdf.text("La Estrella, Antioquia", 150, 84);
-    pdf.text("www.miguelgomez.com.co", 150, 100);
+    pdf.text("Tel (4)6043380 - 3203509705", 150, 55);
+    pdf.text("Calle 100 sur No. 45-345", 150, 64);
+    pdf.text("Parque logístico Quality Center", 150, 73);
+    pdf.text("La Estrella, Antioquia", 150, 82);
+    pdf.text("www.miguelgomez.com.co", 150, 98);
 
-    pdf.setFontSize(7);
-    pdf.text("IVA régimen común No. 11-00-05", 300, 30);
-    pdf.text("No somos grandes contribuyentes", 300, 37);
-    pdf.setFont("Sora", "bold");
-    pdf.text("Somos autorretenedores del impuesto sobre la renta", 300, 45);
-    pdf.setFont("Sora", "normal");
-    pdf.text("Resolucion 010997 de 17/12/2013", 300, 53);
-    pdf.text("No somos retenedores del impuesto sobre las ventas", 300, 61);
+    pdf.setFontSize(6.8);
+    pdf.text("IVA régimen común No. 11-00-05", 300, 28);
+    pdf.text("No somos grandes contribuyentes", 300, 36);
+    pdf.setFont(FUENTE, "bold");
+    pdf.text("Somos autorretenedores del impuesto sobre la renta", 300, 44);
+    pdf.setFont(FUENTE, "normal");
+    pdf.text("Resolución 010997 de 17/12/2013", 300, 52);
+    pdf.text("No somos retenedores del impuesto sobre las ventas", 300, 60);
 
-    pdf.text("Documento Oficial de Autorizacion Numeracion de", 300, 75);
-    pdf.text(`Facturacion Electronica No. ${fac.RESOLUCION || ""} `, 300, 83);
+    pdf.text("Documento Oficial de Autorización Numeración de", 300, 72);
+    pdf.text(`Facturación Electrónica No. ${fac.RESOLUCION || ""}`, 300, 80);
     pdf.text(
       `de ${
         fac.FECHA_RESOLUCION
@@ -134,10 +139,10 @@ const generarFacturaDIAN = async (
           : ""
       }`,
       300,
-      91,
+      88,
     );
 
-    pdf.text("autoriza del No.FE36001 al FE440000", 300, 98);
+    pdf.text("autoriza del No. FE36001 al FE440000", 300, 96);
     pdf.text("vigencia 12 meses", 300, 104);
 
     // CÓDIGO QR DIAN
@@ -172,16 +177,12 @@ const generarFacturaDIAN = async (
   await encabezado();
 
   // Factura electronica
-  pdf.setFont("Sora", "bold");
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(12);
-  const tituloTexto = "FACTURA ELECTRONICA DE VENTA ";
-  const fontSize = pdf.internal.getFontSize();
-  const tituloWidth = pdf.getStringUnitWidth(tituloTexto) * fontSize;
-  pdf.text(tituloTexto, 295, 135);
-
-  pdf.setFont("Sora", "bold");
-  pdf.setFontSize(12);
-  pdf.text(`No. ${fac.FACTURA}`, 300 + tituloWidth, 135);
+  pdf.text(`FACTURA ELECTRÓNICA DE VENTA  No. ${fac.FACTURA}`, 590, 134, {
+    align: "right",
+  });
+  pdf.setFont(FUENTE, "normal");
 
   // Info cliente
   function infoCliente() {
@@ -196,23 +197,22 @@ const generarFacturaDIAN = async (
     pdf.line(20, 210, 590, 210);
     pdf.line(590, 140, 590, 210);
 
-    pdf.text("Cliente:", 25, 150);
-    pdf.text(fac.NOMBRE || "N/D", 55, 150);
-
-    pdf.text("Razón Social:", 25, 160);
-    pdf.text(fac.ALIAS || "N/D", 75, 160);
-
-    pdf.text("Nit / Cédula:", 25, 170);
-    pdf.text(fac.NIT_RECEPTOR || "N/D", 70, 170);
-
-    pdf.text("Telefono:", 25, 180);
-    pdf.text(fac.TEL1 || "N/D", 60, 180);
-
-    pdf.text("Direccion:", 25, 190);
-    pdf.text(fac.DIR_EMBAR || fac.DIR_FAC || "N/D", 62, 190);
-
-    pdf.text("Municipio:", 25, 200);
-    pdf.text(fac.CIUDEPT, 65, 200);
+    const filasCliente = [
+      ["Cliente:", fac.NOMBRE],
+      ["Razón Social:", fac.ALIAS],
+      ["Nit / Cédula:", fac.NIT_RECEPTOR],
+      ["Teléfono:", fac.TEL1],
+      ["Dirección:", fac.DIR_EMBAR || fac.DIR_FAC],
+      ["Municipio:", fac.CIUDEPT],
+    ];
+    filasCliente.forEach(([etiqueta, valor], i) => {
+      const y = 151 + i * 10;
+      pdf.setFont(FUENTE, "bold");
+      pdf.text(etiqueta, 25, y);
+      pdf.setFont(FUENTE, "normal");
+      const texto = pdf.splitTextToSize(String(valor || "N/D"), 270)[0];
+      pdf.text(texto, 85, y);
+    });
   }
 
   infoCliente();
@@ -234,36 +234,33 @@ const generarFacturaDIAN = async (
       fechaVencimiento = format(fechaExp, "dd-MM-yyyy");
     }
 
-    pdf.setFont("Sora", "normal");
-    pdf.text("Fecha de Expedición:", 365, 150);
-    pdf.text("Fecha Vencimiento:", 480, 150);
-    pdf.text("Vendedor:", 365, 165);
-    pdf.text("Plazo en días:", 515, 165);
-    pdf.text("Facturación:", 365, 180);
-    pdf.text("Forma Pago:", 480, 180);
-    pdf.text("Pedido:", 365, 195);
+    // Cada valor va justo después de su etiqueta (según el ancho real del texto)
+    // y se reduce de tamaño si no cabe antes del límite indicado.
+    const campo = (etiqueta, valor, x, y, limiteX) => {
+      pdf.setFont(FUENTE, "normal");
+      pdf.setFontSize(7);
+      pdf.text(etiqueta, x, y);
+      const xValor = x + pdf.getTextWidth(etiqueta) + 4;
+      pdf.setFont(FUENTE, "bold");
+      pdf.setFontSize(8);
+      const texto = String(valor ?? "");
+      const disponible = limiteX - xValor;
+      const ancho = pdf.getTextWidth(texto);
+      if (ancho > disponible && disponible > 0) {
+        pdf.setFontSize(Math.max(5.5, (disponible / ancho) * 8));
+      }
+      pdf.text(texto, xValor, y);
+      pdf.setFontSize(8);
+    };
 
-    pdf.setFontSize(8);
-    pdf.setFont("Sora", "bold");
-    pdf.text(fechaExpedicion, 432, 150);
-    pdf.text(fechaVencimiento, 540, 150);
-    const vendedor = `${fac.VENDEDOR || ""} - ${fac.NOM_VEN || "N/D"}`;
-    const anchoVendedor = pdf.getTextWidth(vendedor);
-    if (anchoVendedor > 116) {
-      pdf.setFontSize(Math.max(6, (116 / anchoVendedor) * 8));
-    }
-    pdf.text(vendedor, 398, 165);
-    pdf.setFontSize(8);
-    pdf.text(String(fac.DIAS_NETO || "0"), 560, 165);
-    const digitadoPor = fac.CreatedBy || "N/D";
-    const anchoDigitado = pdf.getTextWidth(digitadoPor);
-    if (anchoDigitado > 65) {
-      pdf.setFontSize(Math.max(6, (65 / anchoDigitado) * 8));
-    }
-    pdf.text(digitadoPor, 410, 180);
-    pdf.setFontSize(8);
-    pdf.text(fac.FORMA_PAGO || "", 525, 180);
-    pdf.text(fac.PEDIDO || "N/D", 390, 195);
+    campo("Fecha de Expedición:", fechaExpedicion, 365, 150, 474);
+    campo("Fecha Vencimiento:", fechaVencimiento, 478, 150, 588);
+    campo("Vendedor:", `${fac.VENDEDOR || ""} - ${fac.NOM_VEN || "N/D"}`, 365, 165, 518);
+    campo("Plazo en días:", String(fac.DIAS_NETO || "0"), 522, 165, 585);
+    campo("Facturación:", fac.CreatedBy || "N/D", 365, 180, 474);
+    campo("Forma Pago:", fac.FORMA_PAGO || "", 478, 180, 588);
+    campo("Pedido:", fac.PEDIDO || "N/D", 365, 195, 588);
+    pdf.setFont(FUENTE, "normal");
 
     pdf.line(365, 155, 580, 155);
     pdf.line(365, 170, 580, 170);
@@ -285,44 +282,19 @@ const generarFacturaDIAN = async (
 
   function dibujarEncabezadosTabla(startY) {
     pdf.setFontSize(7);
-    pdf.setFont("Sora", "bold");
+    pdf.setFont(FUENTE, "bold");
 
     const alturaFondo = 14;
 
-    const margenHorizontal = 1;
-    const margenVertical = 1;
-    const fondoX = 20 + margenHorizontal;
-    const fondoY = startY + margenVertical;
-    const fondoAncho = 570 - margenHorizontal * 2;
-    const fondoAlto = alturaFondo - margenVertical * 2;
-
-    pdf.setFillColor(255, 255, 255);
-    pdf.rect(20, startY, 570, alturaFondo, "F");
-
+    // Fondo gris con un solo borde y separadores de columna
     pdf.setFillColor(225, 225, 225);
-    pdf.rect(fondoX, fondoY, fondoAncho, fondoAlto, "F");
-    pdf.setDrawColor(0, 0, 0);
-    pdf.setLineWidth(0.5);
-
-    const lineasVerticales = [
-      fondoX,
-      75,
-      120,
-      160,
-      350,
-      390,
-      435,
-      510,
-      fondoX + fondoAncho,
-    ];
-
-    lineasVerticales.forEach((x) => {
-      pdf.line(x, fondoY, x, fondoY + fondoAlto);
-    });
     pdf.setDrawColor(0, 0, 0);
     pdf.setLineWidth(0.75);
-    pdf.rect(20, startY, 570, alturaFondo);
-    pdf.line(20, startY + alturaFondo, 590, startY + alturaFondo);
+    pdf.rect(20, startY, 570, alturaFondo, "FD");
+    pdf.setLineWidth(0.5);
+    [75, 120, 160, 350, 390, 435, 510].forEach((x) => {
+      pdf.line(x, startY, x, startY + alturaFondo);
+    });
     pdf.setTextColor(0, 0, 0);
 
     columnas.forEach((col) => {
@@ -334,7 +306,7 @@ const generarFacturaDIAN = async (
       } else if (col.nombre === "VALOR TOTAL") {
         textoMostrar = "V. TOTAL";
       } else if (col.nombre === "DESCRIPCIÓN") {
-        textoMostrar = "DESCRIPCION.";
+        textoMostrar = "DESCRIPCIÓN";
       }
 
       if (col.alineacion === "right") {
@@ -349,20 +321,20 @@ const generarFacturaDIAN = async (
       }
     });
 
-    pdf.setFont("Sora", "normal");
-    return startY + alturaFondo + 2;
+    pdf.setFont(FUENTE, "normal");
+    return startY + alturaFondo;
   }
 
   const startYTabla = dibujarEncabezadosTabla(220);
 
   const formatearCantidad = (valor) => {
     const num = parseFloat(valor) || 0;
-    return num.toFixed(2);
+    return num.toLocaleString("es-CO", { maximumFractionDigits: 2 });
   };
 
   const formatearDecimal = (valor) => {
     const num = parseFloat(valor) || 0;
-    return num.toFixed(1);
+    return num.toLocaleString("es-CO", { maximumFractionDigits: 1 });
   };
 
   const formatearValor = (valor) => {
@@ -384,7 +356,17 @@ const generarFacturaDIAN = async (
 
   // 1. Configuración de alturas
   const ALTURA_MAXIMA_TABLA = 100; // Altura máxima deseada para la tabla (en puntos)
-  const ALTURA_MINIMA_POR_FILA = 12; // Altura mínima por fila
+  const ALTURA_MINIMA_POR_FILA = 13; // Altura mínima por fila
+  const INTERLINEA_DESC = 8.5; // Distancia entre líneas de la descripción
+
+  // Alto de una fila según cuántas líneas ocupa la descripción
+  const altoFila = (numLineas) =>
+    Math.max(ALTURA_MINIMA_POR_FILA, numLineas * INTERLINEA_DESC + 4.5);
+  // Línea base de la primera línea de descripción (bloque centrado en la fila)
+  const baseDescripcion = (topeFila, alto, numLineas) =>
+    topeFila + (alto - numLineas * INTERLINEA_DESC) / 2 + 6.3;
+  // Línea base de las demás columnas (centradas en la fila)
+  const baseColumna = (topeFila, alto) => topeFila + alto / 2 + 2.5;
 
   // 2. Función para calcular altura total de productos
   const calcularAlturaTotalProductos = (productos, pdf, anchoDisponible) => {
@@ -404,16 +386,13 @@ const generarFacturaDIAN = async (
 
       try {
         lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
-        alturaFila = Math.max(
-          ALTURA_MINIMA_POR_FILA,
-          lineasDescripcion.length * 9,
-        );
+        alturaFila = altoFila(lineasDescripcion.length);
       } catch (error) {
         // Si hay error, usar altura mínima
         alturaFila = ALTURA_MINIMA_POR_FILA;
       }
 
-      alturaTotal += alturaFila + 2; // +2 por espacio entre filas
+      alturaTotal += alturaFila;
     });
 
     return alturaTotal;
@@ -447,7 +426,7 @@ const generarFacturaDIAN = async (
   }
 
   let currentY = startYTabla;
-  pdf.setFont("Sora", "normal");
+  pdf.setFont(FUENTE, "normal");
   pdf.setFontSize(7);
 
   // Variables para calcular totales
@@ -468,7 +447,7 @@ const generarFacturaDIAN = async (
     pdf.setLineWidth(0.75);
     pdf.rect(20, contenedorY, 570, alturaContenedor);
 
-    let yPosInterna = contenedorY + 5; // Margen interno
+    let yPosInterna = contenedorY; // Las filas empiezan justo bajo el encabezado
 
     // Renderizar productos dentro del contenedor
     productos.forEach((producto) => {
@@ -488,7 +467,7 @@ const generarFacturaDIAN = async (
 
       const ivaValor = formatearDecimal(producto.ART_IMP_POR || "0");
 
-      let descuentoValor = "0.0";
+      let descuentoValor = "0";
       if (
         producto.DESC_TOT_LINEA !== undefined &&
         producto.DESC_TOT_LINEA !== null &&
@@ -520,10 +499,7 @@ const generarFacturaDIAN = async (
 
       try {
         lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
-        alturaFila = Math.max(
-          ALTURA_MINIMA_POR_FILA,
-          lineasDescripcion.length * 9,
-        );
+        alturaFila = altoFila(lineasDescripcion.length);
       } catch (error) {
         alturaFila = ALTURA_MINIMA_POR_FILA;
       }
@@ -550,10 +526,15 @@ const generarFacturaDIAN = async (
             // Descripción multilínea
             lineasDescripcion.forEach((linea, i) => {
               const xPos = Math.min(col.posX + 2, columnaIva.posX - 5);
-              pdf.text(linea, xPos, yPosInterna + 5 + i * 9);
+              pdf.text(
+                linea,
+                xPos,
+                baseDescripcion(yPosInterna, alturaFila, lineasDescripcion.length) +
+                  i * INTERLINEA_DESC,
+              );
             });
           } else {
-            const textY = yPosInterna + alturaFila / 2 + 2;
+            const textY = baseColumna(yPosInterna, alturaFila);
 
             if (col.alineacion === "right") {
               const textoStr = texto.toString();
@@ -574,13 +555,8 @@ const generarFacturaDIAN = async (
         // Actualizar posición interna
         pdf.setDrawColor(0, 0, 0);
         pdf.setLineWidth(0.4);
-        pdf.line(
-          20,
-          yPosInterna + alturaFila + 1,
-          590,
-          yPosInterna + alturaFila + 1,
-        );
-        yPosInterna += alturaFila + 2;
+        pdf.line(20, yPosInterna + alturaFila, 590, yPosInterna + alturaFila);
+        yPosInterna += alturaFila;
 
         // Actualizar totales
         sumaValorTotal += parseFloat(producto.PRECIO_TOTAL) || 0;
@@ -599,7 +575,7 @@ const generarFacturaDIAN = async (
         currentY = 50;
         currentY = dibujarEncabezadosTabla(currentY);
         pdf.setFontSize(7);
-        pdf.setFont("Sora", "normal"); // <--- Restaurar normal
+        pdf.setFont(FUENTE, "normal"); // <--- Restaurar normal
       }
 
       const referencia = producto.ARTICULO || "";
@@ -619,7 +595,7 @@ const generarFacturaDIAN = async (
 
       const ivaValor = formatearDecimal(producto.ART_IMP_POR || "0");
 
-      let descuentoValor = "0.0";
+      let descuentoValor = "0";
       if (
         producto.DESC_TOT_LINEA !== undefined &&
         producto.DESC_TOT_LINEA !== null &&
@@ -649,11 +625,11 @@ const generarFacturaDIAN = async (
       sumaDescuentoLinea += parseFloat(producto.DESC_TOT_LINEA) || 0;
 
       let lineasDescripcion = [descripcion];
-      let alturaFila = 10;
+      let alturaFila = ALTURA_MINIMA_POR_FILA;
 
       try {
         lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
-        alturaFila = Math.max(12, lineasDescripcion.length * 9);
+        alturaFila = altoFila(lineasDescripcion.length);
       } catch (error) {
         if (descripcion.length > 50) {
           lineasDescripcion = [descripcion.substring(0, 47) + "..."];
@@ -680,10 +656,15 @@ const generarFacturaDIAN = async (
         if (colIndex === 3) {
           lineasDescripcion.forEach((linea, i) => {
             const xPos = Math.min(col.posX + 2, columnaIva.posX - 5);
-            pdf.text(linea, xPos, currentY + 5 + i * 9);
+            pdf.text(
+              linea,
+              xPos,
+              baseDescripcion(currentY, alturaFila, lineasDescripcion.length) +
+                i * INTERLINEA_DESC,
+            );
           });
         } else {
-          const textY = currentY + alturaFila / 2 + 2;
+          const textY = baseColumna(currentY, alturaFila);
 
           if (col.alineacion === "right") {
             const textoStr = texto.toString();
@@ -703,16 +684,12 @@ const generarFacturaDIAN = async (
 
       pdf.setDrawColor(0, 0, 0);
       pdf.setLineWidth(0.4);
-      pdf.line(20, currentY + alturaFila + 1, 590, currentY + alturaFila + 1);
-      currentY += alturaFila + 2;
+      pdf.line(20, currentY + alturaFila, 590, currentY + alturaFila);
+      currentY += alturaFila;
       contadorArticulos++;
     });
   }
 
-  // Verificar cálculos
-  console.log("Suma VALOR TOTAL de productos:", sumaValorTotal);
-  console.log("TOTAL_MERCADERIA de la API:", subtotal);
-  console.log("Diferencia:", Math.abs(sumaValorTotal - subtotal));
 
   // ==============================================
   // LÓGICA MODIFICADA: VERIFICACIÓN POR SECCIÓN
@@ -759,30 +736,40 @@ const generarFacturaDIAN = async (
   );
   pdf.line(445, startYFirmasFijo + 55, 590, startYFirmasFijo + 55);
 
-  // Texto del recuadro de firmas
+  // Texto del recuadro de firmas (ajustado al ancho de cada casilla)
+  pdf.setFont(FUENTE, "normal");
   pdf.setFontSize(7);
   pdf.text(
-    "Acepto la presente factura y declaro haber recibido real y materialmente los",
+    pdf.splitTextToSize(
+      "Acepto la presente factura y declaro haber recibido real y materialmente los artículos arriba descritos.",
+      188,
+    ),
     25,
     startYFirmasFijo + 10,
+    { lineHeightFactor: 1.3 },
   );
-  pdf.text("articulos arriba descritos", 25, startYFirmasFijo + 20);
   pdf.text("Cliente", 25, startYFirmasFijo + 40);
 
   pdf.setFontSize(8);
   pdf.text("Firma y sello", 25, startYFirmasFijo + 65);
   pdf.text("Firma Emisor", 225, startYFirmasFijo + 65);
-  pdf.text("Descuente el 0%", 355, startYFirmasFijo + 15);
-  pdf.text("cancelado antes de 10", 355, startYFirmasFijo + 24);
-  pdf.text("días, fecha factura sobre el", 355, startYFirmasFijo + 33);
-  pdf.text("valor antes del IVA", 355, startYFirmasFijo + 42);
+  pdf.setFontSize(7.5);
+  pdf.text(
+    pdf.splitTextToSize(
+      "Descuente el 0% cancelado antes de 10 días, fecha factura sobre el valor antes del IVA.",
+      86,
+    ),
+    355,
+    startYFirmasFijo + 14,
+    { lineHeightFactor: 1.35 },
+  );
 
   // Mostrar los totales usando valores de la API descuento real
   pdf.setFontSize(7.5);
   pdf.text("Subtotal:", 450, startYFirmasFijo + 11);
   pdf.text(
     `${formatearNumeroColombiano(subtotal)}`,
-    580,
+    585,
     startYFirmasFijo + 11,
     {
       align: "right",
@@ -790,127 +777,92 @@ const generarFacturaDIAN = async (
   );
 
   pdf.text("Descuento:", 450, startYFirmasFijo + 21);
-  pdf.text(`0`, 580, startYFirmasFijo + 21, {
+  pdf.text(`0`, 585, startYFirmasFijo + 21, {
     align: "right",
   });
 
   pdf.text("Neto:", 450, startYFirmasFijo + 31);
-  pdf.text(`${formatearNumeroColombiano(neto)}`, 580, startYFirmasFijo + 31, {
+  pdf.text(`${formatearNumeroColombiano(neto)}`, 585, startYFirmasFijo + 31, {
     align: "right",
   });
 
   pdf.text("IVA:", 450, startYFirmasFijo + 41);
-  pdf.text(`${formatearNumeroColombiano(iva)}`, 580, startYFirmasFijo + 41, {
+  pdf.text(`${formatearNumeroColombiano(iva)}`, 585, startYFirmasFijo + 41, {
     align: "right",
   });
 
   pdf.setFontSize(6.5);
-  pdf.text("Impuesto al consumo:", 450, startYFirmasFijo + 50);
-  pdf.text(`0`, 580, startYFirmasFijo + 50, {
+  pdf.text("Imp. al consumo:", 450, startYFirmasFijo + 50);
+  pdf.text(`0`, 585, startYFirmasFijo + 50, {
     align: "right",
   });
 
-  pdf.setFontSize(9);
   pdf.setFillColor(225, 225, 225);
-  pdf.rect(446, startYFirmasFijo + 55, 144, 14, "F");
-  pdf.text("Valor Total:", 450, startYFirmasFijo + 65);
-  pdf.text(`${formatearNumeroColombiano(total)}`, 580, startYFirmasFijo + 65, {
+  pdf.setLineWidth(0.75);
+  pdf.rect(445, startYFirmasFijo + 55, 145, 15, "FD");
+  pdf.setFont(FUENTE, "bold");
+  pdf.setFontSize(9);
+  pdf.text("Valor Total:", 450, startYFirmasFijo + 65.5);
+  pdf.text(`${formatearNumeroColombiano(total)}`, 585, startYFirmasFijo + 65.5, {
     align: "right",
   });
+  pdf.setFont(FUENTE, "normal");
 
   // Actualizar posición después de firmas
   posicionActual = startYFirmasFijo + alturaFirmas + 10;
 
-  // 2. SECCIÓN DE OBSERVACIONES (altura: ~60pt)
-  verificarEspacio(75);
+  // 2. SECCIÓN DE OBSERVACIONES (texto ajustado dentro del recuadro)
+  pdf.setFont(FUENTE, "normal");
+  const observacionesIzq = [
+    "*No practicar retención en la Fuente, Somos Autorretenedores",
+    "*No se admiten reclamos después de 3 días de recibida la mercancía",
+    "*La presente Factura de venta es un título valor (Ley 1231 de Jul 17/2008)",
+    "*Los intereses moratorios serán a la tasa máxima certificada por la SUPERBANCARIA",
+  ];
+  const observacionesDer = [
+    "*Autorizo expresamente para que la información suministrada sea consultada o verificada con terceras personas, bancos o bases de datos. También autorizo que por incumplimiento de la(s) obligación(es) sea reportado a FENALCO, Data Crédito o cualquier otro banco de datos.",
+    "*El cliente acepta expresamente que las personas que firman la presente factura tienen autorización y la facultad para ello y por lo tanto son en este acto representantes del cliente, el cual se hace directamente responsable de la cancelación de la presente factura como lo dispone el Art. 640 del Código de Comercio.",
+  ];
+  pdf.setFontSize(6.8);
+  const lineasIzq = observacionesIzq.flatMap((t) => pdf.splitTextToSize(t, 272));
+  pdf.setFontSize(6.2);
+  const lineasDer = observacionesDer.flatMap((t) => pdf.splitTextToSize(t, 272));
+  const interlineado = 8;
+  const alturaObservaciones =
+    Math.max(lineasIzq.length + 1, lineasDer.length) * interlineado + 10;
+
+  verificarEspacio(alturaObservaciones + 10);
   const startYObservacionesFijo = posicionActual;
-  const alturaObservaciones = 60;
 
-  // SECCIÓN DE OBSERVACIONES
-  pdf.line(
-    20,
-    startYObservacionesFijo,
-    20,
-    startYObservacionesFijo + alturaObservaciones,
-  );
-  pdf.line(
-    305,
-    startYObservacionesFijo,
-    305,
-    startYObservacionesFijo + alturaObservaciones,
-  );
-  pdf.line(
-    20,
-    startYObservacionesFijo + alturaObservaciones,
-    590,
-    startYObservacionesFijo + alturaObservaciones,
-  );
-  pdf.line(
-    590,
-    startYObservacionesFijo,
-    590,
-    startYObservacionesFijo + alturaObservaciones,
-  );
+  pdf.setDrawColor(0, 0, 0);
+  pdf.setLineWidth(0.75);
+  pdf.rect(20, startYObservacionesFijo, 570, alturaObservaciones);
+  pdf.line(305, startYObservacionesFijo, 305, startYObservacionesFijo + alturaObservaciones);
 
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(7);
   pdf.text("Observaciones:", 25, startYObservacionesFijo + 10);
-
-  pdf.setFontSize(8);
-  pdf.text(
-    "*No practicar retencion en la Fuente, Somos Autoretenedores",
-    20,
-    startYObservacionesFijo + 17,
-  );
-  pdf.text(
-    "*No se admiten reclamos despues de 3 días de recibida la mercancía",
-    20,
-    startYObservacionesFijo + 27,
-  );
-  pdf.text(
-    "*La presente Factura de venta es un titulo valor (Ley 1231 de Jul 17/2008)",
-    20,
-    startYObservacionesFijo + 37,
-  );
-  pdf.text(
-    "*Los intereses moratorios serán a la tasa máxima certificada por la SUPERBANCARIA",
-    20,
-    startYObservacionesFijo + 47,
-  );
-
-  pdf.setFontSize(6.5);
-  pdf.text(
-    "*Autorizo expresamente para que la informacion suministrada, sea consultada o verificada con terceras personas,",
-    305,
-    startYObservacionesFijo + 10,
-  );
-  pdf.text(
-    "bancos o bases de datos. Tambien autorizo por incumplimiento de la(s) obligación(es) sea reportado a FENALCO,",
-    305,
-    startYObservacionesFijo + 19,
-  );
-  pdf.text(
-    "Data Crédito o cualquier otro banco de datos.",
-    305,
-    startYObservacionesFijo + 28,
-  );
-  pdf.text(
-    "*El cliente acepta expresamente que las personas que firman la presente factura tienen autorizacion y la faculta",
-    305,
-    startYObservacionesFijo + 37,
-  );
-  pdf.text(
-    "para ello y por lo tanto son en este acto representantes del cliente, el cual se hace directamente responsable de la",
-    305,
-    startYObservacionesFijo + 46,
-  );
-  pdf.text(
-    "cancelacion de la cancelacion de la presente factura como lo dispone el Art. 640 del Codigo de Comercio.",
-    305,
-    startYObservacionesFijo + 55,
-  );
+  pdf.setFont(FUENTE, "normal");
+  pdf.setFontSize(6.8);
+  lineasIzq.forEach((linea, i) => {
+    pdf.text(linea, 25, startYObservacionesFijo + 10 + (i + 1) * interlineado);
+  });
+  pdf.setFontSize(6.2);
+  lineasDer.forEach((linea, i) => {
+    pdf.text(linea, 311, startYObservacionesFijo + 10 + i * interlineado);
+  });
 
   // Actualizar posición después de observaciones
   posicionActual = startYObservacionesFijo + alturaObservaciones + 10;
+
+  // Línea punteada de corte (antes se dibujaban 190 guiones de texto)
+  function dibujarLineaPunteada(yPosition) {
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.5);
+    pdf.setLineDashPattern([3, 2], 0);
+    pdf.line(20, yPosition, 590, yPosition);
+    pdf.setLineDashPattern([], 0);
+  }
 
   // 3. SECCIÓN SELLOSAT (altura variable)
   // Calcular altura aproximada del SELLOSAT
@@ -929,8 +881,8 @@ const generarFacturaDIAN = async (
     const startY = posicionActual;
     let currentYPosition = startY;
 
-    pdf.setFontSize(7);
-    pdf.setFont("Sora", "normal");
+    pdf.setFontSize(6.5);
+    pdf.setFont(FUENTE, "normal");
 
     try {
       // 1. Procesar el SELLOSAT para formato horizontal
@@ -941,9 +893,9 @@ const generarFacturaDIAN = async (
         .trim();
 
       // 2. Dividir en líneas que quepan en el ancho de página
-      const anchoMaximo = 585;
+      const anchoMaximo = 570;
       const margenIzquierdo = 20;
-      const alturaLinea = 10;
+      const alturaLinea = 8;
       const espacioEntreLineas = 1;
 
       // Usar splitTextToSize de jsPDF para dividir automáticamente
@@ -968,14 +920,7 @@ const generarFacturaDIAN = async (
       const nuevaLineaGuionesY = currentYPosition + 5;
 
       function agregarLineaHorizontalGuionesConFor(yPosition) {
-        pdf.setFontSize(8);
-        const xInicial = 20;
-        const cantidadGuiones = 190;
-        const espaciado = 3;
-
-        for (let i = 0; i < cantidadGuiones; i++) {
-          pdf.text("-", xInicial + i * espaciado, yPosition);
-        }
+        dibujarLineaPunteada(yPosition);
       }
 
       agregarLineaHorizontalGuionesConFor(nuevaLineaGuionesY);
@@ -988,13 +933,7 @@ const generarFacturaDIAN = async (
   } else {
     // Si no hay SELLOSAT, solo línea de guiones
     function agregarLineaHorizontalGuionesConFor(yPosition) {
-      pdf.setFontSize(8);
-      const xInicial = 20;
-      const cantidadGuiones = 190;
-      const espaciado = 3;
-      for (let i = 0; i < cantidadGuiones; i++) {
-        pdf.text("-", xInicial + i * espaciado, yPosition);
-      }
+      dibujarLineaPunteada(yPosition);
     }
 
     agregarLineaHorizontalGuionesConFor(posicionActual);
@@ -1007,7 +946,7 @@ const generarFacturaDIAN = async (
   if (barcodeDataURL) {
     const barcodeWidth = 315;
     const barcodeHeight = 40;
-    const barcodeX = (590 - barcodeWidth) / 2;
+    const barcodeX = 305 - barcodeWidth / 2;
     const barcodeY = posicionActual;
 
     // Agregar código de barras
@@ -1023,11 +962,11 @@ const generarFacturaDIAN = async (
     // Texto del proveedor tecnológico a la derecha del código de barras
     const textoProveedor1 = "Proveedor Tecnológico: SOFTLAND -";
     const textoProveedor2 = " NIT: 8000909634";
-    const textoX = barcodeX + barcodeWidth + 30;
+    const textoX = barcodeX + barcodeWidth + 14;
     const textoY = barcodeY + barcodeHeight / 2 + 3;
 
     pdf.setFontSize(6.5);
-    pdf.setFont("Sora", "normal");
+    pdf.setFont(FUENTE, "normal");
     pdf.setTextColor(0, 0, 0);
     pdf.text(textoProveedor1, textoX, textoY);
     pdf.text(textoProveedor2, textoX, textoY + 7);
@@ -1042,29 +981,32 @@ const generarFacturaDIAN = async (
 
     // Texto del código de barras debajo (centrado)
     pdf.setFontSize(7);
-    pdf.setFont("Sora", "bold");
+    pdf.setFont(FUENTE, "bold");
     const barcodeText = `${textoCodigoBarras}`;
     const barcodeTextY = barcodeY + barcodeHeight + 8;
-    const barcodeTextWidth = pdf.getStringUnitWidth(barcodeText) * 7;
-    const barcodeTextX = barcodeX + (barcodeWidth - barcodeTextWidth) / 2;
-    pdf.text(barcodeText, barcodeTextX, barcodeTextY);
+    pdf.text(barcodeText, 305, barcodeTextY, { align: "center" });
+    pdf.setFont(FUENTE, "normal");
 
     // Actualizar posición
-    posicionActual = barcodeY + barcodeHeight + 30;
+    posicionActual = barcodeY + barcodeHeight + 14;
   }
 
   // 5. BLOQUE DE PAGO: la identidad del cliente ya aparece en el encabezado.
-  verificarEspacio(170);
+  const panelAlto = 124;
+  // El bloque de pago puede llegar hasta el pie de página (límite 770)
+  if (posicionActual + 22 + panelAlto > 770) {
+    pdf.addPage();
+    posicionActual = 40;
+  }
   const tablasInferioresY = posicionActual;
   const seccionX = 20;
   const seccionAncho = 570;
   const panelY = tablasInferioresY + 22;
   const panelAncho = 278;
-  const panelAlto = 139;
   const panelEfectivoX = 20;
   const panelChequeX = 312;
 
-  pdf.setFont("Sora", "bold");
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(8);
   pdf.setTextColor(25, 35, 50);
   pdf.text("INFORMACIÓN PARA EL PAGO", seccionX, tablasInferioresY + 10);
@@ -1084,7 +1026,7 @@ const generarFacturaDIAN = async (
     pdf.rect(x, panelY, panelAncho, panelAlto, "FD");
     pdf.setFillColor(238, 241, 245);
     pdf.rect(x, panelY, panelAncho, 15, "F");
-    pdf.setFont("Sora", "bold");
+    pdf.setFont(FUENTE, "bold");
     pdf.setFontSize(8);
     pdf.setTextColor(25, 35, 50);
     pdf.text(titulo, x + 8, panelY + 10);
@@ -1097,7 +1039,7 @@ const generarFacturaDIAN = async (
   dibujarPanel(panelChequeX, "PAGO CON CHEQUE");
 
   // Bancos disponibles para pagos en efectivo.
-  pdf.setFont("Sora", "bold");
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(6.5);
   pdf.setTextColor(60, 70, 80);
   pdf.text("BANCO", panelEfectivoX + 8, panelY + 26);
@@ -1121,10 +1063,10 @@ const generarFacturaDIAN = async (
     ["Agrario", "CTA CTE 0-1303-060202-6", "17087"],
   ];
 
-  pdf.setFont("Sora", "normal");
+  pdf.setFont(FUENTE, "normal");
   pdf.setFontSize(6.5);
   bancos.forEach(([banco, cuenta, convenio], index) => {
-    const y = panelY + 39 + index * 11;
+    const y = panelY + 38 + index * 10.5;
     pdf.text(banco, panelEfectivoX + 8, y, { maxWidth: 82 });
     pdf.text(cuenta, panelEfectivoX + 93, y, { maxWidth: 108 });
     pdf.text(convenio, panelEfectivoX + 205, y, { maxWidth: 65 });
@@ -1137,24 +1079,24 @@ const generarFacturaDIAN = async (
       );
     }
   });
-  pdf.setFont("Sora", "bold");
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(7);
   pdf.setFillColor(238, 241, 245);
-  pdf.rect(panelEfectivoX + 1, panelY + 102, panelAncho - 2, 20, "F");
-  pdf.text("TOTAL EFECTIVO", panelEfectivoX + 8, panelY + 115);
+  pdf.rect(panelEfectivoX + 1, panelY + 95, panelAncho - 2, 18, "F");
+  pdf.text("TOTAL EFECTIVO", panelEfectivoX + 8, panelY + 107);
   pdf.setDrawColor(0, 0, 0);
   pdf.setLineWidth(0.65);
-  pdf.rect(panelEfectivoX + 145, panelY + 105, 124, 14);
-  pdf.setFont("Sora", "normal");
+  pdf.rect(panelEfectivoX + 145, panelY + 97, 124, 14);
+  pdf.setFont(FUENTE, "normal");
   pdf.setFontSize(6);
   pdf.text(
     "Consulte el convenio correspondiente al banco.",
     panelEfectivoX + 8,
-    panelY + 130,
+    panelY + 120,
   );
 
   // Espacios para registrar cheques; el cliente ya está identificado arriba.
-  pdf.setFont("Sora", "bold");
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(6.5);
   pdf.setTextColor(60, 70, 80);
   pdf.text("BANCO", panelChequeX + 8, panelY + 26);
@@ -1162,32 +1104,32 @@ const generarFacturaDIAN = async (
   pdf.text("VALOR", panelChequeX + 218, panelY + 26);
   pdf.setDrawColor(0, 0, 0);
   pdf.setLineWidth(0.5);
-  [panelY + 29, panelY + 48, panelY + 67, panelY + 86].forEach((y) =>
+  [panelY + 29, panelY + 45, panelY + 61, panelY + 77].forEach((y) =>
     pdf.line(panelChequeX + 7, y, panelChequeX + panelAncho - 7, y),
   );
   [panelChequeX + 84, panelChequeX + 210].forEach((x) =>
-    pdf.line(x, panelY + 15, x, panelY + 86),
+    pdf.line(x, panelY + 15, x, panelY + 77),
   );
-  pdf.setFont("Sora", "normal");
+  pdf.setFont(FUENTE, "normal");
   pdf.setTextColor(0, 0, 0);
   pdf.setFontSize(7);
-  pdf.text("No. de cheques:", panelChequeX + 8, panelY + 101);
-  pdf.line(panelChequeX + 85, panelY + 103, panelChequeX + 150, panelY + 103);
-  pdf.text("Total cheques:", panelChequeX + 158, panelY + 101);
+  pdf.text("No. de cheques:", panelChequeX + 8, panelY + 90);
+  pdf.line(panelChequeX + 62, panelY + 92, panelChequeX + 150, panelY + 92);
+  pdf.text("Total cheques:", panelChequeX + 158, panelY + 90);
   pdf.line(
-    panelChequeX + 220,
-    panelY + 103,
+    panelChequeX + 210,
+    panelY + 92,
     panelChequeX + panelAncho - 8,
-    panelY + 103,
+    panelY + 92,
   );
   pdf.setFillColor(238, 241, 245);
-  pdf.rect(panelChequeX + 1, panelY + 114, panelAncho - 2, 24, "F");
-  pdf.setFont("Sora", "bold");
+  pdf.rect(panelChequeX + 1, panelY + 99, panelAncho - 2, 24, "F");
+  pdf.setFont(FUENTE, "bold");
   pdf.setFontSize(8);
-  pdf.text("TOTAL A PAGAR", panelChequeX + 8, panelY + 129);
+  pdf.text("TOTAL A PAGAR", panelChequeX + 8, panelY + 114);
   pdf.setDrawColor(0, 0, 0);
   pdf.setLineWidth(0.65);
-  pdf.rect(panelChequeX + 145, panelY + 118, 124, 16);
+  pdf.rect(panelChequeX + 145, panelY + 103, 124, 16);
 
   const totalPaginas = pdf.internal.getNumberOfPages();
 
@@ -1195,7 +1137,7 @@ const generarFacturaDIAN = async (
     pdf.setPage(i);
     const anchoPagina = pdf.internal.pageSize.getWidth();
     const altoPagina = pdf.internal.pageSize.getHeight();
-    pdf.setFont("Sora", "normal");
+    pdf.setFont(FUENTE, "normal");
     pdf.setFontSize(7);
     pdf.setTextColor(90, 100, 110);
     pdf.text(
