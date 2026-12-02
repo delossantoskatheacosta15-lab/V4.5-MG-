@@ -138,7 +138,8 @@ export const PedidosC = () => {
   const [openAgregarProductos, setOpenAgregarProductos] = useState(false);
   const [productosSeleccionados, setProductosSeleccionados] = useState([]);
 
-  // Los pedidos facturados o cancelados se consultan, pero no se modifican.
+  // Los pedidos facturados, cancelados o anulados se consultan, pero no se
+  // modifican. NORMAL (N) y BACKORDER (B) siguen siendo editables.
   // Se revisan ambos campos porque el API puede entregar el nombre o el código.
   const estadosPedido = [
     clienteP?.ESTADONOMBRE,
@@ -1808,11 +1809,15 @@ export const PedidosC = () => {
                   pedidoEncontrado.DIRECCION_FACTURA ||
                   "",
                 ESTADONOMBRE:
-                  pedidoEncontrado.ESTADO === "N"
-                    ? "NORMAL"
-                    : pedidoEncontrado.ESTADO === "C"
-                      ? "CANCELADO"
-                      : pedidoEncontrado.ESTADO || "",
+                  pedidoEncontrado.ESTADONOMBRE ||
+                  {
+                    N: "NORMAL",
+                    B: "BACKORDER",
+                    F: "FACTURADO",
+                    C: "CANCELADO",
+                  }[pedidoEncontrado.ESTADO] ||
+                  pedidoEncontrado.ESTADO ||
+                  "",
                 AUTORIZADONOM:
                   pedidoEncontrado.AUTORIZADO === "F"
                     ? "APROBADO"
@@ -4822,7 +4827,7 @@ export const PedidosC = () => {
                       }
                       existingProducts={productosP.filter((p) => !p.TEMPORAL)}
                       editMode={editandoEncabezado}
-                      deshabilitarExcel={excelDeshabilitado}
+                      deshabilitarExcel={excelDeshabilitado || pedidoSoloConsulta}
                     />
                   </Box>
                 </>
@@ -5542,7 +5547,7 @@ export const PedidosC = () => {
                       boxShadow: 2,
                     }}
                     onClick={() => setOpenM(true)}
-                    disabled={esRedireccionDesdeCrear}
+                    disabled={esRedireccionDesdeCrear || pedidoSoloConsulta}
                   >
                     <AddToPhotosOutlinedIcon />
                   </Button>
