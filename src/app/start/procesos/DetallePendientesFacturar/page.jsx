@@ -269,7 +269,8 @@ const DetalleDigitadosPorFacturar = () => {
         { content: `${primero.VENDEDOR ?? ""}   ${primero.NOMVE ?? "Sin vendedor"}`, colSpan: 2, styles: { fontStyle: "bold", fillColor: [239, 246, 245] } },
         { content: dinero(subtotalDigitado), styles: { fontStyle: "bold", halign: "right", fillColor: [239, 246, 245] } },
         { content: dinero(subtotalDisponible), styles: { fontStyle: "bold", halign: "right", fillColor: [239, 246, 245] } },
-        { content: "", styles: { fillColor: [239, 246, 245] } },
+        // Columnas de gestión (Recibido MG ... Gestión cartera) vacías en la fila del vendedor
+        { content: "", colSpan: 6, styles: { fillColor: [239, 246, 245] } },
       ]);
       grupo.forEach((fila) => {
         const fecha = fila.FECHA_PEDIDO ? new Date(fila.FECHA_PEDIDO).toLocaleDateString("es-CO") : "";
@@ -278,6 +279,11 @@ const DetalleDigitadosPorFacturar = () => {
           `${fila.CODCLIENTE ?? ""} ${fila.NOMCLIENTE ?? ""}`.trim(),
           dinero(fila.TOTAL_PEDIDO),
           dinero(fila.TOTAL_DISPONIBLE),
+          formatearFechaHora(fila.FECHA_RECIBIDO_MG),
+          fila.ENTREGADO_POR ?? "",
+          fila.ESTADO_WMS ?? "",
+          formatearFechaHora(fila.FECHA_ENTREGA_WMS),
+          fila.USUARIO_PICKING ?? "",
           fila.DETALLE_GESTION ?? "",
         ]);
       });
@@ -289,14 +295,31 @@ const DetalleDigitadosPorFacturar = () => {
     pdf.text("DETALLE PEDIDOS DIGITADOS POR VENDEDOR PENDIENTES POR FACTURAR", ancho / 2, 30, { align: "center" });
     autoTable(pdf, {
       startY: 48,
-      head: [["N° PEDIDO / FECHA", "CLIENTE", "DIGITADO", "DISPONIBLE", "GESTIÓN CARTERA"]],
+      head: [[
+        "N° PEDIDO / FECHA", "CLIENTE", "DIGITADO", "DISPONIBLE",
+        "RECIBIDO MG", "ENTREGADO POR", "ESTADO WMS", "ENTREGA WMS",
+        "USUARIO PICKING", "GESTIÓN CARTERA",
+      ]],
       body,
-      foot: [["", "TOTAL", dinero(totalDigitado), dinero(totalDisponible), ""]],
+      foot: [["", "TOTAL", dinero(totalDigitado), dinero(totalDisponible), { content: "", colSpan: 6 }]],
       theme: "grid",
-      styles: { font: "helvetica", fontSize: 8, cellPadding: 4, textColor: [30, 30, 30] },
+      margin: { left: 24, right: 24 },
+      styles: { font: "helvetica", fontSize: 7, cellPadding: 3, textColor: [30, 30, 30], overflow: "linebreak" },
       headStyles: { fillColor: [245, 247, 249], textColor: [20, 55, 90], fontStyle: "bold" },
       footStyles: { fillColor: [245, 247, 249], textColor: [20, 55, 90], fontStyle: "bold" },
-      columnStyles: { 0: { cellWidth: 100 }, 1: { cellWidth: 275 }, 2: { halign: "right", cellWidth: 85 }, 3: { halign: "right", cellWidth: 85 }, 4: { cellWidth: "auto" } },
+      // Carta horizontal: 792 pt - 48 de márgenes = 744 pt de ancho útil
+      columnStyles: {
+        0: { cellWidth: 60 },
+        1: { cellWidth: 150 },
+        2: { halign: "right", cellWidth: 56 },
+        3: { halign: "right", cellWidth: 56 },
+        4: { cellWidth: 54 },
+        5: { cellWidth: 76 },
+        6: { cellWidth: 48 },
+        7: { cellWidth: 54 },
+        8: { cellWidth: 60 },
+        9: { cellWidth: "auto" },
+      },
       didDrawPage: () => {
         pdf.setFontSize(8);
         pdf.setTextColor(100);
