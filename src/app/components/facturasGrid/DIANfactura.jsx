@@ -176,10 +176,6 @@ const generarFacturaDIAN = async (
     }
   }
 
-  // En las páginas 2, 3, ... el contenido empieza debajo de la cabecera
-  // (que se repite en todas las páginas, igual que la factura de Softland).
-  const Y_INICIO_CONTINUACION = 222;
-
   function dibujarTitulo() {
     pdf.setFont(FUENTE, "bold");
     pdf.setFontSize(12);
@@ -335,7 +331,11 @@ const generarFacturaDIAN = async (
     return startY + alturaFondo;
   }
 
-  const startYTabla = dibujarEncabezadosTabla(220);
+  // =====================================================================
+  // FORMATO POR HOJA (igual que la factura de Softland)
+  // Cada hoja: cabecera completa + artículos de esa hoja + pie completo
+  // (totales, firmas, observaciones, CUFE, código de barras y cupones).
+  // =====================================================================
 
   const formatearCantidad = (valor) => {
     const num = parseFloat(valor) || 0;
@@ -360,468 +360,68 @@ const generarFacturaDIAN = async (
     });
   };
 
-  // ==============================================
-  // NUEVO: SISTEMA HÍBRIDO DE ALTURA DE TABLA
-  // ==============================================
-
-  // 1. Configuración de alturas
-  const ALTURA_MAXIMA_TABLA = 100; // Altura máxima deseada para la tabla (en puntos)
-  const ALTURA_MINIMA_POR_FILA = 13; // Altura mínima por fila
-  const INTERLINEA_DESC = 8.5; // Distancia entre líneas de la descripción
-
-  // Alto de una fila según cuántas líneas ocupa la descripción
+  // ---------- Medidas de las filas de artículos ----------
+  const ALTURA_MINIMA_POR_FILA = 13;
+  const INTERLINEA_DESC = 8.5;
   const altoFila = (numLineas) =>
     Math.max(ALTURA_MINIMA_POR_FILA, numLineas * INTERLINEA_DESC + 4.5);
-  // Línea base de la primera línea de descripción (bloque centrado en la fila)
   const baseDescripcion = (topeFila, alto, numLineas) =>
     topeFila + (alto - numLineas * INTERLINEA_DESC) / 2 + 6.3;
-  // Línea base de las demás columnas (centradas en la fila)
   const baseColumna = (topeFila, alto) => topeFila + alto / 2 + 2.5;
 
-  // 2. Función para calcular altura total de productos
-  const calcularAlturaTotalProductos = (productos, pdf, anchoDisponible) => {
-    let alturaTotal = 0;
-
-    productos.forEach((producto) => {
-      let descripcion = producto.DESCRIPCION || "";
-      // Limpiar descripción igual que en el render
-      descripcion = descripcion
-        .replace(/[\x00-\x1F\x7F-\x9F]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      // Calcular altura de esta fila
-      let lineasDescripcion = [descripcion];
-      let alturaFila = ALTURA_MINIMA_POR_FILA;
-
-      try {
-        lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
-        alturaFila = altoFila(lineasDescripcion.length);
-      } catch (error) {
-        // Si hay error, usar altura mínima
-        alturaFila = ALTURA_MINIMA_POR_FILA;
-      }
-
-      alturaTotal += alturaFila;
-    });
-
-    return alturaTotal;
-  };
-
-  // Calcular ancho disponible para la descripción
   const columnaDesc = columnas[3];
   const columnaIva = columnas[4];
   const anchoDisponible = columnaIva.posX - columnaDesc.posX - 6;
 
-  // Calcular altura total que ocuparán todos los productos
-  const alturaTotalProductos = calcularAlturaTotalProductos(
-    productos,
-    pdf,
-    anchoDisponible,
-  );
-
-  // Variable para controlar el modo
-  let usarModoFijo = false;
-  let alturaTablaFinal = ALTURA_MAXIMA_TABLA;
-
-  // Decidir qué modo usar
-  if (alturaTotalProductos <= ALTURA_MAXIMA_TABLA) {
-    // MODO FIJO: Los productos caben en la altura máxima
-    usarModoFijo = true;
-    alturaTablaFinal = ALTURA_MAXIMA_TABLA; // Usar altura fija
-  } else {
-    // MODO DINÁMICO: Los productos no caben, usar paginación
-    usarModoFijo = false;
-    alturaTablaFinal = alturaTotalProductos; // Usar altura total real
-  }
-
-  let currentY = startYTabla;
+  // ---------- Filas ya calculadas (texto y alto) ----------
   pdf.setFont(FUENTE, "normal");
   pdf.setFontSize(7);
+  const filas = productos.map((producto) => {
+    const descripcion = String(producto.DESCRIPCION || "")
+      .replace(/[\x00-\x1F\x7F-\x9F]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
 
-  // Variables para calcular totales
-  let sumaValorTotal = 0;
-  let sumaDescuentoLinea = 0;
-  let contadorArticulos = 0;
-
-  // 3. IMPLEMENTACIÓN DEL MODO FIJO
-  if (usarModoFijo) {
-    // Crear un contenedor con altura fija
-    const contenedorY = currentY;
-    const alturaContenedor = alturaTablaFinal;
-
-    // Contenedor de productos con borde suave y filas separadas.
-    pdf.setFillColor(255, 255, 255);
-    pdf.rect(20, contenedorY, 570, alturaContenedor, "F");
-    pdf.setDrawColor(0, 0, 0);
-    pdf.setLineWidth(0.75);
-    pdf.rect(20, contenedorY, 570, alturaContenedor);
-
-    let yPosInterna = contenedorY; // Las filas empiezan justo bajo el encabezado
-
-    // Renderizar productos dentro del contenedor
-    productos.forEach((producto) => {
-      const referencia = producto.ARTICULO || "";
-      const cantidad = formatearCantidad(producto.CANTIDAD);
-
-      let unidad = "UND";
-      if (producto.UNIDAD_VENTA) {
-        unidad = producto.UNIDAD_VENTA;
+    let descuentoValor = "0";
+    if (
+      producto.DESC_TOT_LINEA != null &&
+      producto.CANTIDAD != null &&
+      producto.PRECIO_UNITARIO != null
+    ) {
+      const descuentoTotalLinea = parseFloat(producto.DESC_TOT_LINEA) || 0;
+      const totalSinDescuento =
+        (parseFloat(producto.CANTIDAD) || 0) * (parseFloat(producto.PRECIO_UNITARIO) || 0);
+      if (totalSinDescuento > 0) {
+        descuentoValor = formatearDecimal((descuentoTotalLinea / totalSinDescuento) * 100);
       }
-
-      let descripcion = producto.DESCRIPCION || "";
-      descripcion = descripcion
-        .replace(/[\x00-\x1F\x7F-\x9F]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      const ivaValor = formatearDecimal(producto.ART_IMP_POR || "0");
-
-      let descuentoValor = "0";
-      if (
-        producto.DESC_TOT_LINEA !== undefined &&
-        producto.DESC_TOT_LINEA !== null &&
-        producto.CANTIDAD !== undefined &&
-        producto.CANTIDAD !== null &&
-        producto.PRECIO_UNITARIO !== undefined &&
-        producto.PRECIO_UNITARIO !== null
-      ) {
-        const descuentoTotalLinea = parseFloat(producto.DESC_TOT_LINEA) || 0;
-        const cantidadNum = parseFloat(producto.CANTIDAD) || 0;
-        const precioUnitario = parseFloat(producto.PRECIO_UNITARIO) || 0;
-        const totalSinDescuento = cantidadNum * precioUnitario;
-
-        if (totalSinDescuento > 0) {
-          const porcentajeDescuento =
-            (descuentoTotalLinea / totalSinDescuento) * 100;
-          descuentoValor = formatearDecimal(porcentajeDescuento);
-        }
-      } else if (producto.PORDESC) {
-        descuentoValor = formatearDecimal(producto.PORDESC);
-      }
-
-      const valorUnitario = formatearValor(producto.PRECIO_UNITARIO || 0);
-      const valorTotal = formatearValor(producto.PRECIO_TOTAL || 0);
-
-      // Calcular altura de fila
-      let lineasDescripcion = [descripcion];
-      let alturaFila = ALTURA_MINIMA_POR_FILA;
-
-      try {
-        lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
-        alturaFila = altoFila(lineasDescripcion.length);
-      } catch (error) {
-        alturaFila = ALTURA_MINIMA_POR_FILA;
-      }
-
-      // Verificar si hay espacio en el contenedor
-      if (yPosInterna + alturaFila <= contenedorY + alturaContenedor) {
-        // Renderizar la fila
-        const datos = [
-          referencia,
-          cantidad,
-          unidad,
-          "",
-          ivaValor,
-          descuentoValor,
-          valorUnitario,
-          valorTotal,
-        ];
-
-        // Mostrar cada dato
-        datos.forEach((texto, colIndex) => {
-          const col = columnas[colIndex];
-
-          if (colIndex === 3) {
-            // Descripción multilínea
-            lineasDescripcion.forEach((linea, i) => {
-              const xPos = Math.min(col.posX + 2, columnaIva.posX - 5);
-              pdf.text(
-                linea,
-                xPos,
-                baseDescripcion(yPosInterna, alturaFila, lineasDescripcion.length) +
-                  i * INTERLINEA_DESC,
-              );
-            });
-          } else {
-            const textY = baseColumna(yPosInterna, alturaFila);
-
-            if (col.alineacion === "right") {
-              const textoStr = texto.toString();
-              const maxX = col.posX + col.ancho - 3;
-              pdf.text(textoStr, maxX, textY, { align: "right" });
-            } else if (col.alineacion === "center") {
-              const textoStr = texto.toString();
-              const textWidth = pdf.getTextWidth(textoStr);
-              const centeredX = col.posX + (col.ancho - textWidth) / 2;
-              pdf.text(textoStr, centeredX, textY);
-            } else {
-              const textoStr = texto.toString();
-              pdf.text(textoStr, col.posX + 2, textY);
-            }
-          }
-        });
-
-        // Actualizar posición interna
-        pdf.setDrawColor(0, 0, 0);
-        pdf.setLineWidth(0.4);
-        pdf.line(20, yPosInterna + alturaFila, 590, yPosInterna + alturaFila);
-        yPosInterna += alturaFila;
-
-        // Actualizar totales
-        sumaValorTotal += parseFloat(producto.PRECIO_TOTAL) || 0;
-        sumaDescuentoLinea += parseFloat(producto.DESC_TOT_LINEA) || 0;
-        contadorArticulos++;
-      }
-    });
-
-    // Actualizar currentY para el resto del documento
-    currentY = contenedorY + alturaContenedor;
-  } else {
-    // 4. MODO DINÁMICO (código actual con paginación)
-    productos.forEach((producto) => {
-      if (currentY > 700) {
-        pdf.addPage();
-        currentY = dibujarEncabezadosTabla(Y_INICIO_CONTINUACION);
-        pdf.setFontSize(7);
-        pdf.setFont(FUENTE, "normal"); // <--- Restaurar normal
-      }
-
-      const referencia = producto.ARTICULO || "";
-      const cantidad = formatearCantidad(producto.CANTIDAD);
-
-      let unidad = "UND";
-      if (producto.UNIDAD_VENTA) {
-        unidad = producto.UNIDAD_VENTA;
-      }
-
-      let descripcion = producto.DESCRIPCION || "";
-
-      descripcion = descripcion
-        .replace(/[\x00-\x1F\x7F-\x9F]/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      const ivaValor = formatearDecimal(producto.ART_IMP_POR || "0");
-
-      let descuentoValor = "0";
-      if (
-        producto.DESC_TOT_LINEA !== undefined &&
-        producto.DESC_TOT_LINEA !== null &&
-        producto.CANTIDAD !== undefined &&
-        producto.CANTIDAD !== null &&
-        producto.PRECIO_UNITARIO !== undefined &&
-        producto.PRECIO_UNITARIO !== null
-      ) {
-        const descuentoTotalLinea = parseFloat(producto.DESC_TOT_LINEA) || 0;
-        const cantidadNum = parseFloat(producto.CANTIDAD) || 0;
-        const precioUnitario = parseFloat(producto.PRECIO_UNITARIO) || 0;
-        const totalSinDescuento = cantidadNum * precioUnitario;
-
-        if (totalSinDescuento > 0) {
-          const porcentajeDescuento =
-            (descuentoTotalLinea / totalSinDescuento) * 100;
-          descuentoValor = formatearDecimal(porcentajeDescuento);
-        }
-      } else if (producto.PORDESC) {
-        descuentoValor = formatearDecimal(producto.PORDESC);
-      }
-
-      const valorUnitario = formatearValor(producto.PRECIO_UNITARIO || 0);
-      const valorTotal = formatearValor(producto.PRECIO_TOTAL || 0);
-
-      sumaValorTotal += parseFloat(producto.PRECIO_TOTAL) || 0;
-      sumaDescuentoLinea += parseFloat(producto.DESC_TOT_LINEA) || 0;
-
-      let lineasDescripcion = [descripcion];
-      let alturaFila = ALTURA_MINIMA_POR_FILA;
-
-      try {
-        lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
-        alturaFila = altoFila(lineasDescripcion.length);
-      } catch (error) {
-        if (descripcion.length > 50) {
-          lineasDescripcion = [descripcion.substring(0, 47) + "..."];
-        } else {
-          lineasDescripcion = [descripcion];
-        }
-      }
-
-      const datos = [
-        referencia,
-        cantidad,
-        unidad,
-        "",
-        ivaValor,
-        descuentoValor,
-        valorUnitario,
-        valorTotal,
-      ];
-
-      // Mostrar cada dato
-      datos.forEach((texto, colIndex) => {
-        const col = columnas[colIndex];
-
-        if (colIndex === 3) {
-          lineasDescripcion.forEach((linea, i) => {
-            const xPos = Math.min(col.posX + 2, columnaIva.posX - 5);
-            pdf.text(
-              linea,
-              xPos,
-              baseDescripcion(currentY, alturaFila, lineasDescripcion.length) +
-                i * INTERLINEA_DESC,
-            );
-          });
-        } else {
-          const textY = baseColumna(currentY, alturaFila);
-
-          if (col.alineacion === "right") {
-            const textoStr = texto.toString();
-            const maxX = col.posX + col.ancho - 3;
-            pdf.text(textoStr, maxX, textY, { align: "right" });
-          } else if (col.alineacion === "center") {
-            const textoStr = texto.toString();
-            const textWidth = pdf.getTextWidth(textoStr);
-            const centeredX = col.posX + (col.ancho - textWidth) / 2;
-            pdf.text(textoStr, centeredX, textY);
-          } else {
-            const textoStr = texto.toString();
-            pdf.text(textoStr, col.posX + 2, textY);
-          }
-        }
-      });
-
-      pdf.setDrawColor(0, 0, 0);
-      pdf.setLineWidth(0.4);
-      pdf.line(20, currentY + alturaFila, 590, currentY + alturaFila);
-      currentY += alturaFila;
-      contadorArticulos++;
-    });
-  }
-
-
-  // ==============================================
-  // LÓGICA MODIFICADA: VERIFICACIÓN POR SECCIÓN
-  // ==============================================
-
-  // Guardar la posición donde terminó la tabla
-  let posicionActual = currentY;
-
-  // Función para verificar si hay espacio y agregar página si es necesario
-  function verificarEspacio(alturaNecesaria) {
-    if (posicionActual + alturaNecesaria > 750) {
-      pdf.addPage();
-      posicionActual = Y_INICIO_CONTINUACION + 8;
-      return true; // Se agregó nueva página
+    } else if (producto.PORDESC) {
+      descuentoValor = formatearDecimal(producto.PORDESC);
     }
-    return false; // No se necesitó nueva página
-  }
 
-  // ESPACIO después de la tabla
-  posicionActual += 20;
+    let lineasDescripcion = [descripcion];
+    try {
+      lineasDescripcion = pdf.splitTextToSize(descripcion, anchoDisponible);
+    } catch {
+      lineasDescripcion = [descripcion.length > 50 ? descripcion.substring(0, 47) + "..." : descripcion];
+    }
 
-  // 1. SECCIÓN DE FIRMAS Y TOTALES (altura: ~100pt)
-  verificarEspacio(100);
-  const startYFirmasFijo = posicionActual;
-  const alturaFirmas = 70;
-
-  // RECUADRO DE FIRMAS Y TOTALES
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.75);
-  pdf.line(20, startYFirmasFijo, 590, startYFirmasFijo);
-  pdf.line(20, startYFirmasFijo, 20, startYFirmasFijo + alturaFirmas);
-  pdf.line(25, startYFirmasFijo + 55, 210, startYFirmasFijo + 55);
-  pdf.line(225, startYFirmasFijo + 55, 340, startYFirmasFijo + 55);
-  pdf.line(220, startYFirmasFijo, 220, startYFirmasFijo + alturaFirmas);
-  pdf.line(350, startYFirmasFijo, 350, startYFirmasFijo + alturaFirmas);
-  pdf.line(445, startYFirmasFijo, 445, startYFirmasFijo + alturaFirmas);
-  pdf.line(510, startYFirmasFijo, 510, startYFirmasFijo + alturaFirmas);
-  pdf.line(590, startYFirmasFijo, 590, startYFirmasFijo + alturaFirmas);
-  pdf.line(
-    20,
-    startYFirmasFijo + alturaFirmas,
-    590,
-    startYFirmasFijo + alturaFirmas,
-  );
-  pdf.line(445, startYFirmasFijo + 55, 590, startYFirmasFijo + 55);
-
-  // Texto del recuadro de firmas (ajustado al ancho de cada casilla)
-  pdf.setFont(FUENTE, "normal");
-  pdf.setFontSize(7);
-  pdf.text(
-    pdf.splitTextToSize(
-      "Acepto la presente factura y declaro haber recibido real y materialmente los artículos arriba descritos.",
-      188,
-    ),
-    25,
-    startYFirmasFijo + 10,
-    { lineHeightFactor: 1.3 },
-  );
-  pdf.text("Cliente", 25, startYFirmasFijo + 40);
-
-  pdf.setFontSize(8);
-  pdf.text("Firma y sello", 25, startYFirmasFijo + 65);
-  pdf.text("Firma Emisor", 225, startYFirmasFijo + 65);
-  pdf.setFontSize(7.5);
-  pdf.text(
-    pdf.splitTextToSize(
-      "Descuente el 0% cancelado antes de 10 días, fecha factura sobre el valor antes del IVA.",
-      86,
-    ),
-    355,
-    startYFirmasFijo + 14,
-    { lineHeightFactor: 1.35 },
-  );
-
-  // Mostrar los totales usando valores de la API descuento real
-  pdf.setFontSize(7.5);
-  pdf.text("Subtotal:", 450, startYFirmasFijo + 11);
-  pdf.text(
-    `${formatearNumeroColombiano(subtotal)}`,
-    585,
-    startYFirmasFijo + 11,
-    {
-      align: "right",
-    },
-  );
-
-  pdf.text("Descuento:", 450, startYFirmasFijo + 21);
-  pdf.text(`0`, 585, startYFirmasFijo + 21, {
-    align: "right",
+    return {
+      datos: [
+        producto.ARTICULO || "",
+        formatearCantidad(producto.CANTIDAD),
+        producto.UNIDAD_VENTA || "UND",
+        "",
+        formatearDecimal(producto.ART_IMP_POR || "0"),
+        descuentoValor,
+        formatearValor(producto.PRECIO_UNITARIO || 0),
+        formatearValor(producto.PRECIO_TOTAL || 0),
+      ],
+      lineasDescripcion,
+      alto: altoFila(lineasDescripcion.length),
+    };
   });
 
-  pdf.text("Neto:", 450, startYFirmasFijo + 31);
-  pdf.text(`${formatearNumeroColombiano(neto)}`, 585, startYFirmasFijo + 31, {
-    align: "right",
-  });
-
-  pdf.text("IVA:", 450, startYFirmasFijo + 41);
-  pdf.text(`${formatearNumeroColombiano(iva)}`, 585, startYFirmasFijo + 41, {
-    align: "right",
-  });
-
-  pdf.setFontSize(6.5);
-  pdf.text("Imp. al consumo:", 450, startYFirmasFijo + 50);
-  pdf.text(`0`, 585, startYFirmasFijo + 50, {
-    align: "right",
-  });
-
-  pdf.setFillColor(225, 225, 225);
-  pdf.setLineWidth(0.75);
-  pdf.rect(445, startYFirmasFijo + 55, 145, 15, "FD");
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(9);
-  pdf.text("Valor Total:", 450, startYFirmasFijo + 65.5);
-  pdf.text(`${formatearNumeroColombiano(total)}`, 585, startYFirmasFijo + 65.5, {
-    align: "right",
-  });
-  pdf.setFont(FUENTE, "normal");
-
-  // Actualizar posición después de firmas
-  posicionActual = startYFirmasFijo + alturaFirmas + 10;
-
-  // 2. SECCIÓN DE OBSERVACIONES (texto ajustado dentro del recuadro)
-  pdf.setFont(FUENTE, "normal");
+  // ---------- Textos del pie (se miden una vez) ----------
   const observacionesIzq = [
     "*No practicar retención en la Fuente, Somos Autorretenedores",
     "*No se admiten reclamos después de 3 días de recibida la mercancía",
@@ -836,232 +436,194 @@ const generarFacturaDIAN = async (
   const lineasIzq = observacionesIzq.flatMap((t) => pdf.splitTextToSize(t, 272));
   pdf.setFontSize(6.2);
   const lineasDer = observacionesDer.flatMap((t) => pdf.splitTextToSize(t, 272));
-  const interlineado = 8;
-  const alturaObservaciones =
-    Math.max(lineasIzq.length + 1, lineasDer.length) * interlineado + 10;
+  const INTERLINEA_OBS = 7.6;
+  const ALTO_OBSERVACIONES =
+    Math.max(lineasIzq.length + 1, lineasDer.length) * INTERLINEA_OBS + 8;
 
-  verificarEspacio(alturaObservaciones + 10);
-  const startYObservacionesFijo = posicionActual;
+  pdf.setFontSize(6.3);
+  const lineasSellosat = fac.SELLOSAT
+    ? pdf.splitTextToSize(
+        fac.SELLOSAT.replace(/\r/g, "").replace(/\t/g, " ").replace(/\n/g, " ").replace(/\s+/g, " ").trim(),
+        570,
+      )
+    : [];
+  const INTERLINEA_SELLOSAT = 7.5;
 
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.75);
-  pdf.rect(20, startYObservacionesFijo, 570, alturaObservaciones);
-  pdf.line(305, startYObservacionesFijo, 305, startYObservacionesFijo + alturaObservaciones);
+  // ---------- Alturas del pie ----------
+  const ALTO_FIRMAS = 70;
+  const ALTO_CODIGO_BARRAS = 30;
+  const ALTO_PANEL_PAGO = 98;
+  const SEPARACION = 5;
+  const ALTO_PIE =
+    ALTO_FIRMAS + SEPARACION +
+    ALTO_OBSERVACIONES + SEPARACION +
+    lineasSellosat.length * INTERLINEA_SELLOSAT + 4 + // CUFE
+    4 + // línea de corte
+    ALTO_CODIGO_BARRAS + 12 + // código de barras y su texto
+    ALTO_PANEL_PAGO;
+  const LIMITE_INFERIOR = 782;
+  const Y_PIE = LIMITE_INFERIOR - ALTO_PIE;
 
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(7);
-  pdf.text("Observaciones:", 25, startYObservacionesFijo + 10);
-  pdf.setFont(FUENTE, "normal");
-  pdf.setFontSize(6.8);
-  lineasIzq.forEach((linea, i) => {
-    pdf.text(linea, 25, startYObservacionesFijo + 10 + (i + 1) * interlineado);
+  // ---------- Tabla de artículos ----------
+  const Y_ENCABEZADO_TABLA = 220;
+  const Y_INICIO_FILAS = Y_ENCABEZADO_TABLA + 14;
+  const Y_FIN_TABLA = Y_PIE - 8;
+  const CAPACIDAD_TABLA = Y_FIN_TABLA - Y_INICIO_FILAS;
+
+  // Repartir las filas en hojas según el espacio disponible
+  const paginas = [];
+  let paginaActual = [];
+  let altoUsado = 0;
+  filas.forEach((fila) => {
+    if (paginaActual.length > 0 && altoUsado + fila.alto > CAPACIDAD_TABLA) {
+      paginas.push(paginaActual);
+      paginaActual = [];
+      altoUsado = 0;
+    }
+    paginaActual.push(fila);
+    altoUsado += fila.alto;
   });
-  pdf.setFontSize(6.2);
-  lineasDer.forEach((linea, i) => {
-    pdf.text(linea, 311, startYObservacionesFijo + 10 + i * interlineado);
-  });
+  paginas.push(paginaActual); // al menos una hoja, aunque no haya artículos
 
-  // Actualizar posición después de observaciones
-  posicionActual = startYObservacionesFijo + alturaObservaciones + 10;
+  function dibujarFilas(filasPagina) {
+    // Recuadro de la tabla hasta el pie (alto fijo en todas las hojas)
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.75);
+    pdf.rect(20, Y_INICIO_FILAS, 570, Y_FIN_TABLA - Y_INICIO_FILAS);
 
-  // Línea punteada de corte (antes se dibujaban 190 guiones de texto)
-  function dibujarLineaPunteada(yPosition) {
+    pdf.setFont(FUENTE, "normal");
+    pdf.setFontSize(7);
+    pdf.setTextColor(0, 0, 0);
+    let y = Y_INICIO_FILAS;
+    filasPagina.forEach((fila) => {
+      fila.datos.forEach((texto, colIndex) => {
+        const col = columnas[colIndex];
+        if (colIndex === 3) {
+          fila.lineasDescripcion.forEach((linea, i) => {
+            pdf.text(
+              linea,
+              col.posX + 2,
+              baseDescripcion(y, fila.alto, fila.lineasDescripcion.length) + i * INTERLINEA_DESC,
+            );
+          });
+          return;
+        }
+        const textoStr = String(texto);
+        const textY = baseColumna(y, fila.alto);
+        if (col.alineacion === "right") {
+          pdf.text(textoStr, col.posX + col.ancho - 3, textY, { align: "right" });
+        } else if (col.alineacion === "center") {
+          pdf.text(textoStr, col.posX + col.ancho / 2, textY, { align: "center" });
+        } else {
+          pdf.text(textoStr, col.posX + 2, textY);
+        }
+      });
+      pdf.setLineWidth(0.4);
+      pdf.line(20, y + fila.alto, 590, y + fila.alto);
+      y += fila.alto;
+    });
+  }
+
+  // ---------- Pie de cada hoja ----------
+  function dibujarFirmasYTotales(y0) {
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.75);
+    pdf.rect(20, y0, 570, ALTO_FIRMAS);
+    [220, 350, 445, 510].forEach((x) => pdf.line(x, y0, x, y0 + ALTO_FIRMAS));
+    pdf.line(25, y0 + 55, 210, y0 + 55);
+    pdf.line(225, y0 + 55, 340, y0 + 55);
+    pdf.line(445, y0 + 55, 590, y0 + 55);
+
+    pdf.setFont(FUENTE, "normal");
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFontSize(7);
+    pdf.text(
+      pdf.splitTextToSize(
+        "Acepto la presente factura y declaro haber recibido real y materialmente los artículos arriba descritos.",
+        188,
+      ),
+      25,
+      y0 + 10,
+      { lineHeightFactor: 1.3 },
+    );
+    pdf.text("Cliente", 25, y0 + 40);
+    pdf.setFontSize(8);
+    pdf.text("Firma y sello", 25, y0 + 65);
+    pdf.text("Firma Emisor", 225, y0 + 65);
+    pdf.setFontSize(7.5);
+    pdf.text(
+      pdf.splitTextToSize(
+        "Descuente el 0% cancelado antes de 10 días, fecha factura sobre el valor antes del IVA.",
+        86,
+      ),
+      355,
+      y0 + 14,
+      { lineHeightFactor: 1.35 },
+    );
+
+    const filaTotal = (etiqueta, valor, y, tamano = 7.5) => {
+      pdf.setFontSize(tamano);
+      pdf.text(etiqueta, 450, y);
+      pdf.text(valor, 585, y, { align: "right" });
+    };
+    filaTotal("Subtotal:", formatearNumeroColombiano(subtotal), y0 + 11);
+    filaTotal("Descuento:", "0", y0 + 21);
+    filaTotal("Neto:", formatearNumeroColombiano(neto), y0 + 31);
+    filaTotal("IVA:", formatearNumeroColombiano(iva), y0 + 41);
+    filaTotal("Imp. al consumo:", "0", y0 + 50, 6.5);
+
+    pdf.setFillColor(225, 225, 225);
+    pdf.setLineWidth(0.75);
+    pdf.rect(445, y0 + 55, 145, 15, "FD");
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(9);
+    pdf.text("Valor Total:", 450, y0 + 65.5);
+    pdf.text(formatearNumeroColombiano(total), 585, y0 + 65.5, { align: "right" });
+    pdf.setFont(FUENTE, "normal");
+  }
+
+  function dibujarObservaciones(y0) {
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.75);
+    pdf.rect(20, y0, 570, ALTO_OBSERVACIONES);
+    pdf.line(305, y0, 305, y0 + ALTO_OBSERVACIONES);
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(7);
+    pdf.text("Observaciones:", 25, y0 + 9);
+    pdf.setFont(FUENTE, "normal");
+    pdf.setFontSize(6.8);
+    lineasIzq.forEach((linea, i) => pdf.text(linea, 25, y0 + 9 + (i + 1) * INTERLINEA_OBS));
+    pdf.setFontSize(6.2);
+    lineasDer.forEach((linea, i) => pdf.text(linea, 311, y0 + 9 + i * INTERLINEA_OBS));
+  }
+
+  function dibujarLineaPunteada(y) {
     pdf.setDrawColor(0, 0, 0);
     pdf.setLineWidth(0.5);
     pdf.setLineDashPattern([3, 2], 0);
-    pdf.line(20, yPosition, 590, yPosition);
+    pdf.line(20, y, 590, y);
     pdf.setLineDashPattern([], 0);
   }
 
-  // 3. SECCIÓN SELLOSAT (altura variable)
-  // Calcular altura aproximada del SELLOSAT
-  let alturaSellosat = 0;
-  if (fac.SELLOSAT) {
-    // Estimar altura basada en longitud del texto
-    const lineasEstimadas = Math.ceil(fac.SELLOSAT.length / 80) * 10;
-    alturaSellosat = lineasEstimadas + 30; // +30 para línea de guiones
-  } else {
-    alturaSellosat = 40; // Solo línea de guiones si no hay SELLOSAT
-  }
-
-  verificarEspacio(alturaSellosat + 50); // +50 para código de barras
-
-  if (fac.SELLOSAT) {
-    const startY = posicionActual;
-    let currentYPosition = startY;
-
-    pdf.setFontSize(6.5);
+  function dibujarCodigoBarras(y0) {
+    if (!barcodeDataURL) return;
+    const ancho = 300;
+    const x = 305 - ancho / 2;
+    pdf.addImage(barcodeDataURL, "PNG", x, y0, ancho, ALTO_CODIGO_BARRAS);
     pdf.setFont(FUENTE, "normal");
-
-    try {
-      // 1. Procesar el SELLOSAT para formato horizontal
-      const sellosatLimpio = fac.SELLOSAT.replace(/\r/g, "")
-        .replace(/\t/g, " ")
-        .replace(/\n/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      // 2. Dividir en líneas que quepan en el ancho de página
-      const anchoMaximo = 570;
-      const margenIzquierdo = 20;
-      const alturaLinea = 8;
-      const espacioEntreLineas = 1;
-
-      // Usar splitTextToSize de jsPDF para dividir automáticamente
-      const lineas = pdf.splitTextToSize(sellosatLimpio, anchoMaximo);
-
-      // 3. Mostrar cada línea
-      lineas.forEach((linea, index) => {
-        // Si estamos cerca del final de la página, agregar nueva página
-        if (currentYPosition > 750) {
-          pdf.addPage();
-          currentYPosition = Y_INICIO_CONTINUACION + 12;
-        }
-
-        // Mostrar la línea
-        pdf.text(linea, margenIzquierdo, currentYPosition);
-
-        // Incrementar posición Y para la siguiente línea
-        currentYPosition += alturaLinea + espacioEntreLineas;
-      });
-
-      // 4. Línea de guiones dinámica después del SELLOSAT
-      const nuevaLineaGuionesY = currentYPosition + 5;
-
-      function agregarLineaHorizontalGuionesConFor(yPosition) {
-        dibujarLineaPunteada(yPosition);
-      }
-
-      agregarLineaHorizontalGuionesConFor(nuevaLineaGuionesY);
-
-      // Actualizar posición para código de barras
-      posicionActual = nuevaLineaGuionesY + 5;
-    } catch (error) {
-      console.error("Error procesando SELLOSAT:", error);
-    }
-  } else {
-    // Si no hay SELLOSAT, solo línea de guiones
-    function agregarLineaHorizontalGuionesConFor(yPosition) {
-      dibujarLineaPunteada(yPosition);
-    }
-
-    agregarLineaHorizontalGuionesConFor(posicionActual);
-    posicionActual += 15;
-  }
-
-  // 4. CÓDIGO DE BARRAS (altura: ~70pt)
-  verificarEspacio(70);
-
-  if (barcodeDataURL) {
-    const barcodeWidth = 315;
-    const barcodeHeight = 40;
-    const barcodeX = 305 - barcodeWidth / 2;
-    const barcodeY = posicionActual;
-
-    // Agregar código de barras
-    pdf.addImage(
-      barcodeDataURL,
-      "PNG",
-      barcodeX,
-      barcodeY,
-      barcodeWidth,
-      barcodeHeight,
-    );
-
-    // Texto del proveedor tecnológico a la derecha del código de barras
-    const textoProveedor1 = "Proveedor Tecnológico: SOFTLAND -";
-    const textoProveedor2 = " NIT: 8000909634";
-    const textoX = barcodeX + barcodeWidth + 14;
-    const textoY = barcodeY + barcodeHeight / 2 + 3;
-
     pdf.setFontSize(6.5);
-    pdf.setFont(FUENTE, "normal");
     pdf.setTextColor(0, 0, 0);
-    pdf.text(textoProveedor1, textoX, textoY);
-    pdf.text(textoProveedor2, textoX, textoY + 7);
-
-    // Crear un área clickeable invisible sobre el texto
-    const textoWidth = pdf.getStringUnitWidth(textoProveedor1) * 6.5;
-    const textoHeight = 14;
-
-    pdf.link(textoX, textoY - textoHeight, textoWidth, textoHeight, {
-      url: "http://www.softland.com/co/",
-    });
-
-    // Texto del código de barras debajo (centrado)
+    const textoX = x + ancho + 14;
+    const textoY = y0 + ALTO_CODIGO_BARRAS / 2;
+    pdf.text("Proveedor Tecnológico: SOFTLAND -", textoX, textoY);
+    pdf.text(" NIT: 8000909634", textoX, textoY + 7);
+    pdf.link(textoX, textoY - 8, 110, 16, { url: "http://www.softland.com/co/" });
+    pdf.setFont(FUENTE, "bold");
     pdf.setFontSize(7);
-    pdf.setFont(FUENTE, "bold");
-    const barcodeText = `${textoCodigoBarras}`;
-    const barcodeTextY = barcodeY + barcodeHeight + 8;
-    pdf.text(barcodeText, 305, barcodeTextY, { align: "center" });
+    pdf.text(textoCodigoBarras, 305, y0 + ALTO_CODIGO_BARRAS + 8, { align: "center" });
     pdf.setFont(FUENTE, "normal");
-
-    // Actualizar posición
-    posicionActual = barcodeY + barcodeHeight + 14;
   }
-
-  // 5. BLOQUE DE PAGO: la identidad del cliente ya aparece en el encabezado.
-  const panelAlto = 124;
-  // El bloque de pago puede llegar hasta el pie de página (límite 770)
-  if (posicionActual + 22 + panelAlto > 770) {
-    pdf.addPage();
-    posicionActual = Y_INICIO_CONTINUACION + 8;
-  }
-  const tablasInferioresY = posicionActual;
-  const seccionX = 20;
-  const seccionAncho = 570;
-  const panelY = tablasInferioresY + 22;
-  const panelAncho = 278;
-  const panelEfectivoX = 20;
-  const panelChequeX = 312;
-
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(8);
-  pdf.setTextColor(25, 35, 50);
-  pdf.text("INFORMACIÓN PARA EL PAGO", seccionX, tablasInferioresY + 10);
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.8);
-  pdf.line(
-    seccionX,
-    tablasInferioresY + 14,
-    seccionX + seccionAncho,
-    tablasInferioresY + 14,
-  );
-
-  const dibujarPanel = (x, titulo) => {
-    pdf.setFillColor(255, 255, 255);
-    pdf.setDrawColor(0, 0, 0);
-    pdf.setLineWidth(0.85);
-    pdf.rect(x, panelY, panelAncho, panelAlto, "FD");
-    pdf.setFillColor(238, 241, 245);
-    pdf.rect(x, panelY, panelAncho, 15, "F");
-    pdf.setFont(FUENTE, "bold");
-    pdf.setFontSize(8);
-    pdf.setTextColor(25, 35, 50);
-    pdf.text(titulo, x + 8, panelY + 10);
-    pdf.setDrawColor(0, 0, 0);
-    pdf.setLineWidth(0.55);
-    pdf.line(x, panelY + 15, x + panelAncho, panelY + 15);
-  };
-
-  dibujarPanel(panelEfectivoX, "PAGO EN EFECTIVO / BANCOS");
-  dibujarPanel(panelChequeX, "PAGO CON CHEQUE");
-
-  // Bancos disponibles para pagos en efectivo.
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(6.5);
-  pdf.setTextColor(60, 70, 80);
-  pdf.text("BANCO", panelEfectivoX + 8, panelY + 26);
-  pdf.text("CUENTA", panelEfectivoX + 93, panelY + 26);
-  pdf.text("CONVENIO", panelEfectivoX + 205, panelY + 26);
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.5);
-  pdf.line(
-    panelEfectivoX + 7,
-    panelY + 29,
-    panelEfectivoX + panelAncho - 7,
-    panelY + 29,
-  );
 
   const bancos = [
     ["Bancolombia", "CTA CTE 00103618653", "10978"],
@@ -1072,104 +634,136 @@ const generarFacturaDIAN = async (
     ["Agrario", "CTA CTE 0-1303-060202-6", "17087"],
   ];
 
-  pdf.setFont(FUENTE, "normal");
-  pdf.setFontSize(6.5);
-  bancos.forEach(([banco, cuenta, convenio], index) => {
-    const y = panelY + 38 + index * 10.5;
-    pdf.text(banco, panelEfectivoX + 8, y, { maxWidth: 82 });
-    pdf.text(cuenta, panelEfectivoX + 93, y, { maxWidth: 108 });
-    pdf.text(convenio, panelEfectivoX + 205, y, { maxWidth: 65 });
-    if (index < bancos.length - 1) {
-      pdf.line(
-        panelEfectivoX + 7,
-        y + 3,
-        panelEfectivoX + panelAncho - 7,
-        y + 3,
-      );
-    }
-  });
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(7);
-  pdf.setFillColor(238, 241, 245);
-  pdf.rect(panelEfectivoX + 1, panelY + 95, panelAncho - 2, 18, "F");
-  pdf.text("TOTAL EFECTIVO", panelEfectivoX + 8, panelY + 107);
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.65);
-  pdf.rect(panelEfectivoX + 145, panelY + 97, 124, 14);
-  pdf.setFont(FUENTE, "normal");
-  pdf.setFontSize(6);
-  pdf.text(
-    "Consulte el convenio correspondiente al banco.",
-    panelEfectivoX + 8,
-    panelY + 120,
-  );
+  function dibujarCuponesPago(y0) {
+    const ancho = 282;
+    const efectivoX = 20;
+    const chequeX = 308;
+    const alto = ALTO_PANEL_PAGO;
 
-  // Espacios para registrar cheques; el cliente ya está identificado arriba.
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(6.5);
-  pdf.setTextColor(60, 70, 80);
-  pdf.text("BANCO", panelChequeX + 8, panelY + 26);
-  pdf.text("NÚMERO DE CHEQUE", panelChequeX + 92, panelY + 26);
-  pdf.text("VALOR", panelChequeX + 218, panelY + 26);
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.5);
-  [panelY + 29, panelY + 45, panelY + 61, panelY + 77].forEach((y) =>
-    pdf.line(panelChequeX + 7, y, panelChequeX + panelAncho - 7, y),
-  );
-  [panelChequeX + 84, panelChequeX + 210].forEach((x) =>
-    pdf.line(x, panelY + 15, x, panelY + 77),
-  );
-  pdf.setFont(FUENTE, "normal");
-  pdf.setTextColor(0, 0, 0);
-  pdf.setFontSize(7);
-  pdf.text("No. de cheques:", panelChequeX + 8, panelY + 90);
-  pdf.line(panelChequeX + 62, panelY + 92, panelChequeX + 150, panelY + 92);
-  pdf.text("Total cheques:", panelChequeX + 158, panelY + 90);
-  pdf.line(
-    panelChequeX + 210,
-    panelY + 92,
-    panelChequeX + panelAncho - 8,
-    panelY + 92,
-  );
-  pdf.setFillColor(238, 241, 245);
-  pdf.rect(panelChequeX + 1, panelY + 99, panelAncho - 2, 24, "F");
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(8);
-  pdf.text("TOTAL A PAGAR", panelChequeX + 8, panelY + 114);
-  pdf.setDrawColor(0, 0, 0);
-  pdf.setLineWidth(0.65);
-  pdf.rect(panelChequeX + 145, panelY + 103, 124, 16);
+    const panel = (x, titulo) => {
+      pdf.setFillColor(255, 255, 255);
+      pdf.setDrawColor(0, 0, 0);
+      pdf.setLineWidth(0.8);
+      pdf.rect(x, y0, ancho, alto, "FD");
+      pdf.setFillColor(238, 241, 245);
+      pdf.rect(x, y0, ancho, 13, "F");
+      pdf.setLineWidth(0.5);
+      pdf.line(x, y0 + 13, x + ancho, y0 + 13);
+      pdf.setFont(FUENTE, "bold");
+      pdf.setFontSize(7.5);
+      pdf.setTextColor(25, 35, 50);
+      pdf.text(titulo, x + 6, y0 + 9.5);
+      // Número de factura y cliente en cada cupón (como Softland)
+      pdf.setFont(FUENTE, "normal");
+      pdf.setFontSize(6);
+      pdf.text(`Factura ${fac.FACTURA} · NIT ${fac.NIT_RECEPTOR || ""}`, x + ancho - 6, y0 + 9.5, {
+        align: "right",
+      });
+    };
 
-  const totalPaginas = pdf.internal.getNumberOfPages();
-
-  // Cabecera completa en cada página adicional
-  for (let pagina = 2; pagina <= totalPaginas; pagina++) {
-    pdf.setPage(pagina);
+    // --- Efectivo / bancos ---
+    panel(efectivoX, "PAGO EN EFECTIVO / BANCOS");
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(6.2);
+    pdf.setTextColor(60, 70, 80);
+    pdf.text("BANCO", efectivoX + 6, y0 + 21);
+    pdf.text("CUENTA", efectivoX + 90, y0 + 21);
+    pdf.text("CONVENIO", efectivoX + 205, y0 + 21);
     pdf.setDrawColor(0, 0, 0);
-    pdf.setLineWidth(0.75);
+    pdf.setLineWidth(0.4);
+    pdf.line(efectivoX + 5, y0 + 23.5, efectivoX + ancho - 5, y0 + 23.5);
+    pdf.setFont(FUENTE, "normal");
     pdf.setTextColor(0, 0, 0);
-    pdf.line(20, 120, 590, 120);
-    await encabezado();
-    dibujarTitulo();
-    infoCliente();
-    infoFactura();
+    bancos.forEach(([banco, cuenta, convenio], i) => {
+      const y = y0 + 31 + i * 8.3;
+      pdf.text(banco, efectivoX + 6, y);
+      pdf.text(cuenta, efectivoX + 90, y);
+      pdf.text(convenio, efectivoX + 205, y);
+    });
+    pdf.setFillColor(238, 241, 245);
+    pdf.rect(efectivoX + 1, y0 + alto - 17, ancho - 2, 16, "F");
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(7);
+    pdf.text("TOTAL EFECTIVO", efectivoX + 6, y0 + alto - 6);
+    pdf.setLineWidth(0.6);
+    pdf.rect(efectivoX + 150, y0 + alto - 15, 124, 12);
+
+    // --- Cheque ---
+    panel(chequeX, "PAGO CON CHEQUE");
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(6.2);
+    pdf.setTextColor(60, 70, 80);
+    pdf.text("BANCO", chequeX + 6, y0 + 21);
+    pdf.text("NÚMERO DE CHEQUE", chequeX + 92, y0 + 21);
+    pdf.text("VALOR", chequeX + 220, y0 + 21);
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.4);
+    [23.5, 36, 48.5, 61].forEach((d) => pdf.line(chequeX + 5, y0 + d, chequeX + ancho - 5, y0 + d));
+    [86, 212].forEach((d) => pdf.line(chequeX + d, y0 + 13, chequeX + d, y0 + 61));
+    pdf.setFont(FUENTE, "normal");
+    pdf.setTextColor(0, 0, 0);
+    pdf.setFontSize(6.8);
+    pdf.text("No. de cheques:", chequeX + 6, y0 + 72);
+    pdf.line(chequeX + 60, y0 + 73.5, chequeX + 140, y0 + 73.5);
+    pdf.text("Total cheques:", chequeX + 150, y0 + 72);
+    pdf.line(chequeX + 200, y0 + 73.5, chequeX + ancho - 6, y0 + 73.5);
+    pdf.setFillColor(238, 241, 245);
+    pdf.rect(chequeX + 1, y0 + alto - 17, ancho - 2, 16, "F");
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(7.5);
+    pdf.text("TOTAL A PAGAR", chequeX + 6, y0 + alto - 6);
+    pdf.setLineWidth(0.6);
+    pdf.rect(chequeX + 150, y0 + alto - 15, 124, 12);
+    pdf.setFont(FUENTE, "normal");
   }
 
-  for (let i = 1; i <= totalPaginas; i++) {
-    pdf.setPage(i);
-    const anchoPagina = pdf.internal.pageSize.getWidth();
-    const altoPagina = pdf.internal.pageSize.getHeight();
+  function dibujarPie() {
+    let y = Y_PIE;
+    dibujarFirmasYTotales(y);
+    y += ALTO_FIRMAS + SEPARACION;
+    dibujarObservaciones(y);
+    y += ALTO_OBSERVACIONES + SEPARACION;
+
     pdf.setFont(FUENTE, "normal");
-    pdf.setFontSize(7);
-    pdf.setTextColor(90, 100, 110);
-    pdf.text(
-      `Página ${i} de ${totalPaginas}`,
-      anchoPagina - 20,
-      altoPagina - 12,
-      {
-        align: "right",
-      },
-    );
+    pdf.setFontSize(6.3);
+    pdf.setTextColor(0, 0, 0);
+    lineasSellosat.forEach((linea) => {
+      y += INTERLINEA_SELLOSAT;
+      pdf.text(linea, 20, y - 1.5);
+    });
+    y += 4;
+    dibujarLineaPunteada(y);
+    y += 4;
+    dibujarCodigoBarras(y);
+    y += ALTO_CODIGO_BARRAS + 12;
+    dibujarCuponesPago(y);
+  }
+
+  function dibujarNumeroPagina(numero, totalHojas) {
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(9);
+    pdf.setTextColor(0, 0, 0);
+    pdf.text(`Página: ${numero}/${totalHojas}`, 20, 134);
+    pdf.setFont(FUENTE, "normal");
+  }
+
+  // ---------- Dibujar todas las hojas ----------
+  for (let indice = 0; indice < paginas.length; indice++) {
+    if (indice > 0) {
+      pdf.addPage();
+      pdf.setDrawColor(0, 0, 0);
+      pdf.setLineWidth(0.75);
+      pdf.setTextColor(0, 0, 0);
+      pdf.line(20, 120, 590, 120);
+      await encabezado();
+      dibujarTitulo();
+      infoCliente();
+      infoFactura();
+    }
+    dibujarNumeroPagina(indice + 1, paginas.length);
+    dibujarEncabezadosTabla(Y_ENCABEZADO_TABLA);
+    dibujarFilas(paginas[indice]);
+    dibujarPie();
   }
 
   const pdfBlob = pdf.output("blob");
