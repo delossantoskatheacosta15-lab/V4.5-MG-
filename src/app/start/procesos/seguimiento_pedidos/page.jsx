@@ -527,6 +527,9 @@ export default function SeguimientoPedidos() {
           autoHeight
           loading={cargando}
           pageSizeOptions={[10]}
+          initialState={{
+            pagination: { paginationModel: { page: 0, pageSize: 10 } },
+          }}
           sx={{
             "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
             fontSize: isSmall ? "0.8rem" : "0.9rem",
