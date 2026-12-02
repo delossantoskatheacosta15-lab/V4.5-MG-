@@ -242,7 +242,7 @@ const DetalleDigitadosPorFacturar = () => {
     ]);
     const pdf = new jsPDF({ orientation: "landscape", unit: "pt", format: "letter" });
     const ancho = pdf.internal.pageSize.getWidth();
-    const fechaGeneracion = new Date().toLocaleDateString("es-CO");
+    const fechaGeneracion = formatearFechaHora(new Date());
     const dinero = (valor) =>
       new Intl.NumberFormat("es-CO", {
         minimumFractionDigits: 0,
