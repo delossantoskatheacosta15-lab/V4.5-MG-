@@ -8,7 +8,7 @@ export const config = {
   matcher: ["/start/:path*"], // Rutas protegidas
 };
 
-export function middleware(request) {
+export function proxy(request) {
   const { pathname } = request.nextUrl;
 
   // Si es una ruta pública, deja pasar

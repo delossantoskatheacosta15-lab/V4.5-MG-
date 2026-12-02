@@ -3937,10 +3937,6 @@ export const PedidosC = () => {
             : {}),
         };
 
-        if (!encabezadoCompleto) {
-          encabezadoCompleto = {};
-        }
-
         setClienteP(pedidoCompleto);
         setPedido([pedidoCompleto]);
         setBusqueda("");
