@@ -139,7 +139,7 @@ export const PedidosC = () => {
   const [productosSeleccionados, setProductosSeleccionados] = useState([]);
 
   // Los pedidos facturados, cancelados o anulados se consultan, pero no se
-  // modifican. NORMAL (N) y BACKORDER (B) siguen siendo editables.
+  // modifican. NORMAL (N) es editable; BACKORDER (B) tiene reglas aparte.
   // Se revisan ambos campos porque el API puede entregar el nombre o el código.
   const estadosPedido = [
     clienteP?.ESTADONOMBRE,
@@ -157,6 +157,13 @@ export const PedidosC = () => {
       "C",
     ].includes(estado),
   );
+
+  // BACKORDER (B): no se edita el pedido, pero sí se permite DISP,
+  // imprimir/PDF, cancelar y cerrar.
+  const esBackorder = estadosPedido.some((estado) =>
+    ["BACKORDER", "B"].includes(estado),
+  );
+  const pedidoSinEdicion = pedidoSoloConsulta || esBackorder;
 
   //redireccion
   const [esRedireccionDesdeCrear, setEsRedireccionDesdeCrear] = useState(false);
@@ -2128,11 +2135,13 @@ export const PedidosC = () => {
     }
   };
   const toggleEditarEncabezado = async () => {
-    if (pedidoSoloConsulta) {
+    if (pedidoSinEdicion) {
       Swal.fire({
         icon: "info",
         title: "Pedido de solo consulta",
-        text: "Los pedidos facturados o cancelados no se pueden modificar.",
+        text: esBackorder
+          ? "Los pedidos en BACKORDER no se pueden editar. Solo se permite DISP, imprimir y cancelar."
+          : "Los pedidos facturados o cancelados no se pueden modificar.",
         confirmButtonText: "Entendido",
       });
       return;
@@ -3125,11 +3134,13 @@ export const PedidosC = () => {
   };
 
   const guardarEncabezadoPedido = async () => {
-    if (pedidoSoloConsulta) {
+    if (pedidoSinEdicion) {
       Swal.fire({
         icon: "info",
         title: "Pedido de solo consulta",
-        text: "Los pedidos facturados o cancelados no se pueden modificar.",
+        text: esBackorder
+          ? "Los pedidos en BACKORDER no se pueden editar. Solo se permite DISP, imprimir y cancelar."
+          : "Los pedidos facturados o cancelados no se pueden modificar.",
         confirmButtonText: "Entendido",
       });
       return;
@@ -4783,7 +4794,7 @@ export const PedidosC = () => {
                     }}
                     onClick={cancelarEdicion}
                     startIcon={<CancelIcon />}
-                    disabled={esRedireccionDesdeCrear || pedidoSoloConsulta}
+                    disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
                   ></Button>
                   <Button
                     title="Guardar cambios"
@@ -4805,7 +4816,7 @@ export const PedidosC = () => {
                     }}
                     onClick={guardarEncabezadoPedido}
                     startIcon={<SaveIcon />}
-                    disabled={esRedireccionDesdeCrear || pedidoSoloConsulta}
+                    disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
                   >
                     {" "}
                   </Button>
@@ -4827,7 +4838,7 @@ export const PedidosC = () => {
                       }
                       existingProducts={productosP.filter((p) => !p.TEMPORAL)}
                       editMode={editandoEncabezado}
-                      deshabilitarExcel={excelDeshabilitado || pedidoSoloConsulta}
+                      deshabilitarExcel={excelDeshabilitado || pedidoSinEdicion}
                     />
                   </Box>
                 </>
@@ -4850,7 +4861,7 @@ export const PedidosC = () => {
                   }}
                   onClick={toggleEditarEncabezado}
                   disabled={
-                    esRedireccionDesdeCrear || !clienteP?.PEDIDO || pedidoSoloConsulta
+                    esRedireccionDesdeCrear || !clienteP?.PEDIDO || pedidoSinEdicion
                   }
                 >
                   <EditIcon fontSize="small" />
@@ -4878,7 +4889,7 @@ export const PedidosC = () => {
                 disabled={
                   esRedireccionDesdeCrear ||
                   !clienteP?.PEDIDO ||
-                  pedidoSoloConsulta
+                  pedidoSinEdicion
                 }
                 pedidoId={clienteP?.PEDIDO}
                 usuario={auth?.USUARIO}
@@ -4925,7 +4936,7 @@ export const PedidosC = () => {
                 disabled={
                   !clienteP?.PEDIDO ||
                   esRedireccionDesdeCrear ||
-                  pedidoSoloConsulta
+                  pedidoSinEdicion
                 }
                 esRedireccionDesdeCrear={esRedireccionDesdeCrear}
                 onSepararExitoso={handleSepararExitoso}
@@ -4948,7 +4959,7 @@ export const PedidosC = () => {
                 disabled={
                   esRedireccionDesdeCrear ||
                   !clienteP?.PEDIDO ||
-                  pedidoSoloConsulta
+                  pedidoSinEdicion
                 }
               >
                 <SaveIcon fontSize="small" />
@@ -5547,7 +5558,7 @@ export const PedidosC = () => {
                       boxShadow: 2,
                     }}
                     onClick={() => setOpenM(true)}
-                    disabled={esRedireccionDesdeCrear || pedidoSoloConsulta}
+                    disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
                   >
                     <AddToPhotosOutlinedIcon />
                   </Button>
