@@ -22,6 +22,7 @@ import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
 import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import TableViewIcon from "@mui/icons-material/TableView";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const getPedidoRowId = (row) => row.NUMPED || `${row.FECHA_PEDIDO}-${row.CODCLIENTE}`;
 
@@ -624,7 +625,7 @@ const DetalleDigitadosPorFacturar = () => {
                   </Box>
                 ) : (
                   <DataGrid
-                    rows={pedidosFiltrados}
+                    rows={ordenarPorFechaDesc(pedidosFiltrados, "FECHA_PEDIDO")}
                     columns={columns}
                     getRowId={getPedidoRowId}
                     initialState={{

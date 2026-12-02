@@ -25,6 +25,7 @@ import ClearIcon from "@mui/icons-material/Clear";
 import { Conexion } from "@/conexion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 // ------------------------------------------------------------
 // FUNCIONES AUXILIARES
@@ -226,7 +227,7 @@ export default function DetallePendietes({ vendedor }) {
   }
 
   // Paginación local sobre los datos filtrados
-  const paginatedData = datosFiltrados.slice(
+  const paginatedData = ordenarPorFechaDesc(datosFiltrados, "FECHA_PEDIDO").slice(
     page * rowsPerPage,
     page * rowsPerPage + rowsPerPage
   );

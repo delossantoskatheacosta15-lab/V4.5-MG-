@@ -28,6 +28,7 @@ import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const quitarTildes = (texto) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -703,7 +704,7 @@ const Pedidos = () => {
                   rows={
                     cargando && filteredOrders.length === 0
                       ? []
-                      : filteredOrders
+                      : ordenarPorFechaDesc(filteredOrders, "FECHA_PEDIDO")
                   }
                   columns={columns}
                   localeText={esES.components.MuiDataGrid.defaultProps.localeText}

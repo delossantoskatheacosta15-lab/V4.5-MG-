@@ -16,6 +16,7 @@ import {
   Button,
   Tooltip,
 } from "@mui/material";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
 import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
 
@@ -356,7 +357,7 @@ const PedidosSinArticulosMovil = () => {
               <Box sx={{ width: "100%", minHeight: "400px" }}>
                 {gridLista && (
                   <DataGrid
-                    rows={pedidosFiltrados}
+                    rows={ordenarPorFechaDesc(pedidosFiltrados, "FECHA_PEDIDO")}
                     columns={columns}
                     localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                     getRowId={getPedidoRowId}

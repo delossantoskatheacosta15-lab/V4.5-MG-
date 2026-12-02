@@ -23,6 +23,7 @@ import {
   Tooltip,
 } from "@mui/material";
 import Link from "next/link";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -1068,7 +1069,7 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
-                      rows={pedidos}
+                      rows={ordenarPorFechaDesc(pedidos, "FECHA")}
                       columns={columnsP}
                       getRowId={(row) => row.PEDIDO}
                       pageSizeOptions={[12, 20, 30]}
@@ -1135,7 +1136,7 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
-                      rows={facturas}
+                      rows={ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
                       columns={columnsF}
                       initialState={{
                         pagination: {

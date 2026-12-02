@@ -26,6 +26,7 @@ import GuiasModal from "@/app/components/modals/GuiasModal";
 
 import { Conexion } from "@/conexion";
 import ActualizarSeguimiento from "@/app/start/procesos/seguimiento_pedidos/actualizar_segui";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 export default function SeguimientoPedidos() {
   const { auth } = useAuth();
@@ -521,7 +522,7 @@ export default function SeguimientoPedidos() {
         </Typography>
 
         <DataGrid
-          rows={rows}
+          rows={ordenarPorFechaDesc(rows, "fechaGestion")}
           columns={columns}
           getRowId={(row) => row.id}
           autoHeight

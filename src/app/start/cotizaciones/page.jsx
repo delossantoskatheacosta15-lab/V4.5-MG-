@@ -31,6 +31,7 @@ import PrintIcon from "@mui/icons-material/Print";
 import { format } from "date-fns";
 import SendIcon from "@mui/icons-material/Send";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const fDate = (value) => {
   if (!value) return "";
@@ -687,7 +688,7 @@ const Cotizaciones = () => {
                 }}
               >
                 <DataGrid
-                  rows={cotizacionesFiltradas}
+                  rows={ordenarPorFechaDesc(cotizacionesFiltradas, "fecha_pedido")}
                   columns={columns}
                   localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando}

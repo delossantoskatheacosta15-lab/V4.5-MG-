@@ -10,6 +10,7 @@ import {
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows }) => {
   const fDate = (dateString) => {
@@ -167,7 +168,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
     >
       <DataGrid
         density="compact"
-        rows={cargando || !facturas ? [] : facturas}
+        rows={cargando || !facturas ? [] : ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
         columns={columnsF}
         loading={cargando}
         autoHeight // ✅ Añadir esta prop

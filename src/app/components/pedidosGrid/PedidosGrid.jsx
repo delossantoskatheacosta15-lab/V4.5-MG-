@@ -10,6 +10,7 @@ import {
 import { DataGrid } from "@mui/x-data-grid";
 import { useState } from "react";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const PedidosGrid = ({
   pedidos,
@@ -98,7 +99,7 @@ const PedidosGrid = ({
     >
       <DataGrid
         density="compact"
-        rows={cargando ? [] : pedidos || []}
+        rows={cargando ? [] : ordenarPorFechaDesc(pedidos, "FECHA_PEDIDO")}
         columns={columnsP}
         loading={cargando}
         getRowId={(row) => row.PEDIDO}

@@ -23,6 +23,7 @@ import Banner from "@/app/components/banner/Banner";
 import ActualizarEntrega from "@/app/start/procesos/recepcion/actualizarEntrega";
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import CloseIcon from "@mui/icons-material/Close";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 // Aviso visible mientras se cargan los pedidos recibidos
 function RecepcionCargando() {
@@ -352,7 +353,7 @@ function RecepcionPedidos() {
 
           <Box sx={{ width: "100%" }}>
             <DataGrid
-              rows={rows}
+              rows={ordenarPorFechaDesc(rows, "fechaGestion")}
               columns={columns}
               loading={cargando}
               slots={{

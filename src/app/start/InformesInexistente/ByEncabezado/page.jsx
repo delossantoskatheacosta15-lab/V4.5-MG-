@@ -19,6 +19,7 @@ import {
 } from "@mui/material";
 import { useRouter } from "next/navigation";
 import CloseIcon from "@mui/icons-material/Close";
+import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const columns = [
   { field: "NUMPED", headerName: "N° PEDIDO", width: 150 },
@@ -385,7 +386,7 @@ const PedidosSinSubirMovil = () => {
                   }
                 >
                   <DataGrid
-                    rows={pedidosFiltrados}
+                    rows={ordenarPorFechaDesc(pedidosFiltrados, "FECHA")}
                     columns={columns}
                     getRowId={getPedidoRowId}
                     initialState={gridInitialState}
