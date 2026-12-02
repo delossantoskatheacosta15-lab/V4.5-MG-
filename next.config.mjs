@@ -13,6 +13,12 @@ const nextConfig = {
         : false,
   },
 
+  // Solo modo desarrollo (npm run dev): Next 16 bloquea por defecto la
+  // recarga en vivo (HMR) cuando se entra por la IP de la red en vez de
+  // localhost. Sin esto, la página por IP falla y no deja iniciar sesión.
+  // Agregar aquí la IP del equipo donde corre `npm run dev`.
+  allowedDevOrigins: ["172.20.100.127"],
+
   images: {
     unoptimized: true,
   },
