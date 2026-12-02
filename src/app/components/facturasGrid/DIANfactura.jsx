@@ -61,28 +61,14 @@ const generarFacturaDIAN = async (
     }
   };
 
-  const generarQRAltaCalidad = async (datos) => {
-    try {
-      const canvas = document.createElement("canvas");
-      const size = 400;
-      canvas.width = size;
-      canvas.height = size;
-
-      await QRCode.toCanvas(canvas, datos, {
-        width: size,
-        margin: 4,
-        errorCorrectionLevel: "M",
-        color: {
-          dark: "#000000",
-          light: "#FFFFFF",
-        },
-      });
-
-      return canvas.toDataURL("image/png");
-    } catch (error) {
-      console.error("Error generando QR de alta calidad:", error);
-      return null;
-    }
+  // Enlace de validación DIAN a partir del SELLOSAT (CUFE)
+  const obtenerEnlaceQR = () => {
+    const sello = String(fac.SELLOSAT || "");
+    const enlace = sello.match(/https?:\/\/catalogo-vpfe\.dian\.gov\.co\/\S+/i)?.[0];
+    if (enlace) return enlace;
+    const cufe = sello.match(/documentkey=([0-9a-f]{40,})/i)?.[1] || sello.match(/\b[0-9a-f]{96}\b/i)?.[0];
+    if (cufe) return `https://catalogo-vpfe.dian.gov.co/document/searchqr?documentkey=${cufe}`;
+    return sello; // último recurso: el texto completo
   };
 
   // Extraer información de la factura
@@ -106,7 +92,7 @@ const generarFacturaDIAN = async (
   const ratio = originalHeight / originalWidth;
   const height = width * ratio;
 
-  let qrCabecera = null;
+  let qrModulos = null; // matriz del QR (se calcula una sola vez)
 
   async function encabezado() {
     pdf.addImage("/logo3_factura.png", "PNG", 20, 22, 118, 118 * ratio);
@@ -147,29 +133,36 @@ const generarFacturaDIAN = async (
     pdf.text("autoriza del No. FE36001 al FE440000", 300, 96);
     pdf.text("vigencia 12 meses", 300, 104);
 
-    // CÓDIGO QR DIAN
+    // CÓDIGO QR DIAN (vectorial: cada módulo es un rectángulo nítido,
+    // se escanea bien en pantalla e impreso; sin recuadro alrededor)
     try {
-      const fechaExpedicion = fac.FECHA
-        ? format(new Date(fac.FECHA), "yyyy-MM-dd")
-        : format(new Date(), "yyyy-MM-dd");
+      // El QR lleva solo el enlace de validación de la DIAN: al escanearlo
+      // se abre la factura en catalogo-vpfe.dian.gov.co. (Antes llevaba todo
+      // el texto del SELLOSAT: al escanear salía texto y no un enlace.)
+      if (!qrModulos) {
+        qrModulos = QRCode.create(obtenerEnlaceQR(), { errorCorrectionLevel: "M" }).modules;
+      }
+      const qrSize = 100;
+      const qrX = 480;
+      const qrY = 10;
+      const zonaSilencio = 2; // módulos blancos alrededor (requeridos para leerlo)
+      const modulo = qrSize / (qrModulos.size + zonaSilencio * 2);
 
-      // FORMATO DIAN ESTÁNDAR con información real
-      const datosQR = [fac.SELLOSAT].join("|");
-
-      if (!qrCabecera) qrCabecera = await generarQRAltaCalidad(datosQR);
-      const qrDataURL = qrCabecera;
-
-      if (qrDataURL) {
-        const qrSize = 100;
-        const qrX = 480;
-        const qrY = 10;
-
-        pdf.setFillColor(255, 255, 255);
-        pdf.rect(qrX - 2, qrY - 2, qrSize + 4, qrSize + 4, "F");
-        pdf.addImage(qrDataURL, "PNG", qrX, qrY, qrSize, qrSize);
-        pdf.setDrawColor(0, 0, 0);
-        pdf.setLineWidth(0.5);
-        pdf.rect(qrX, qrY, qrSize, qrSize);
+      pdf.setFillColor(255, 255, 255);
+      pdf.rect(qrX, qrY, qrSize, qrSize, "F");
+      pdf.setFillColor(0, 0, 0);
+      for (let fila = 0; fila < qrModulos.size; fila++) {
+        for (let col = 0; col < qrModulos.size; col++) {
+          if (qrModulos.get(fila, col)) {
+            pdf.rect(
+              qrX + (col + zonaSilencio) * modulo,
+              qrY + (fila + zonaSilencio) * modulo,
+              modulo + 0.05, // pequeño solape para que no queden líneas blancas
+              modulo + 0.05,
+              "F",
+            );
+          }
+        }
       }
     } catch (error) {
       console.error("Error generando QR:", error);
@@ -518,8 +511,6 @@ const generarFacturaDIAN = async (
           pdf.text(textoStr, col.posX + 2, textY);
         }
       });
-      pdf.setLineWidth(0.4);
-      pdf.line(20, y + fila.alto, 590, y + fila.alto);
       y += fila.alto;
     });
   }
