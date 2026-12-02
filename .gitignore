@@ -14,6 +14,7 @@
 
 # production
 /build
+/out/
 conexion.js
 
 # misc
@@ -35,3 +36,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# entorno y respaldos
+.env
+*.respaldo

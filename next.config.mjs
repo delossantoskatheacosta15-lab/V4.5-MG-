@@ -1,30 +1,30 @@
+// URL del backend FastAPI. Se puede cambiar con la variable de entorno API_URL.
+const API_URL = process.env.API_URL || "http://172.20.20.3:8001";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: "standalone",
 
-  output: 'standalone',
-
-  // 1. Agrega esto para ignorar ESLint en el build
-  eslint: {
-    ignoreDuringBuilds: true,
+  // En producción se eliminan los console.log de depuración
+  // (se conservan console.error y console.warn).
+  compiler: {
+    removeConsole:
+      process.env.NODE_ENV === "production"
+        ? { exclude: ["error", "warn"] }
+        : false,
   },
 
-  // 2. (Opcional) Si también te da errores de TypeScript, agrega esto:
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  
   images: {
     unoptimized: true,
   },
 
-  //output: 'export',
   trailingSlash: true,
 
   async rewrites() {
     return [
       {
         source: "/api/:path*",
-        destination: "http://172.20.20.3:8001/:path*",
+        destination: `${API_URL}/:path*`,
       },
     ];
   },

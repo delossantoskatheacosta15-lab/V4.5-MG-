@@ -1,10 +1,10 @@
 // app/api/pedidos/route.js
 import { Conexion } from "@/conexion";
-import { error } from "pdf-lib";
 
 export async function GET() {
   try {
     const res = await fetch(`${Conexion.url}/pedidos/listar`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
     return new Response(JSON.stringify(data), {
@@ -32,7 +32,7 @@ export async function POST(req) {
     });
 
     if (!res.ok) {
-      throw new error("Error al guardar el pedido");
+      throw new Error(`Error al guardar el pedido (HTTP ${res.status})`);
     }
     const data = await res.json();
 

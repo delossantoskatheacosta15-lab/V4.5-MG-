@@ -99,6 +99,9 @@ function AsignacionPedidos() {
           fetch("/api/tipos_gestion", { signal }),
         ]);
 
+        if (!resEmpleados.ok || !resPedidos.ok) {
+          throw new Error("El servidor no devolvió empleados o pedidos");
+        }
         const empleadosData = await resEmpleados.json();
         const pedidosData = await resPedidos.json();
         const gestionData = await resGestion.json();
@@ -114,11 +117,11 @@ function AsignacionPedidos() {
         if (signal.aborted) return;
 
         setEmpleados(
-          empleadosData.sort((a, b) =>
+          (Array.isArray(empleadosData) ? empleadosData : []).sort((a, b) =>
             (a.NOMBRE || "").localeCompare(b.NOMBRE || "")
           )
         );
-        setPedidosDisponibles(pedidosData);
+        setPedidosDisponibles(Array.isArray(pedidosData) ? pedidosData : []);
         setTiposGestion(tiposGestionLista);
       } catch (error) {
         if (signal.aborted) return;

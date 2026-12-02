@@ -1,6 +1,9 @@
 services:
   nextjs-app:
-    build: .
+    build:
+      context: .
+      args:
+        - API_URL=${API_URL:-http://172.20.20.3:8001}
     container_name: mg-local-2026
     ports:
       - "3001:3001"
@@ -8,3 +11,4 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3001
+      - API_URL=${API_URL:-http://172.20.20.3:8001}

@@ -62,7 +62,7 @@ const registro = async (cedula) => {
 const Ingresos = () => {
   const inputRef = useRef(null);
   const [cedula, setCedula] = useState("");
-  const [online, setOnline] = useState(navigator.onLine);
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
     setOnline(navigator.onLine);

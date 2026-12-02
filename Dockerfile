@@ -13,6 +13,10 @@ RUN npm ci
 # Copiar el resto del código y compilar
 COPY . .
 
+# URL del backend (se usa en el build para los rewrites de /api)
+ARG API_URL=http://172.20.20.3:8001
+ENV API_URL=$API_URL
+
 # Desactivar telemetría durante el build
 ENV NEXT_TELEMETRY_DISABLED=1
 
@@ -30,6 +34,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV PORT=3001
 # Importante para que el servidor escuche correctamente en contenedores
 ENV HOSTNAME="0.0.0.0"
+ARG API_URL=http://172.20.20.3:8001
+ENV API_URL=$API_URL
 
 # Crear usuario de sistema para no correr como root
 RUN addgroup --system --gid 1001 nodejs

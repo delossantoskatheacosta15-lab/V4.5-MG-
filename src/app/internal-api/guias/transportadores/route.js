@@ -1,4 +1,4 @@
-const API_URL = "http://172.20.20.3:8001";
+import { URL_API_SERVIDOR as API_URL } from "@/conexion";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;

@@ -6,6 +6,7 @@ export async function GET() {
     const res = await fetch(
       `${Conexion.url}/pedidos_gestion/listar_empleados_cedi/`
     );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
 
     return new Response(JSON.stringify(data), {
