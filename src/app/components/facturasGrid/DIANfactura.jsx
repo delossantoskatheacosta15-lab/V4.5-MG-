@@ -106,6 +106,8 @@ const generarFacturaDIAN = async (
   const ratio = originalHeight / originalWidth;
   const height = width * ratio;
 
+  let qrCabecera = null;
+
   async function encabezado() {
     pdf.addImage("/logo3_factura.png", "PNG", 20, 22, 118, 118 * ratio);
 
@@ -154,7 +156,8 @@ const generarFacturaDIAN = async (
       // FORMATO DIAN ESTÁNDAR con información real
       const datosQR = [fac.SELLOSAT].join("|");
 
-      const qrDataURL = await generarQRAltaCalidad(datosQR);
+      if (!qrCabecera) qrCabecera = await generarQRAltaCalidad(datosQR);
+      const qrDataURL = qrCabecera;
 
       if (qrDataURL) {
         const qrSize = 100;
@@ -173,16 +176,23 @@ const generarFacturaDIAN = async (
     }
   }
 
+  // En las páginas 2, 3, ... el contenido empieza debajo de la cabecera
+  // (que se repite en todas las páginas, igual que la factura de Softland).
+  const Y_INICIO_CONTINUACION = 222;
+
+  function dibujarTitulo() {
+    pdf.setFont(FUENTE, "bold");
+    pdf.setFontSize(12);
+    pdf.setTextColor(0, 0, 0);
+    pdf.text(`FACTURA ELECTRÓNICA DE VENTA  No. ${fac.FACTURA}`, 590, 134, {
+      align: "right",
+    });
+    pdf.setFont(FUENTE, "normal");
+  }
+
   pdf.line(20, 120, 590, 120);
   await encabezado();
-
-  // Factura electronica
-  pdf.setFont(FUENTE, "bold");
-  pdf.setFontSize(12);
-  pdf.text(`FACTURA ELECTRÓNICA DE VENTA  No. ${fac.FACTURA}`, 590, 134, {
-    align: "right",
-  });
-  pdf.setFont(FUENTE, "normal");
+  dibujarTitulo();
 
   // Info cliente
   function infoCliente() {
@@ -572,8 +582,7 @@ const generarFacturaDIAN = async (
     productos.forEach((producto) => {
       if (currentY > 700) {
         pdf.addPage();
-        currentY = 50;
-        currentY = dibujarEncabezadosTabla(currentY);
+        currentY = dibujarEncabezadosTabla(Y_INICIO_CONTINUACION);
         pdf.setFontSize(7);
         pdf.setFont(FUENTE, "normal"); // <--- Restaurar normal
       }
@@ -702,7 +711,7 @@ const generarFacturaDIAN = async (
   function verificarEspacio(alturaNecesaria) {
     if (posicionActual + alturaNecesaria > 750) {
       pdf.addPage();
-      posicionActual = 50;
+      posicionActual = Y_INICIO_CONTINUACION + 8;
       return true; // Se agregó nueva página
     }
     return false; // No se necesitó nueva página
@@ -906,7 +915,7 @@ const generarFacturaDIAN = async (
         // Si estamos cerca del final de la página, agregar nueva página
         if (currentYPosition > 750) {
           pdf.addPage();
-          currentYPosition = 20;
+          currentYPosition = Y_INICIO_CONTINUACION + 12;
         }
 
         // Mostrar la línea
@@ -996,7 +1005,7 @@ const generarFacturaDIAN = async (
   // El bloque de pago puede llegar hasta el pie de página (límite 770)
   if (posicionActual + 22 + panelAlto > 770) {
     pdf.addPage();
-    posicionActual = 40;
+    posicionActual = Y_INICIO_CONTINUACION + 8;
   }
   const tablasInferioresY = posicionActual;
   const seccionX = 20;
@@ -1132,6 +1141,19 @@ const generarFacturaDIAN = async (
   pdf.rect(panelChequeX + 145, panelY + 103, 124, 16);
 
   const totalPaginas = pdf.internal.getNumberOfPages();
+
+  // Cabecera completa en cada página adicional
+  for (let pagina = 2; pagina <= totalPaginas; pagina++) {
+    pdf.setPage(pagina);
+    pdf.setDrawColor(0, 0, 0);
+    pdf.setLineWidth(0.75);
+    pdf.setTextColor(0, 0, 0);
+    pdf.line(20, 120, 590, 120);
+    await encabezado();
+    dibujarTitulo();
+    infoCliente();
+    infoFactura();
+  }
 
   for (let i = 1; i <= totalPaginas; i++) {
     pdf.setPage(i);
