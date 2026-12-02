@@ -216,7 +216,7 @@ const columnsP = [
     width: 110,
     valueFormatter: (value) => {
       const ped = Number(value).toFixed(0);
-      return `${parseFloat(ped).toLocaleString()}`;
+      return `${parseFloat(ped).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -226,7 +226,7 @@ const columnsP = [
     width: 120,
     valueFormatter: (value) => {
       const desp = Number(value).toFixed(0);
-      return `${parseFloat(desp).toLocaleString()}`;
+      return `${parseFloat(desp).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -236,7 +236,7 @@ const columnsP = [
     width: 120,
     valueFormatter: (value) => {
       const pend = Number(value).toFixed(0);
-      return `${parseFloat(pend).toLocaleString()}`;
+      return `${parseFloat(pend).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -280,7 +280,7 @@ const columnsF = [
     width: 170,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
+      return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -298,7 +298,7 @@ const columnsF = [
     width: 120,
     valueFormatter: (value) => {
       const cantidad = Number(value).toFixed(0);
-      return `${parseFloat(cantidad).toLocaleString()}`;
+      return `${parseFloat(cantidad).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -308,7 +308,7 @@ const columnsF = [
     width: 160,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
+      return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -318,7 +318,7 @@ const columnsF = [
     width: 100,
     valueFormatter: (value) => {
       const iva = Number(value).toFixed(1);
-      return `${parseFloat(iva).toLocaleString()}`;
+      return `${parseFloat(iva).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -346,7 +346,7 @@ const columnsF = [
     width: 170,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
+      return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
     cellClassName: "autor-cell",

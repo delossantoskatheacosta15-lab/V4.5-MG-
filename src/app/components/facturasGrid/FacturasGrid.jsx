@@ -61,7 +61,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
-        return redondeado.toLocaleString();
+        return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -98,7 +98,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
-        return redondeado.toLocaleString();
+        return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -109,7 +109,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
-        return redondeado.toLocaleString();
+        return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -144,7 +144,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
-        return redondeado.toLocaleString();
+        return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     { field: "IDRUTERO", headerName: "ID RUTERO", width: 130 },

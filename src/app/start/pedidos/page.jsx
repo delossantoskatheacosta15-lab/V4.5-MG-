@@ -85,7 +85,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const precioRedondeado = Number(value).toFixed(0);
-      return `${parseFloat(precioRedondeado).toLocaleString()}`;
+      return `${parseFloat(precioRedondeado).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     align: "right",
   },

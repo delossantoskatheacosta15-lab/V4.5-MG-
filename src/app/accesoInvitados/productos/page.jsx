@@ -29,7 +29,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const disponible = Number(value).toFixed(0);
-      return `${parseFloat(disponible).toLocaleString()}`;
+      return `${parseFloat(disponible).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -39,7 +39,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const existe = Number(value).toFixed(0);
-      return `${parseFloat(existe).toLocaleString()}`;
+      return `${parseFloat(existe).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -49,7 +49,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
+      return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -59,7 +59,7 @@ const columns = [
     width: 100,
     valueFormatter: (value) => {
       const impuesto = Number(value).toFixed(1);
-      return `${parseFloat(impuesto).toLocaleString()}`;
+      return `${parseFloat(impuesto).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },
@@ -69,7 +69,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const precio = Number(value).toFixed(0);
-      return `${parseFloat(precio).toLocaleString()}`;
+      return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
   },

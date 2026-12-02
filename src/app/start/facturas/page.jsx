@@ -271,10 +271,10 @@ const Factura = () => {
         baseExenta: Math.round(baseExenta),
 
         // Para compatibilidad
-        sumatotal: Math.round(totalMercaderia).toLocaleString(),
-        descuento: Math.round(descuentoTotal).toLocaleString(),
-        impuesto: Math.round(totalImpuesto).toLocaleString(),
-        totalConImpuesto: Math.round(totalFactura).toLocaleString(),
+        sumatotal: Math.round(totalMercaderia).toLocaleString("es-CO", { useGrouping: "always" }),
+        descuento: Math.round(descuentoTotal).toLocaleString("es-CO", { useGrouping: "always" }),
+        impuesto: Math.round(totalImpuesto).toLocaleString("es-CO", { useGrouping: "always" }),
+        totalConImpuesto: Math.round(totalFactura).toLocaleString("es-CO", { useGrouping: "always" }),
 
         // Información del SELLOSAT
         infoSellosat: infoSellosat,
@@ -479,7 +479,7 @@ const Factura = () => {
           column.field === "PRECIO_TOTAL"
         ) {
           const precioRedondeado = Number(value).toFixed(0);
-          value = parseFloat(precioRedondeado).toLocaleString();
+          value = parseFloat(precioRedondeado).toLocaleString("es-CO", { useGrouping: "always" });
         }
         rowData.push(value);
       });
@@ -646,7 +646,7 @@ const Factura = () => {
       pdf.text(
         `SubTotal:    ${Math.round(
           totales.totalMercaderia || 0
-        ).toLocaleString()}`,
+        ).toLocaleString("es-CO", { useGrouping: "always" })}`,
         rightSectionX + 10,
         y + 15
       );

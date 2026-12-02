@@ -50,7 +50,7 @@ const Pendientes = ({
       editable: false,
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -61,7 +61,7 @@ const Pendientes = ({
       editable: false,
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -72,7 +72,7 @@ const Pendientes = ({
       editable: false,
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -82,7 +82,7 @@ const Pendientes = ({
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       editable: false,
       type: "number",
@@ -94,7 +94,7 @@ const Pendientes = ({
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       editable: false,
       type: "number",
@@ -111,7 +111,7 @@ const Pendientes = ({
           return "0";
         }
         if (valorAbsoluto % 1 === 0) {
-          return valorAbsoluto.toLocaleString();
+          return valorAbsoluto.toLocaleString("es-CO", { useGrouping: "always" });
         }
         return valorAbsoluto.toLocaleString(undefined, {
           minimumFractionDigits: 0,
@@ -128,7 +128,7 @@ const Pendientes = ({
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(1);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       editable: false,
       type: "number",
@@ -139,7 +139,7 @@ const Pendientes = ({
       width: 30,
       valueFormatter: (value) => {
         const iva = Number(value).toFixed(1);
-        return `${parseFloat(iva).toLocaleString()}`;
+        return `${parseFloat(iva).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       type: "number",
       editable: false,
@@ -151,7 +151,7 @@ const Pendientes = ({
       type: "number",
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
       editable: false,
     },

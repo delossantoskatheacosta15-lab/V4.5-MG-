@@ -98,7 +98,7 @@ const ProductoRow = memo(
         return "";
       }
       if (typeof valor === "number" && !isNaN(valor)) {
-        return Math.round(valor).toLocaleString();
+        return Math.round(valor).toLocaleString("es-CO", { useGrouping: "always" });
       }
       return valor;
     };

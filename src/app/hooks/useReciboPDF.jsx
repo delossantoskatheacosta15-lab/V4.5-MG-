@@ -42,7 +42,7 @@ const useGenerarPDF = (valores, valores2, auth, caja = {}) => {
 
           if (column.field === "PRECIO") {
             const precioRedondeado = Number(value).toFixed(0);
-            value = parseFloat(precioRedondeado).toLocaleString();
+            value = parseFloat(precioRedondeado).toLocaleString("es-CO", { useGrouping: "always" });
           }
           return value;
         });

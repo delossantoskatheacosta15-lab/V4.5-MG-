@@ -505,7 +505,7 @@ const ReportesDinamicos = () => {
                               className="p-2 text-gray-600 whitespace-nowrap"
                             >
                               {typeof valor === "number"
-                                ? valor.toLocaleString()
+                                ? valor.toLocaleString("es-CO", { useGrouping: "always" })
                                 : valor}
                             </td>
                           ))}

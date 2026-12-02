@@ -204,7 +204,7 @@ const ProductosGrid = ({
       type: "number",
       valueFormatter: (value) => {
         const precio = Number(value).toFixed(0);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
     },
     {

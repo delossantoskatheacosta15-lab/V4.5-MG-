@@ -65,7 +65,7 @@ const columns = [
     headerClassName: "super-app-theme--header",
     valueFormatter: (value) => {
       const precioRedondeado = Number(value).toFixed(0);
-      return `${parseFloat(precioRedondeado).toLocaleString()}`;
+      return `${parseFloat(precioRedondeado).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     align: "right",
   },

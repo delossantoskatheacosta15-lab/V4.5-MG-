@@ -77,7 +77,7 @@ const PedidosGrid = ({
       valueFormatter: (value) => {
         const numero = Number(value) || 0;
         const redondeado = Math.round(numero);
-        return redondeado.toLocaleString();
+        return redondeado.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     { field: "CreatedBy", headerName: "CREADO POR", width: 150 },

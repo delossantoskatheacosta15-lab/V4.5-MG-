@@ -4290,7 +4290,7 @@ export const PedidosC = () => {
       editable: editandoEncabezado,
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
       cellClassName: (params) => {
         return editandoEncabezado ? "editable-cell" : "non-editable-cell";
@@ -4304,7 +4304,7 @@ export const PedidosC = () => {
       editable: editandoEncabezado,
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
       cellClassName: (params) => {
         return editandoEncabezado ? "editable-cell" : "non-editable-cell";
@@ -4318,7 +4318,7 @@ export const PedidosC = () => {
       editable: false,
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
     },
     {
@@ -4328,7 +4328,7 @@ export const PedidosC = () => {
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       editable: editandoEncabezado,
       type: "number",
@@ -4344,7 +4344,7 @@ export const PedidosC = () => {
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(0);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       editable: false,
       type: "number",
@@ -4361,7 +4361,7 @@ export const PedidosC = () => {
           return "0";
         }
         if (valorAbsoluto % 1 === 0) {
-          return valorAbsoluto.toLocaleString();
+          return valorAbsoluto.toLocaleString("es-CO", { useGrouping: "always" });
         }
         return valorAbsoluto.toLocaleString(undefined, {
           minimumFractionDigits: 0,
@@ -4378,7 +4378,7 @@ export const PedidosC = () => {
       valueFormatter: (value) => {
         if (value == null) return "";
         const precio = Number(value).toFixed(1);
-        return `${parseFloat(precio).toLocaleString()}`;
+        return `${parseFloat(precio).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       editable: editandoEncabezado,
       type: "number",
@@ -4392,7 +4392,7 @@ export const PedidosC = () => {
       width: 20,
       valueFormatter: (value) => {
         const iva = Number(value).toFixed(1);
-        return `${parseFloat(iva).toLocaleString()}`;
+        return `${parseFloat(iva).toLocaleString("es-CO", { useGrouping: "always" })}`;
       },
       type: "number",
       editable: false,
@@ -4404,7 +4404,7 @@ export const PedidosC = () => {
       type: "number",
       valueFormatter: (value) => {
         if (value == null) return "";
-        return value.toLocaleString();
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
       },
       editable: false,
     },

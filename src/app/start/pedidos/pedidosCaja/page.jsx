@@ -68,7 +68,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const total = Number(value).toFixed(0);
-      return `${parseFloat(total).toLocaleString()}`;
+      return `${parseFloat(total).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
     headerClassName: "header-bold",
@@ -79,7 +79,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const precioRedondeado = Number(value).toFixed(0);
-      return `${parseFloat(precioRedondeado).toLocaleString()}`;
+      return `${parseFloat(precioRedondeado).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     editable: true,
     type: "number",
@@ -91,7 +91,7 @@ const columns = [
     width: 130,
     valueFormatter: (value) => {
       const real = Number(value).toFixed(0);
-      return `${parseFloat(real).toLocaleString()}`;
+      return `${parseFloat(real).toLocaleString("es-CO", { useGrouping: "always" })}`;
     },
     type: "number",
     headerClassName: "header-bold",
@@ -189,7 +189,7 @@ const PedidosCaja = () => {
       }, 0);
       const precioRedondeadoDESC = Number(sumaSaldoDESC).toFixed(0);
       setSumaSaldoTotalDESC(
-        `${parseFloat(precioRedondeadoDESC).toLocaleString()}`
+        `${parseFloat(precioRedondeadoDESC).toLocaleString("es-CO", { useGrouping: "always" })}`
       );
     }, 100);
   }, [productosP, selectedRowsP]);

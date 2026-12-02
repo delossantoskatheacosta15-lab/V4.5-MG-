@@ -896,7 +896,7 @@ const ClientesTemp = () => {
                             <strong style={{ color: "#008000" }}>
                               {Math.round(
                                 Number(clienteT.TotalPorFacturar || "0"),
-                              ).toLocaleString()}
+                              ).toLocaleString("es-CO", { useGrouping: "always" })}
                             </strong>
                           </Typography>
                         </Box>
