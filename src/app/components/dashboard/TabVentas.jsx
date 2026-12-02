@@ -8,6 +8,7 @@ import {
 import BarChartComponent from "./BarChartComponent";
 import PieChartComponent from "./PieChartComponent";
 import AnalisisDetallado from "./AnalisisDetallado";
+import FechaHoraActual from "./FechaHoraActual";
 
 const TabVentas = ({ filteredVentasData, CATEGORIAS_DATA, sectionThemes }) => {
   return (
@@ -25,10 +26,7 @@ const TabVentas = ({ filteredVentasData, CATEGORIAS_DATA, sectionThemes }) => {
             </div>
           </div>
           <div className="text-xs text-gray-500">
-            {new Date().toLocaleTimeString("es-ES", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            <FechaHoraActual tipo="hora" />
           </div>
         </div>
 

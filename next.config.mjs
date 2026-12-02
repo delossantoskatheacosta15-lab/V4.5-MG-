@@ -1,5 +1,4 @@
-// URL del backend FastAPI. Se puede cambiar con la variable de entorno API_URL.
-const API_URL = process.env.API_URL || "http://172.20.20.3:8001";
+// La URL del backend se define en src/conexion.jsx (variable de entorno API_URL).
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -20,11 +19,16 @@ const nextConfig = {
 
   trailingSlash: true,
 
+  // /api/* pasa por el proxy interno (src/app/internal-api/[...path]),
+  // que sigue en el servidor las redirecciones del backend. Si se reenviara
+  // directo al backend, sus redirecciones (/ruta -> /ruta/) llegarían al
+  // navegador y CORS las bloquearía (pasaba en Consultar Guía).
+  // Las rutas propias de src/app/api/* tienen prioridad sobre este rewrite.
   async rewrites() {
     return [
       {
         source: "/api/:path*",
-        destination: `${API_URL}/:path*`,
+        destination: "/internal-api/:path*",
       },
     ];
   },

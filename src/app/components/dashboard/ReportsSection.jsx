@@ -32,6 +32,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import FechaHoraActual from "./FechaHoraActual";
 
 const DATOS_REPORTES = {
   ventas: [
@@ -353,13 +354,10 @@ const ReportesDinamicos = () => {
           </div>
           <div className="flex items-center gap-3">
             <div className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-              {new Date().toLocaleDateString("es-ES")}
+              <FechaHoraActual tipo="fecha" />
             </div>
             <div className="text-xs text-gray-500">
-              {new Date().toLocaleTimeString("es-ES", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
+              <FechaHoraActual tipo="hora" />
             </div>
           </div>
         </div>
@@ -619,10 +617,7 @@ const ReportesDinamicos = () => {
         <div className="grid grid-cols-6 gap-1 text-xs text-gray-500 bg-white rounded p-1.5 border">
           <div className="text-center">
             🔄 Actualizado:{" "}
-            {new Date().toLocaleTimeString("es-ES", {
-              hour: "2-digit",
-              minute: "2-digit",
-            })}
+            <FechaHoraActual tipo="hora" />
           </div>
           <div className="text-center">📊 Sistema Principal</div>
           <div className="text-center">🎯 99.8% precisión</div>

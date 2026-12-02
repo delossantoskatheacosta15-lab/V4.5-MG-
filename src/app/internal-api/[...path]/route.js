@@ -3,6 +3,26 @@ import { URL_API_SERVIDOR as API_URL } from "@/conexion";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+// Proxy del navegador hacia el backend FastAPI.
+// Todas las llamadas a /api/* (que no tengan una ruta propia en app/api)
+// llegan aquí por el rewrite de next.config.mjs.
+//
+// Importante: el backend redirige entre "/ruta" y "/ruta/" (307) con la URL
+// completa del backend. Si esa redirección llegara al navegador, este iría
+// directo al backend y CORS la bloquearía. Por eso la redirección se sigue
+// aquí, en el servidor (fetch con redirect: "follow").
+
+const HEADERS_PETICION = ["content-type", "accept", "authorization"];
+// Encabezados que no deben copiarse en la respuesta (los maneja el servidor)
+const HEADERS_OMITIDOS = new Set([
+  "connection",
+  "keep-alive",
+  "transfer-encoding",
+  "content-encoding",
+  "content-length",
+  "set-cookie",
+]);
+
 async function forward(request, { params }) {
   const { path = [] } = await params;
   const incomingUrl = new URL(request.url);
@@ -11,28 +31,36 @@ async function forward(request, { params }) {
 
   try {
     const headers = new Headers();
-    const contentType = request.headers.get("content-type");
-    if (contentType) headers.set("content-type", contentType);
+    for (const nombre of HEADERS_PETICION) {
+      const valor = request.headers.get(nombre);
+      if (valor) headers.set(nombre, valor);
+    }
 
     const response = await fetch(target, {
       method,
       headers,
       body: ["GET", "HEAD"].includes(method) ? undefined : await request.arrayBuffer(),
       cache: "no-store",
+      redirect: "follow",
     });
     const body = method === "HEAD" || response.status === 204
       ? null
       : await response.arrayBuffer();
 
-    return new Response(body, {
-      status: response.status,
-      headers: {
-        "Content-Type": response.headers.get("content-type") || "application/json",
-        "Cache-Control": "no-store",
-      },
+    const headersRespuesta = new Headers();
+    response.headers.forEach((valor, nombre) => {
+      if (!HEADERS_OMITIDOS.has(nombre.toLowerCase())) headersRespuesta.set(nombre, valor);
     });
+    if (!headersRespuesta.has("content-type")) {
+      headersRespuesta.set("content-type", "application/json");
+    }
+    headersRespuesta.set("cache-control", "no-store");
+
+    return new Response(body, { status: response.status, headers: headersRespuesta });
   } catch (error) {
-    console.warn(`Proxy API ${method} ${target}:`, error.message);
+    // Solo el inicio de la ruta: la URL completa puede llevar credenciales
+    // (p. ej. el login usa /usuarios/listar/<usuario>/<clave>).
+    console.warn(`Proxy API ${method} /${path.slice(0, 2).join("/")}/…:`, error.message);
     return Response.json(
       { error: "El servidor de la aplicación no pudo consultar la API." },
       { status: 502, headers: { "Cache-Control": "no-store" } },
