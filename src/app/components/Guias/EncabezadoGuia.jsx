@@ -252,9 +252,7 @@ const EncabezadoGuia = forwardRef(
           }}>
           {/* Sección de título e icono */}
           <Grid
-            item
-            xs={12}
-            md={6}
+            size={{ xs: 12, md: 6 }}
             sx={{
               display: "flex",
               alignItems: "center",
@@ -334,9 +332,7 @@ const EncabezadoGuia = forwardRef(
 
           {/* Botones de acción del lado derecho */}
           <Grid
-            item
-            xs={12}
-            md={6}
+            size={{ xs: 12, md: 6 }}
             sx={{
               display: "flex",
               alignItems: "center",

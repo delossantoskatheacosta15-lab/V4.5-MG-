@@ -674,22 +674,14 @@ function Transportadores() {
                 width: "100%"
               }}>
               {/* Columna izquierda: título */}
-              <Grid2
-                xs={12}
-                md="auto"
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>TRANSPORTADORES</strong>
                 </h2>
               </Grid2>
 
               {/* Columna derecha: botón, búsqueda e icono */}
-              <Grid2
-                xs={12}
-                md="auto"
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Box
                   sx={{
                     display: "flex",
@@ -748,7 +740,6 @@ function Transportadores() {
             </Grid2>
 
             <Grid2
-              xs={12}
               sx={{
                 flexGrow: 1,
                 width: "100%",

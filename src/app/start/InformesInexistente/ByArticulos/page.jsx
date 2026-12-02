@@ -259,22 +259,14 @@ const PedidosSinArticulosMovil = () => {
                 width: "100%"
               }}>
               {/* Bloque 1: Título */}
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>PEDIDOS SIN ARTÍCULOS (MÓVIL)</strong>
                 </h2>
               </Grid2>
 
               {/* Bloque 2: Botones */}
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Grid2
                   container
                   spacing={2}
@@ -282,10 +274,7 @@ const PedidosSinArticulosMovil = () => {
                     justifyContent: "flex-end"
                   }}
                 >
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                  >
+                  <Grid2>
                     <Button
                       title="Actualizar tabla"
                       aria-label="Actualizar tabla"
@@ -310,11 +299,7 @@ const PedidosSinArticulosMovil = () => {
                   </Grid2>
 
                   {/* 👇 BOTÓN DE LA "X" AGREGADO */}
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                    sx={{ display: "flex", justifyContent: "flex-end" }}
-                  >
+                  <Grid2 sx={{ display: "flex", justifyContent: "flex-end" }}>
                     <Tooltip title="Informes y procesos">
                       <IconButton
                         onClick={() => router.push("/start?abrirModal=guias")}
@@ -336,11 +321,7 @@ const PedidosSinArticulosMovil = () => {
               </Grid2>
 
               {/* Bloque 3: Buscador */}
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <TextField
                   variant="outlined"
                   label="Buscar..."
@@ -370,10 +351,7 @@ const PedidosSinArticulosMovil = () => {
               </Grid2>
             </Grid2>
 
-            <Grid2
-              xs={12}
-              sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
-            >
+            <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
               {/* Contenedor con altura mínima para garantizar visibilidad del overlay */}
               <Box sx={{ width: "100%", minHeight: "400px" }}>
                 {gridLista && (

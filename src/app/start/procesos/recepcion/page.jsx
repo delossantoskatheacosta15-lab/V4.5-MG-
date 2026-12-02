@@ -24,6 +24,48 @@ import ActualizarEntrega from "@/app/start/procesos/recepcion/actualizarEntrega"
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import CloseIcon from "@mui/icons-material/Close";
 
+// Aviso visible mientras se cargan los pedidos recibidos
+function RecepcionCargando() {
+  return (
+    <Box
+      sx={{
+        // Debe caber en el espacio del aviso de la tabla (~100 px de alto)
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 2,
+        bgcolor: "rgba(255, 255, 255, 0.85)",
+      }}
+    >
+      <CircularProgress size={28} />
+      <Typography variant="h6" sx={{ color: "#00796b" }}>
+        Cargando pedidos recibidos...
+      </Typography>
+    </Box>
+  );
+}
+
+// Tabla vacía: diferencia entre "no hay datos" y "falló la carga"
+function RecepcionSinFilas({ errorCarga }) {
+  return (
+    <Box
+      sx={{
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        color: errorCarga ? "#d32f2f" : "text.secondary",
+        fontWeight: 600,
+      }}
+    >
+      {errorCarga
+        ? "Error de conexión. No se cargaron los datos."
+        : "No se encontraron pedidos recibidos."}
+    </Box>
+  );
+}
+
 function RecepcionPedidos() {
   const { auth } = useAuth();
 
@@ -87,7 +129,9 @@ function RecepcionPedidos() {
       console.error("❌ Error al cargar datos:", error);
       setErrorCarga(true);
     } finally {
-      setCargando(false);
+      // Si esta carga se canceló (p. ej. React la repite al montar), otra
+      // sigue en curso: no apagar el indicador de "cargando".
+      if (!signal?.aborted) setCargando(false);
     }
   };
 
@@ -311,6 +355,11 @@ function RecepcionPedidos() {
               rows={rows}
               columns={columns}
               loading={cargando}
+              slots={{
+                loadingOverlay: RecepcionCargando,
+                noRowsOverlay: RecepcionSinFilas,
+              }}
+              slotProps={{ noRowsOverlay: { errorCarga } }}
               autoHeight
               // Quitamos el bloque 'sorting' para respetar el orden del backend
               initialState={{

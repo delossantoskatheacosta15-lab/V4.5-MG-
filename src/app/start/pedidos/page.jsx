@@ -650,17 +650,17 @@ const Pedidos = () => {
                 mb: 2,
                 width: "100%"
               }}>
-              <Grid2 xs={12} md={4} sx={{ flexGrow: 1 }}>
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>PEDIDOS</strong>
                 </h2>
               </Grid2>
 
-              <Grid2 xs={12} md={4} sx={{ flexGrow: 1 }}>
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Grid2 container spacing={2} sx={{
                   justifyContent: "flex-end"
                 }}>
-                  <Grid2 xs={6} sm={6}>
+                  <Grid2>
                     <Button
                       title="Actualizar tabla pedidos"
                       variant="outlined"
@@ -680,7 +680,7 @@ const Pedidos = () => {
                       {cargando ? "Cargando..." : "Actualizar"}
                     </Button>
                   </Grid2>
-                  <Grid2 xs={6} sm={6}>
+                  <Grid2>
                     <Button
                       title="Crear nuevo pedido"
                       variant="outlined"
@@ -691,13 +691,13 @@ const Pedidos = () => {
                       Nuevo
                     </Button>
                   </Grid2>
-                  <Grid2 xs={6} sm={6}>
+                  <Grid2>
                     <BotonExcel datos={filteredOrders} disabled={cargando} />
                   </Grid2>
                 </Grid2>
               </Grid2>
             </Grid2>
-            <Grid2 xs={12} sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
+            <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
               <Box sx={{ width: "100%" }}>
                 <DataGrid
                   rows={

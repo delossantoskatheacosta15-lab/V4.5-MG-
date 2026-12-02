@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { useAuth } from "@/context/authContext";
 import Grid2 from "@mui/material/Grid";
 import {
@@ -375,7 +376,30 @@ function AsignacionPedidos() {
       width: 250,
       renderCell: (params) => fDate(params.value),
     },
-    { field: "pedido", headerName: "PEDIDO", width: 150 },
+    {
+      field: "pedido",
+      headerName: "PEDIDO",
+      width: 150,
+      renderCell: (params) => {
+        const numeroPedido = params.value;
+        if (!numeroPedido || numeroPedido === "-") return numeroPedido || "";
+
+        const query = new URLSearchParams({
+          pedidoId: String(numeroPedido),
+          from: "asignacion",
+        }).toString();
+
+        return (
+          <Link
+            href={`/start/pedidos/pedidosC?${query}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+          >
+            {numeroPedido}
+          </Link>
+        );
+      },
+    },
     { field: "gestion", headerName: "GESTIÓN", width: 150 },
     { field: "responsable", headerName: "RESPONSABLE", width: 300 },
     {

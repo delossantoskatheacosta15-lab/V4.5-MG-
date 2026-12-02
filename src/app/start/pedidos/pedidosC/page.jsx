@@ -4492,6 +4492,7 @@ export const PedidosC = () => {
           digitadosFacturar: "/start/procesos/DetallePendientesFacturar",
           consultarGestion: "/start/procesos/consultarGestion",
           recepcion: "/start/procesos/recepcion",
+          asignacion: "/start/procesos/asignacionPedidos",
         };
 
         if (from && rutas[from]) {

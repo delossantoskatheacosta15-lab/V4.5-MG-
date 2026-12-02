@@ -279,11 +279,7 @@ const ProductosPorBodega = () => {
                 width: "100%"
               }}>
               {/* Selector de bodega (izquierda) */}
-              <Grid2
-                xs={12}
-                md={3}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <FormControl
                   fullWidth
                   variant="outlined"
@@ -318,11 +314,7 @@ const ProductosPorBodega = () => {
               </Grid2>
 
               {/* Botones (centro-derecha) */}
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Grid2
                   container
                   spacing={2}
@@ -330,10 +322,7 @@ const ProductosPorBodega = () => {
                     justifyContent: "flex-end"
                   }}
                 >
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                  >
+                  <Grid2>
                     <Button
                       title="Actualizar tabla productos"
                       aria-label="Actualizar tabla productos"
@@ -361,19 +350,12 @@ const ProductosPorBodega = () => {
                       {cargando ? "Cargando..." : "Actualizar"}
                     </Button>
                   </Grid2>
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                  ></Grid2>
+                  <Grid2></Grid2>
                 </Grid2>
               </Grid2>
 
               {/* Buscador (derecha) */}
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <TextField
                   variant="outlined"
                   label="Buscar... (Enter para buscar)"
@@ -405,10 +387,7 @@ const ProductosPorBodega = () => {
             </Grid2>
 
             {/* Segunda fila: título debajo del selector */}
-            <Grid2
-              xs={12}
-              sx={{ mb: 2 }}
-            >
+            <Grid2 sx={{ mb: 2 }}>
               <Typography
                 variant="h5"
                 component="h2"
@@ -421,10 +400,7 @@ const ProductosPorBodega = () => {
             </Grid2>
 
             {/* Tabla */}
-            <Grid2
-              xs={12}
-              sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
-            >
+            <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
               <Box sx={{ width: "100%" }}>
                 {!bodega ? (
                   <Box

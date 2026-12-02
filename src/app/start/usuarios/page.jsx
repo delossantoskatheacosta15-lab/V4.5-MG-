@@ -284,21 +284,13 @@ function Usuarios() {
                 mb: 2,
                 width: "100%"
               }}>
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>USUARIOS</strong>
                 </h2>
               </Grid2>
 
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Grid2
                   container
                   spacing={2}
@@ -306,10 +298,7 @@ function Usuarios() {
                     justifyContent: "flex-end"
                   }}
                 >
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                  >
+                  <Grid2>
                     <Button
                       title="Crear nuevo usuario"
                       variant="outlined"
@@ -322,11 +311,7 @@ function Usuarios() {
                 </Grid2>
               </Grid2>
 
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <TextField
                   label="Buscar..."
                   value={busqueda}
@@ -356,7 +341,6 @@ function Usuarios() {
 
             {/* 🔥 CAMBIO 2 */}
             <Grid2
-              xs={12}
               sx={{
                 flexGrow: 1,
                 width: "100%",

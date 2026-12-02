@@ -95,10 +95,10 @@ const ClienteInfo = ({
 
       <Grid container spacing={1.5}>
         {/*Nombre y NIT */}
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Grid container spacing={1}>
             {/* NIT */}
-            <Grid item xs={12} sm={4}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <Box
                 sx={{
                   display: "flex",
@@ -129,7 +129,7 @@ const ClienteInfo = ({
               </Box>
             </Grid>
             {/* Nombre */}
-            <Grid item xs={12} sm={8}>
+            <Grid size={{ xs: 12, sm: 8 }}>
               <Box
                 sx={{
                   display: "flex",
@@ -163,10 +163,10 @@ const ClienteInfo = ({
         </Grid>
 
         {/*Dirección y tipo de pedido */}
-        <Grid item xs={12}>
+        <Grid size={12}>
           <Grid container spacing={1}>
             {/* Dirección de Embarque - AHORA ES UN SELECTOR */}
-            <Grid item xs={12} sm={4}>
+            <Grid size={{ xs: 12, sm: 4 }}>
               <Box
                 sx={{
                   display: "flex",
@@ -238,7 +238,7 @@ const ClienteInfo = ({
 
             {/* Tipo de pedido */}
             {tiposPedido && tiposPedido.length > 0 && (
-              <Grid item xs={12} sm={4}>
+              <Grid size={{ xs: 12, sm: 4 }}>
                 <Box
                   sx={{
                     display: "flex",

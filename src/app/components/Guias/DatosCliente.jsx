@@ -228,10 +228,7 @@ const DatosCliente = React.memo(
           spacing={1.5}
         >
           {/* --- FILA 1: CÓDIGO CLIENTE Y NÚMERO GUÍA --- */}
-          <Grid
-            item
-            xs={8}
-          >
+          <Grid size={8}>
             <TextField
               label="Cod. Cliente"
               fullWidth
@@ -274,8 +271,7 @@ const DatosCliente = React.memo(
 
           {/* Número de guía */}
           <Grid
-            item
-            xs={4}
+            size={4}
             sx={{
               display: "flex",
               alignItems: "center",
@@ -305,10 +301,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Botón para expandir/colapsar */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <Button
               fullWidth
               variant="outlined"
@@ -338,10 +331,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Sección expandible */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <Collapse
               in={datosExpandidos}
               timeout="auto"
@@ -352,10 +342,7 @@ const DatosCliente = React.memo(
                 sx={{ mt: 0 }}
               >
                 {/* FILA 2: NOMBRE DEL CLIENTE */}
-                <Grid
-                  item
-                  xs={12}
-                >
+                <Grid size={12}>
                   <TextField
                     label="Nombre Cliente"
                     fullWidth
@@ -373,10 +360,7 @@ const DatosCliente = React.memo(
                 </Grid>
 
                 {/* FILA 3: CONTACTO Y CIUDAD */}
-                <Grid
-                  item
-                  xs={6}
-                >
+                <Grid size={6}>
                   <TextField
                     label="Contacto"
                     fullWidth
@@ -385,10 +369,7 @@ const DatosCliente = React.memo(
                     onChange={handleChange("contacto")}
                   />
                 </Grid>
-                <Grid
-                  item
-                  xs={6}
-                >
+                <Grid size={6}>
                   <TextField
                     label="Ciudad"
                     fullWidth
@@ -399,10 +380,7 @@ const DatosCliente = React.memo(
                 </Grid>
 
                 {/* FILA 4: DESTINO Y TELÉFONO */}
-                <Grid
-                  item
-                  xs={7}
-                >
+                <Grid size={7}>
                   <TextField
                     label="Destino"
                     fullWidth
@@ -420,10 +398,7 @@ const DatosCliente = React.memo(
                     }}
                   />
                 </Grid>
-                <Grid
-                  item
-                  xs={5}
-                >
+                <Grid size={5}>
                   <TextField
                     label="Teléfonos"
                     fullWidth
@@ -446,10 +421,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* FILA 5: TRANSPORTADOR CON AUTOCOMPLETE - SOLO NOMBRE VISIBLE */}
-          <Grid
-            item
-            xs={7}
-          >
+          <Grid size={7}>
             <Autocomplete
               id="transportador-autocomplete"
               options={transportadoresParaUI}
@@ -514,10 +486,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* CONDUCTOR CON AUTOCOMPLETE - SOLO NOMBRE VISIBLE */}
-          <Grid
-            item
-            xs={5}
-          >
+          <Grid size={5}>
             <Autocomplete
               id="conductor-autocomplete"
               options={conductoresParaUI}
@@ -582,10 +551,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* FILA 6: NOTAS */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <TextField
               label="Notas"
               fullWidth

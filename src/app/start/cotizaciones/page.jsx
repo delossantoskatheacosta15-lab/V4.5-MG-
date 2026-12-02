@@ -599,17 +599,17 @@ const Cotizaciones = () => {
                 mb: 2,
                 width: "100%"
               }}>
-              <Grid xs={12} md={4} sx={{ flexGrow: 1 }}>
+              <Grid sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>COTIZACIONES</strong>
                 </h2>
               </Grid>
 
-              <Grid xs={12} md={4} sx={{ flexGrow: 1 }}>
+              <Grid sx={{ flexGrow: 1 }}>
                 <Grid container spacing={2} sx={{
                   justifyContent: "flex-end"
                 }}>
-                  <Grid xs={6} sm={6}>
+                  <Grid>
                     <Button
                       title="Actualizar tabla cotizaciones"
                       aria-label="Actualizar tabla cotizaciones"
@@ -630,7 +630,7 @@ const Cotizaciones = () => {
                       Actualizar
                     </Button>
                   </Grid>
-                  <Grid xs={6} sm={6}>
+                  <Grid>
                     <Button
                       title="Crear nueva cotización"
                       aria-label="Crear nueva cotización"
@@ -645,13 +645,13 @@ const Cotizaciones = () => {
                       Nuevo
                     </Button>
                   </Grid>
-                  <Grid xs={6} sm={6}>
+                  <Grid>
                     <BotonExcel datos={cotizacionesFiltradas} />
                   </Grid>
                 </Grid>
               </Grid>
 
-              <Grid xs={12} md={4} sx={{ flexGrow: 1 }}>
+              <Grid sx={{ flexGrow: 1 }}>
                 <TextField
                   label="Buscar..."
                   variant="outlined"

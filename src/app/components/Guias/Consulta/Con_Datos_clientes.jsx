@@ -232,10 +232,7 @@ const DatosCliente = React.memo(
           container
           spacing={1.5}
         >
-          <Grid
-            item
-            xs={8}
-          >
+          <Grid size={8}>
             <TextField
               label="Cod. Cliente"
               fullWidth
@@ -279,8 +276,7 @@ const DatosCliente = React.memo(
 
           {/* Número de guía (solo es visualización) */}
           <Grid
-            item
-            xs={4}
+            size={4}
             sx={{
               display: "flex",
               alignItems: "center",
@@ -310,10 +306,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Botón para expandir/colapsar acordeon de datos del cliente */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <Button
               fullWidth
               variant="outlined"
@@ -343,10 +336,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Sección expandible con los datos detallados del cliente */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <Collapse
               in={datosExpandidos}
               timeout="auto"
@@ -357,10 +347,7 @@ const DatosCliente = React.memo(
                 sx={{ mt: 0 }}
               >
                 {/* Nombre del cliente (solo lectura) */}
-                <Grid
-                  item
-                  xs={12}
-                >
+                <Grid size={12}>
                   <TextField
                     label="Nombre Cliente"
                     fullWidth
@@ -379,10 +366,7 @@ const DatosCliente = React.memo(
                 </Grid>
 
                 {/* Contacto y ciudad (solo lectura) */}
-                <Grid
-                  item
-                  xs={6}
-                >
+                <Grid size={6}>
                   <TextField
                     label="Contacto"
                     fullWidth
@@ -392,10 +376,7 @@ const DatosCliente = React.memo(
                     disabled={true}
                   />
                 </Grid>
-                <Grid
-                  item
-                  xs={6}
-                >
+                <Grid size={6}>
                   <TextField
                     label="Ciudad"
                     fullWidth
@@ -407,10 +388,7 @@ const DatosCliente = React.memo(
                 </Grid>
 
                 {/* Destino y teléfono (solo lectura) */}
-                <Grid
-                  item
-                  xs={7}
-                >
+                <Grid size={7}>
                   <TextField
                     label="Destino"
                     fullWidth
@@ -429,10 +407,7 @@ const DatosCliente = React.memo(
                     }}
                   />
                 </Grid>
-                <Grid
-                  item
-                  xs={5}
-                >
+                <Grid size={5}>
                   <TextField
                     label="Teléfonos"
                     fullWidth
@@ -456,10 +431,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Componente Autocomplete para seleccionar transportador - CÓDIGOS OCULTOS */}
-          <Grid
-            item
-            xs={7}
-          >
+          <Grid size={7}>
             <Autocomplete
               id="transportador-autocomplete"
               options={transportadoresParaUI}
@@ -538,10 +510,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Componente Autocomplete para seleccionar conductor - CÓDIGOS OCULTOS */}
-          <Grid
-            item
-            xs={5}
-          >
+          <Grid size={5}>
             <Autocomplete
               id="conductor-autocomplete"
               options={conductoresParaUI}
@@ -620,10 +589,7 @@ const DatosCliente = React.memo(
           </Grid>
 
           {/* Campo de notas (editables en modo edición) */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <TextField
               label="Notas"
               fullWidth

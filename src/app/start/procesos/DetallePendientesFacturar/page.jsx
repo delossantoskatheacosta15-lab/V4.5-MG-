@@ -455,22 +455,14 @@ const DetalleDigitadosPorFacturar = () => {
                 width: "100%"
               }}>
               {/* Bloque 1: Título */}
-              <Grid2
-                xs={12}
-                md={3}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>DETALLE DIGITADOS POR FACTURAR</strong>
                 </h2>
               </Grid2>
 
               {/* Bloque 2: Botones */}
-              <Grid2
-                xs={12}
-                md={6}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Grid2
                   container
                   spacing={2}
@@ -478,9 +470,7 @@ const DetalleDigitadosPorFacturar = () => {
                     justifyContent: "flex-end"
                   }}
                 >
-                  <Grid2
-                    xs={3}
-                  >
+                  <Grid2>
                     <Button
                       title="Actualizar tabla"
                       aria-label="Actualizar tabla"
@@ -504,7 +494,7 @@ const DetalleDigitadosPorFacturar = () => {
                     </Button>
                   </Grid2>
 
-                  <Grid2 xs={3}>
+                  <Grid2>
                     <Button
                       title="Descargar reporte PDF"
                       aria-label="Descargar reporte PDF"
@@ -519,7 +509,7 @@ const DetalleDigitadosPorFacturar = () => {
                     </Button>
                   </Grid2>
 
-                  <Grid2 xs={3}>
+                  <Grid2>
                     <Button
                       title="Descargar reporte Excel"
                       aria-label="Descargar reporte Excel"
@@ -536,10 +526,7 @@ const DetalleDigitadosPorFacturar = () => {
                   </Grid2>
 
                   {/* 👇 BOTÓN DE LA "X" AGREGADO */}
-                  <Grid2
-                    xs={3}
-                    sx={{ display: "flex", justifyContent: "flex-end" }}
-                  >
+                  <Grid2 sx={{ display: "flex", justifyContent: "flex-end" }}>
                     <Tooltip title="Informes y procesos">
                       <IconButton
                         onClick={() => router.push("/start?abrirModal=guias")}
@@ -561,11 +548,7 @@ const DetalleDigitadosPorFacturar = () => {
               </Grid2>
 
               {/* Bloque 3: Buscador */}
-              <Grid2
-                xs={12}
-                md={3}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <TextField
                   variant="outlined"
                   label="Buscar..."
@@ -595,10 +578,7 @@ const DetalleDigitadosPorFacturar = () => {
               </Grid2>
             </Grid2>
 
-            <Grid2
-              xs={12}
-              sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
-            >
+            <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
               {/* Contenedor con altura mínima para garantizar visibilidad del overlay */}
               <Box sx={{ width: "100%", minHeight: "400px" }}>
                 {cargando ? (

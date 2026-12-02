@@ -925,9 +925,7 @@ const EncabezadoGuia = forwardRef(
             justifyContent: "space-between"
           }}>
           <Grid
-            item
-            xs={12}
-            md={6}
+            size={{ xs: 12, md: 6 }}
             sx={{ display: "flex", alignItems: "center", gap: 2 }}
           >
             <FileText style={{ width: 36, height: 36, color: "#DC2626" }} />
@@ -942,9 +940,7 @@ const EncabezadoGuia = forwardRef(
           </Grid>
 
           <Grid
-            item
-            xs={12}
-            md={6}
+            size={{ xs: 12, md: 6 }}
             sx={{
               display: "flex",
               alignItems: "center",
@@ -1076,10 +1072,7 @@ const EncabezadoGuia = forwardRef(
           </Grid>
 
           {/* Campo principal de búsqueda de guía por número */}
-          <Grid
-            item
-            xs={12}
-          >
+          <Grid size={12}>
             <TextField
               ref={ref}
               label="Buscar guía por número"

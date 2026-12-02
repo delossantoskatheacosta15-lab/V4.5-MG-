@@ -266,21 +266,13 @@ const PedidosSinSubirMovil = () => {
                 mb: 2,
                 width: "100%"
               }}>
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <h2 style={{ margin: 0, overflow: "hidden" }}>
                   <strong>PEDIDOS SIN SUBIR A MÓVIL</strong>
                 </h2>
               </Grid2>
 
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <Grid2
                   container
                   spacing={2}
@@ -288,10 +280,7 @@ const PedidosSinSubirMovil = () => {
                     justifyContent: "flex-end"
                   }}
                 >
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                  >
+                  <Grid2>
                     <Button
                       title="Actualizar tabla"
                       aria-label="Actualizar tabla"
@@ -316,11 +305,7 @@ const PedidosSinSubirMovil = () => {
                   </Grid2>
 
                   {/* 👇 NUEVO BOTÓN DE LA X */}
-                  <Grid2
-                    xs={6}
-                    sm={6}
-                    sx={{ display: "flex", justifyContent: "flex-end" }}
-                  >
+                  <Grid2 sx={{ display: "flex", justifyContent: "flex-end" }}>
                     <Tooltip title="Informes y procesos">
                       <IconButton
                         onClick={() => router.push("/start?abrirModal=guias")}
@@ -341,11 +326,7 @@ const PedidosSinSubirMovil = () => {
                 </Grid2>
               </Grid2>
 
-              <Grid2
-                xs={12}
-                md={4}
-                sx={{ flexGrow: 1 }}
-              >
+              <Grid2 sx={{ flexGrow: 1 }}>
                 <TextField
                   variant="outlined"
                   label="Buscar..."
@@ -375,10 +356,7 @@ const PedidosSinSubirMovil = () => {
               </Grid2>
             </Grid2>
 
-            <Grid2
-              xs={12}
-              sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}
-            >
+            <Grid2 sx={{ flexGrow: 1, marginBottom: 2, width: "100%" }}>
               <Box sx={{ width: "100%", minHeight: "400px" }}>
                 {errorCarga && pedidos.length > 0 && (
                   <Alert severity="warning" sx={{ mb: 1 }}>

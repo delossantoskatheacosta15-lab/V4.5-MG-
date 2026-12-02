@@ -73,7 +73,7 @@ export default function DashboardInformes() {
             />
 
             {/* CONTENIDO PRINCIPAL */}
-            <Grid2 xs={12} sx={{ flexGrow: 1, width: "100%" }}>
+            <Grid2 sx={{ flexGrow: 1, width: "100%" }}>
               <div
                 className={`min-h-screen transition-all duration-500 ${currentTheme.bg} p-4 sm:p-6`}
               >
