@@ -125,7 +125,7 @@ const ProductosModal = ({
               tempValuesRef.current[params.id].product = params.row;
             }
           }}
-          sx={{ width: "110px" }}
+          sx={{ width: "110px", "& input": { textAlign: "right" } }}
           variant="outlined"
           size="small"
           type="text"
@@ -196,7 +196,7 @@ const ProductosModal = ({
                   : "";
             e.target.value = value;
           }}
-          sx={{ width: "130px" }}
+          sx={{ width: "130px", "& input": { textAlign: "right" } }}
           variant="outlined"
           size="small"
           slotProps={{
@@ -250,7 +250,7 @@ const ProductosModal = ({
               tempValuesRef.current[params.id].product = params.row;
             }
           }}
-          sx={{ width: "90px" }}
+          sx={{ width: "90px", "& input": { textAlign: "right" } }}
           variant="outlined"
           size="small"
           type="text"

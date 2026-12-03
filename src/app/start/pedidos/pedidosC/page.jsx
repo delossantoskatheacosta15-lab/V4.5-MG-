@@ -4850,11 +4850,11 @@ export const PedidosC = () => {
     (async () => {
       await esperarSinAvisos();
       Swal.fire({
-        icon: "success",
-        title: `¡Pedido ${id} creado!`,
-        html: "<p>Ya puedes <strong>ingresar los productos</strong> con el botón <strong>+</strong> o importar un archivo de Excel.</p><p>Cuando termines, dale <strong>Guardar</strong>.</p>",
-        confirmButtonText: "Entendido",
-        confirmButtonColor: "#00796b",
+        toast: true,
+        position: "top",
+        title: "Ya puedes ingresar los productos",
+        showConfirmButton: false,
+        timer: 3500,
       });
     })();
   }, [esPedidoNuevo, clienteP, pedidoIdFromUrl, borradorRevisadoDe, editandoEncabezado, pedidoSinEdicion]);
@@ -5830,20 +5830,21 @@ export const PedidosC = () => {
                   <Button
                     title="Agregar productos al pedido"
                     variant="contained"
+                    size="small"
                     sx={{
                       color: "#ffffff",
                       bgcolor: "#00796b",
                       "&:hover": { bgcolor: "#00493b" },
-                      minWidth: 40,
-                      width: 40,
-                      height: 40,
-                      borderRadius: "50%",
-                      boxShadow: 2,
+                      height: "35px",
+                      px: 1.5,
+                      fontSize: 13,
+                      whiteSpace: "nowrap",
                     }}
                     onClick={() => setOpenM(true)}
                     disabled={esRedireccionDesdeCrear || pedidoSinEdicion}
+                    startIcon={<AddToPhotosOutlinedIcon fontSize="small" />}
                   >
-                    <AddToPhotosOutlinedIcon />
+                    Ingresar productos
                   </Button>
                 </Box>
               )}
