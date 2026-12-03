@@ -2191,14 +2191,6 @@ export const PedidosC = () => {
 
       setPedido([clienteActualizado]);
 
-      Swal.fire({
-        icon: "success",
-        title: "Cliente actualizado",
-        text: `Cliente cambiado a: ${nombreCliente}`,
-        timer: 2000,
-        showConfirmButton: false,
-      });
-
       // Si hay productos, recargarlos para el nuevo cliente
       if (clienteP?.PEDIDO) {
         await conseguirProductosP();
