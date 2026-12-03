@@ -128,7 +128,7 @@ const ProductosModal = ({
           sx={{ width: "110px" }}
           variant="outlined"
           size="small"
-          type="number"
+          type="text"
           slotProps={{
             htmlInput: {
               inputMode: "decimal",
@@ -253,7 +253,7 @@ const ProductosModal = ({
           sx={{ width: "90px" }}
           variant="outlined"
           size="small"
-          type="number"
+          type="text"
           slotProps={{
             htmlInput: {
               inputMode: "decimal",
