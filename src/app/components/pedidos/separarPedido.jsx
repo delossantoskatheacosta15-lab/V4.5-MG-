@@ -36,14 +36,17 @@ const SepararPedido = ({
         },
       );
 
+      // El servidor responde con error cuando el pedido no tiene líneas:
+      // se trata como lista vacía y se avisa "Sin artículos"
       if (!response.ok) {
-        throw new Error("Error al obtener las líneas del pedido");
+        console.warn(`Clasificación de líneas no disponible (${response.status})`);
+        return [];
       }
 
       const data = await response.json();
-      return data;
+      return Array.isArray(data) ? data : [];
     } catch (error) {
-      console.error("Error:", error);
+      console.warn("No se pudieron cargar las líneas del pedido:", error);
       Swal.fire({
         icon: "error",
         title: "Error",
@@ -576,6 +579,14 @@ const SepararPedido = ({
   };
 
   const handleSepararPedido = () => {
+    if (!productos || productos.length === 0) {
+      Swal.fire({
+        icon: "info",
+        title: "Sin productos",
+        text: "Este pedido no tiene productos para separar.",
+      });
+      return;
+    }
     Swal.fire({
       icon: "question",
       title: "¿Separar Pedido?",
@@ -597,9 +608,9 @@ const SepararPedido = ({
 
         if (lineas.length === 0) {
           Swal.fire({
-            icon: "error",
-            title: "Sin articulos",
-            text: "Este pedido no tiene articulos y/o líneas para separar",
+            icon: "info",
+            title: "Sin artículos",
+            text: "Este pedido no tiene artículos y/o líneas para separar",
           });
           return;
         }
