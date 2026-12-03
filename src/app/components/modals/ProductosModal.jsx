@@ -797,6 +797,15 @@ const ProductosModal = ({
               getRowId={(row) => row.ARTICULO || row.id}
               sx={{
                 "& .MuiDataGrid-columnHeaderTitle": { fontWeight: "bold" },
+                // Sin el marco ni el fondo verde al hacer clic: la fila y las
+                // casillas se ven igual que siempre
+                "& .MuiDataGrid-cell:focus, & .MuiDataGrid-cell:focus-within": {
+                  outline: "none",
+                },
+                "& .MuiDataGrid-row.Mui-selected, & .MuiDataGrid-row.Mui-selected:hover":
+                  { backgroundColor: "transparent" },
+                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+                  { borderColor: "rgba(0, 0, 0, 0.23)", borderWidth: "1px" },
                 "& .MuiDataGrid-virtualScroller": {
                   overflow: "hidden !important",
                 },

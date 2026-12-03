@@ -5421,6 +5421,7 @@ export const PedidosC = () => {
                         }}>
                         <TextField
                           size="small"
+                          variant="standard"
                           value={clienteP?.CLIENTE || ""}
                           onChange={(e) =>
                             handleCampoChange("CLIENTE", e.target.value)
@@ -5531,6 +5532,7 @@ export const PedidosC = () => {
                     {editandoEncabezado ? (
                       <TextField
                         size="small"
+                        variant="standard"
                         value={clienteP?.VENDEDOR || ""}
                         onChange={(e) =>
                           handleCampoChange("VENDEDOR", e.target.value)
