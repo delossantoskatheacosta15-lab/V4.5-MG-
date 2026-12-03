@@ -158,50 +158,10 @@ const Pedidos = () => {
     setInitialParamsProcessed(true);
   }, [searchParams]);
 
+  // Crear Pedido ya no guarda borrador: limpiar los que quedaron de antes
   useEffect(() => {
-    const verificarPedidoEnProgreso = async () => {
-      try {
-        const pedidoGuardado = localStorage.getItem("pedidoEnProgreso");
-        if (!pedidoGuardado) return;
-
-        const pedidoParseado = JSON.parse(pedidoGuardado);
-        const fechaGuardado = new Date(pedidoParseado.fechaUltimaModificacion);
-        const fechaActual = new Date();
-        const diferenciaHoras =
-          (fechaActual - fechaGuardado) / (1000 * 60 * 60);
-
-        const result = await Swal.fire({
-          title:
-            diferenciaHoras > 24
-              ? "Pedido antiguo encontrado"
-              : "¿Continuar con el pedido en progreso?",
-          text:
-            diferenciaHoras > 24
-              ? "Tienes un pedido en progreso de hace más de 24 horas. ¿Quieres continuar con él o empezar uno nuevo?"
-              : "Tienes un pedido sin finalizar. ¿Quieres continuar donde lo dejaste?",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonColor: "#3085d6",
-          cancelButtonColor: "#d33",
-          confirmButtonText: "Sí, continuar",
-          cancelButtonText: "No, empezar nuevo",
-          focusCancel: true,
-        });
-
-        if (result.isConfirmed) {
-          router.push("/start/pedidos/crearPedido");
-        } else {
-          localStorage.removeItem("pedidoEnProgreso");
-        }
-      } catch (error) {
-        console.error("Error al verificar pedido:", error);
-        localStorage.removeItem("pedidoEnProgreso");
-      }
-    };
-
-    const timer = setTimeout(verificarPedidoEnProgreso, 1000);
-    return () => clearTimeout(timer);
-  }, [router]);
+    localStorage.removeItem("pedidoEnProgreso");
+  }, []);
 
   const loadBlock = useCallback(async (skip, replace = false) => {
     if (loadingRef.current) {

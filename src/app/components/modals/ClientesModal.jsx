@@ -270,11 +270,8 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
             NOMVENDEDOR: clienteSeleccionado.NOMVENDEDOR || "",
           };
 
-          localStorage.setItem(
-            "clienteTemp",
-            JSON.stringify([clienteCompleto]),
-          );
-
+          // (Antes se guardaba en localStorage "clienteTemp" y Crear Pedido lo
+          // tomaba después: aparecía el cliente que otra persona había elegido.)
           if (seleccionarCliente) {
             seleccionarCliente(clienteCompleto);
           }
