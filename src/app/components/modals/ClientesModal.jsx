@@ -6,7 +6,7 @@ import Grid from "@mui/material/Grid";
 import { IconButton, InputAdornment, Modal, TextField } from "@mui/material";
 import { DataGrid, GridCloseIcon } from "@mui/x-data-grid";
 import { useAuth } from "@/context/authContext";
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useState, useRef } from "react";
 import Swal from "sweetalert2";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
@@ -71,14 +71,35 @@ const columns = [
   },
 ];
 
+const quitarTildes = (texto) =>
+  texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+// Lista de clientes guardada mientras la app esté abierta: al volver a abrir
+// el buscador aparece de inmediato (y se actualiza en segundo plano).
+let clientesEnMemoria = null;
+
+// Texto de búsqueda de cada cliente, preparado una sola vez por lista
+const indicesBusqueda = new WeakMap();
+function indiceBusqueda(clientes) {
+  let indice = indicesBusqueda.get(clientes);
+  if (!indice) {
+    indice = clientes.map((c) =>
+      quitarTildes(
+        `${c.CLIENTE || ""} ${c.NOMVENDEDOR || ""} ${c.NOMBREALIAS || ""}`.toLowerCase(),
+      ),
+    );
+    indicesBusqueda.set(clientes, indice);
+  }
+  return indice;
+}
+
 const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   const { setCliente } = useAuth();
   const [busqueda, setBusqueda] = useState("");
   const [selectedRows, setSelectedRows] = useState([]);
-  const [tablaClientes, setTablaClientes] = useState([]);
-  const [clientesFiltrados, setClientesFiltrados] = useState([]);
+  const [tablaClientes, setTablaClientes] = useState(() => clientesEnMemoria || []);
   const inputRef = useRef(null);
-  const [cargando, setCargando] = useState(true);
+  const [cargando, setCargando] = useState(() => !clientesEnMemoria);
   const [errorCarga, setErrorCarga] = useState(false);
 
   const conseguirClientes = useCallback(async (signal) => {
@@ -140,15 +161,24 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
 
     const controller = new AbortController();
     let activo = true;
-    setCargando(true);
+    // Si ya hay una lista guardada se muestra de una vez; la nueva llega detrás
+    if (clientesEnMemoria) {
+      setTablaClientes(clientesEnMemoria);
+      setCargando(false);
+    } else {
+      setCargando(true);
+    }
 
     const fetchClientes = async () => {
       const datos = await conseguirClientes(controller.signal);
       if (!activo) return;
 
-      const clientes = Array.isArray(datos) ? datos : [];
-      setClientesFiltrados(clientes);
-      setTablaClientes(clientes);
+      if (Array.isArray(datos) && datos.length > 0) {
+        clientesEnMemoria = datos;
+        setTablaClientes(datos);
+      } else if (!clientesEnMemoria) {
+        setTablaClientes([]);
+      }
       setCargando(false);
     };
 
@@ -161,10 +191,22 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   }, [open, conseguirClientes]);
 
   const handleChange = (e) => {
-    e.preventDefault();
     setBusqueda(e.target.value);
-    filtrar(e.target.value);
   };
+
+  // El filtro corre con prioridad baja: escribir nunca se traba aunque la
+  // lista tenga miles de clientes
+  const busquedaDiferida = useDeferredValue(busqueda);
+  const clientesFiltrados = useMemo(() => {
+    const palabras = quitarTildes(busquedaDiferida.toLowerCase())
+      .split(" ")
+      .filter(Boolean);
+    if (palabras.length === 0) return tablaClientes;
+    const indice = indiceBusqueda(tablaClientes);
+    return tablaClientes.filter((_, i) =>
+      palabras.every((palabra) => indice[i].includes(palabra)),
+    );
+  }, [tablaClientes, busquedaDiferida]);
 
   useEffect(() => {
     if (open && !cargando && inputRef.current) {
@@ -175,30 +217,10 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   // LIMPIAR CAMPO BUSQUEDA Y RETOMAR EL FOCO
   const limpiarBusqueda = () => {
     setBusqueda("");
-    setClientesFiltrados(tablaClientes); // restaurar lista completa
     setTimeout(() => {
       inputRef.current?.focus();
     }, 0);
   };
-
-  const filtrar = (terminoBusqueda) => {
-    const resultadosBusqueda = tablaClientes.filter((elemento) => {
-      const texto = quitarTildes(
-        `${elemento.CLIENTE || ""} ${elemento.NOMVENDEDOR || ""} ${
-          elemento.NOMBREALIAS || ""
-        }`.toLowerCase(),
-      );
-      const palabras = quitarTildes(terminoBusqueda.toLowerCase())
-        .split(" ")
-        .filter(Boolean);
-      return palabras.every((palabra) => texto.includes(palabra));
-    });
-
-    setClientesFiltrados(resultadosBusqueda);
-  };
-
-  const quitarTildes = (texto) =>
-    texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   const handleSelectionChange = useCallback(
     (selectionModel) => {
@@ -290,10 +312,9 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
                 }}
                 inputRef={inputRef}
                 autoFocus
-                disabled={cargando}
                 slotProps={{
                   input: {
-                    endAdornment: busqueda && !cargando && (
+                    endAdornment: busqueda && (
                       <InputAdornment position="end">
                         <IconButton
                           onClick={limpiarBusqueda}
@@ -324,7 +345,7 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
               <DataGrid
                 rows={clientesFiltrados}
                 columns={columns}
-                loading={cargando}
+                loading={cargando && tablaClientes.length === 0}
                 pageSizeOptions={[10, 20, 30]}
                 onRowSelectionModelChange={(modelo, detalles) => handleSelectionChange(idsSeleccion(modelo, detalles))}
                 rowSelectionModel={modeloSeleccion(selectedRows)}

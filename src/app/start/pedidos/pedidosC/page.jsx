@@ -83,6 +83,41 @@ const pedidoIdDeUrl = (searchParams) => {
 const mismoPedido = (a, b) =>
   a != null && b != null && String(a).trim() === String(b).trim();
 
+// Borrador de edición del pedido (cambios sin guardar), en el navegador
+const claveBorradorEdicion = (pedidoId) => `pedidoEdicion:${String(pedidoId).trim()}`;
+const BORRADOR_MAXIMO_MS = 7 * 24 * 60 * 60 * 1000; // una semana
+
+function leerBorradorEdicion(pedidoId) {
+  try {
+    const texto = localStorage.getItem(claveBorradorEdicion(pedidoId));
+    if (!texto) return null;
+    const borrador = JSON.parse(texto);
+    if (!borrador?.fecha || Date.now() - new Date(borrador.fecha).getTime() > BORRADOR_MAXIMO_MS) {
+      localStorage.removeItem(claveBorradorEdicion(pedidoId));
+      return null;
+    }
+    return borrador;
+  } catch {
+    return null;
+  }
+}
+
+function borrarBorradorEdicion(pedidoId) {
+  try {
+    localStorage.removeItem(claveBorradorEdicion(pedidoId));
+  } catch {
+    // sin acceso al almacenamiento: nada que borrar
+  }
+}
+
+// Espera a que no haya otro aviso (Swal) abierto, p. ej. el de cliente
+// moroso, para no taparlo. Máximo ~10 s.
+async function esperarSinAvisos() {
+  for (let i = 0; i < 40 && Swal.isVisible(); i++) {
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
   return (
@@ -203,6 +238,11 @@ export const PedidosC = () => {
   const [pedidoNoEncontrado, setPedidoNoEncontrado] = useState("");
   // Sube en 1 cada vez que DISP termina: la pestaña Artículos Pendientes se recarga
   const [versionDisp, setVersionDisp] = useState(0);
+  // Pedido cuyas líneas ya terminaron de cargar (para recuperar el borrador
+  // sin que la carga lo pise después)
+  const [lineasCargadasDe, setLineasCargadasDe] = useState(null);
+  // Ya se revisó si hay borrador de edición para este pedido
+  const [borradorRevisadoDe, setBorradorRevisadoDe] = useState(null);
 
   const [
     CargandoBusquedaDesdeMultiplesFuentes,
@@ -1303,8 +1343,10 @@ export const PedidosC = () => {
   };
 
   const cargarProductosConValidacion = async (pedidoIdEsperado) => {
+    let seCargo = true;
     try {
       if (clienteP?.PEDIDO !== pedidoIdEsperado) {
+        seCargo = false;
         console.warn(
           `Pedido cambiado durante la carga: esperado ${pedidoIdEsperado}, actual ${clienteP?.PEDIDO}`,
         );
@@ -1393,6 +1435,7 @@ export const PedidosC = () => {
       }
     } finally {
       setLoadingProd(false);
+      if (seCargo) setLineasCargadasDe(pedidoIdEsperado);
     }
   };
   const recargarProductosDespuesDeGuardar = async (pedidoId) => {
@@ -4065,7 +4108,8 @@ export const PedidosC = () => {
 
       switch (value) {
         case 0:
-          if (!esRedireccionDesdeCrear && clienteP?.PEDIDO) {
+          // En modo editar no se recargan: se perderían los cambios sin guardar
+          if (!esRedireccionDesdeCrear && clienteP?.PEDIDO && !editandoEncabezado) {
             conseguirProductosP().finally(() => {
               setCargandoContenidoPestaña((prev) => ({
                 ...prev,
@@ -4201,6 +4245,7 @@ export const PedidosC = () => {
     } finally {
       setLoadingProd(false);
       setCargandoContenidoPestaña((prev) => ({ ...prev, 0: false }));
+      setLineasCargadasDe(clienteP?.PEDIDO ?? null);
     }
   };
 
@@ -4541,6 +4586,7 @@ export const PedidosC = () => {
         sessionStorage.removeItem("pedidoBackup");
         // Olvidar el pedido cerrado para que no aparezca al abrir otro
         setPedido([]);
+        if (clienteP?.PEDIDO) borrarBorradorEdicion(clienteP.PEDIDO);
 
         const rutas = {
           pendientes: "/start/Depurar_Pendientes",
@@ -4646,6 +4692,150 @@ export const PedidosC = () => {
         100% { opacity: 0.6; }
       }
     `;
+
+  // ---------------------------------------------------------------------
+  // Borrador de edición: mientras se edita el pedido, los cambios sin
+  // guardar se copian en el navegador. Si se cierra la pestaña, se recarga o
+  // se va la luz, al volver a abrir el pedido se ofrece continuar.
+  // Se borra al guardar, al cancelar la edición o al cerrar el pedido (✖).
+  // ---------------------------------------------------------------------
+  const esPedidoNuevo = searchParams.get("nuevo") === "1";
+  const editandoAntesRef = useRef(false);
+  const avisoNuevoHechoRef = useRef(false);
+  const revisandoBorradorRef = useRef(null);
+  const clientePActualRef = useRef(clienteP);
+  clientePActualRef.current = clienteP;
+  const [reintentoBorrador, setReintentoBorrador] = useState(0);
+
+  // Guardar el borrador (medio segundo después del último cambio)
+  useEffect(() => {
+    if (!editandoEncabezado || !clienteP?.PEDIDO) return;
+    if (borradorRevisadoDe !== clienteP.PEDIDO) return;
+    const temporizador = setTimeout(() => {
+      try {
+        localStorage.setItem(
+          claveBorradorEdicion(clienteP.PEDIDO),
+          JSON.stringify({
+            fecha: new Date().toISOString(),
+            clienteP,
+            productosP,
+            rowsEditados,
+            seUsoExcelEnEstaEdicion,
+          }),
+        );
+      } catch (error) {
+        console.warn("No se pudo guardar el borrador del pedido:", error);
+      }
+    }, 500);
+    return () => clearTimeout(temporizador);
+  }, [editandoEncabezado, clienteP, productosP, rowsEditados, seUsoExcelEnEstaEdicion, borradorRevisadoDe]);
+
+  // Al salir del modo editar (guardar o cancelar) ya no hay nada pendiente
+  useEffect(() => {
+    if (editandoAntesRef.current && !editandoEncabezado && clienteP?.PEDIDO) {
+      borrarBorradorEdicion(clienteP.PEDIDO);
+    }
+    editandoAntesRef.current = editandoEncabezado;
+  }, [editandoEncabezado, clienteP?.PEDIDO]);
+
+  // Al abrir un pedido: ¿quedaron cambios sin guardar?
+  useEffect(() => {
+    const id = clienteP?.PEDIDO;
+    if (!id || borradorRevisadoDe === id || revisandoBorradorRef.current === id) return;
+    if (cargandoDesdeMultiplesFuentes || loadingProd || lineasCargadasDe !== id) return;
+
+    revisandoBorradorRef.current = id;
+    const revisar = async () => {
+      const borrador = leerBorradorEdicion(id);
+      const hayCambios = borrador && Object.keys(borrador.rowsEditados || {}).length > 0;
+      if (!hayCambios || pedidoSinEdicion) {
+        if (borrador) borrarBorradorEdicion(id);
+        setBorradorRevisadoDe(id);
+        return;
+      }
+      await esperarSinAvisos();
+      const cantidad = Object.keys(borrador.rowsEditados).length;
+      const cuando = new Date(borrador.fecha).toLocaleString("es-CO", {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+      const respuesta = await Swal.fire({
+        icon: "question",
+        title: "Tienes cambios sin guardar",
+        html: `<p>En el pedido <strong>${id}</strong> quedaron <strong>${cantidad}</strong> cambio(s) sin guardar (${cuando}).</p><p>¿Quieres continuar donde ibas?</p>`,
+        showCancelButton: true,
+        confirmButtonText: "Sí, continuar",
+        cancelButtonText: "Descartar cambios",
+        confirmButtonColor: "#00796b",
+        cancelButtonColor: "#d33",
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+      });
+      revisandoBorradorRef.current = null;
+      // Otro aviso cerró esta pregunta (no fue el usuario): preguntar de nuevo
+      if (!respuesta.isConfirmed && respuesta.dismiss !== Swal.DismissReason.cancel) {
+        setReintentoBorrador((n) => n + 1);
+        return;
+      }
+      if (!mismoPedido(clientePActualRef.current?.PEDIDO, id)) return;
+      const actual = clientePActualRef.current;
+      if (respuesta.isConfirmed) {
+        // Se conservan los datos al día del pedido (estado, autorización…) y
+        // se recuperan los cambios del encabezado y de las líneas
+        const alDia = {
+          ESTADO: actual.ESTADO,
+          ESTADONOMBRE: actual.ESTADONOMBRE,
+          AUTORIZADO: actual.AUTORIZADO,
+          AUTORIZADONOM: actual.AUTORIZADONOM,
+          IMPRESO: actual.IMPRESO,
+          IMPRESONOM: actual.IMPRESONOM,
+        };
+        setClienteOriginal({ ...actual });
+        setClienteP({ ...actual, ...(borrador.clienteP || {}), ...alDia });
+        setProductosP(Array.isArray(borrador.productosP) ? borrador.productosP : []);
+        setRowsEditados(borrador.rowsEditados || {});
+        setSeUsoExcelEnEstaEdicion(Boolean(borrador.seUsoExcelEnEstaEdicion));
+        setValue(0);
+        setEditandoEncabezado(true);
+        avisoNuevoHechoRef.current = true;
+      } else {
+        borrarBorradorEdicion(id);
+      }
+      setBorradorRevisadoDe(id);
+    };
+    revisar();
+  }, [clienteP?.PEDIDO, borradorRevisadoDe, cargandoDesdeMultiplesFuentes, loadingProd, lineasCargadasDe, pedidoSinEdicion, reintentoBorrador]);
+
+  // Pedido recién creado (viene de Crear Pedido): abrir en modo editar
+  useEffect(() => {
+    const id = clienteP?.PEDIDO;
+    if (!esPedidoNuevo || !id || avisoNuevoHechoRef.current) return;
+    if (!pedidoIdFromUrl || String(id).trim() !== String(pedidoIdFromUrl).trim()) return;
+    if (borradorRevisadoDe !== id) return;
+    avisoNuevoHechoRef.current = true;
+
+    // Quitar "nuevo=1" de la dirección para que al recargar no se repita
+    const url = new URL(window.location.href);
+    url.searchParams.delete("nuevo");
+    window.history.replaceState(window.history.state, "", url.toString());
+
+    if (pedidoSinEdicion) return;
+    if (!editandoEncabezado) {
+      setClienteOriginal({ ...clienteP });
+      setEditandoEncabezado(true);
+    }
+    setValue(0);
+    (async () => {
+      await esperarSinAvisos();
+      Swal.fire({
+        icon: "success",
+        title: `¡Pedido ${id} creado!`,
+        html: "<p>Ya puedes <strong>ingresar los productos</strong> con el botón <strong>+</strong> o importar un archivo de Excel.</p><p>Cuando termines, dale <strong>Guardar</strong>.</p>",
+        confirmButtonText: "Entendido",
+        confirmButtonColor: "#00796b",
+      });
+    })();
+  }, [esPedidoNuevo, clienteP, pedidoIdFromUrl, borradorRevisadoDe, editandoEncabezado, pedidoSinEdicion]);
 
   return (
     <>
@@ -5334,7 +5524,8 @@ export const PedidosC = () => {
                             </Box>
                           </Box>
                           <Grid size={{ xs: 12, sm: 6 }}>
-                            <Typography variant="body1">
+                            {/* component="div": en modo editar lleva una casilla, que no puede ir dentro de <p> */}
+                            <Typography variant="body1" component="div">
                               Vend:
                               {editandoEncabezado ? (
                                 <TextField

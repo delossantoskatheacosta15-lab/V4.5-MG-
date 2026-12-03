@@ -60,6 +60,8 @@ const SAVE_MODE = {
 const CrearPedido = () => {
   const inputRef = useRef(null);
   const router = useRouter();
+  // true cuando el pedido ya se creó y se va a la pantalla del pedido
+  const pedidoCreadoRef = useRef(false);
   const { cliente, setPedido, auth } = useAuth();
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const [notas, setNotas] = useState("");
@@ -259,42 +261,17 @@ const CrearPedido = () => {
         throw new Error("No se pudo obtener el ID del pedido");
       }
 
-      Swal.close();
-
-      setPedidoId(nuevoPedidoId);
-      setEncabezadoCreado(true);
-      setEstadoPedido("EN_PROGRESO");
-
-      if (selectedArticles.length > 0) {
-        await Swal.fire({
-          icon: "success",
-          title: "¡Encabezado creado!",
-          confirmButtonText: "Entendido",
-          confirmButtonColor: "#00796b",
-        });
-      } else {
-        Swal.fire({
-          icon: "success",
-          title: "¡Encabezado creado!",
-          text: `Ahora puedes agregar productos al pedido ${nuevoPedidoId}`,
-          confirmButtonText: "Continuar",
-          confirmButtonColor: "#3085d6",
-        });
-      }
-
-      const pedidoEnProgreso = {
-        id: nuevoPedidoId,
-        cliente: selectedClient,
-        encabezadoCreado: true,
-        tipoPedido: selectedOrderTypeData,
-        fechaCreacion: new Date().toISOString(),
-        productos: selectedArticles,
-        observaciones: notas,
-      };
-      localStorage.setItem(
-        "pedidoEnProgreso",
-        JSON.stringify(pedidoEnProgreso),
+      // El pedido ya existe: se continúa en la pantalla del pedido, en modo
+      // editar, para agregar los productos. El borrador de esta pantalla ya
+      // no hace falta (la pantalla del pedido guarda el suyo).
+      pedidoCreadoRef.current = true;
+      localStorage.removeItem("pedidoEnProgreso");
+      sessionStorage.removeItem("pedidoBackup");
+      const idPedido = String(nuevoPedidoId).trim();
+      router.push(
+        `/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(idPedido)}&nuevo=1`,
       );
+      Swal.close();
     } catch (error) {
       console.error("Error al crear encabezado:", error);
       Swal.fire({
@@ -436,6 +413,7 @@ const CrearPedido = () => {
   };
 
   const guardarPedidoEnProgreso = useCallback(() => {
+    if (pedidoCreadoRef.current) return;
     try {
       if (
         !selectedClient?.CLIENTE &&
@@ -1155,33 +1133,6 @@ const CrearPedido = () => {
               Cliente
             </Button>
 
-            {!encabezadoCreado ? (
-              <Button
-                variant="contained"
-                onClick={crearEncabezadoPedido}
-                disabled={
-                  loadingEncabezado ||
-                  !selectedClient?.CLIENTE ||
-                  !selectedOrderTypeData
-                }
-                sx={{
-                  bgcolor: "#1976d2",
-                  "&:hover": { bgcolor: "#115293" },
-                  minHeight: "36px",
-                  height: "auto",
-                  padding: "6px 16px",
-                }}
-              >
-                {loadingEncabezado ? (
-                  <CircularProgress size={20} color="inherit" />
-                ) : (
-                  <>
-                    <SaveIcon />
-                    Crear encabezado
-                  </>
-                )}
-              </Button>
-            ) : null}
 
             <Button
               title="Agregar Productos"
@@ -1285,6 +1236,36 @@ const CrearPedido = () => {
             setDireccionEmbarque={setDireccionEmbarque}
             direccionesEmbarque={direccionesEmbarque}
             setDireccionesEmbarque={setDireccionesEmbarque}
+            accionTipoPedido={
+              !encabezadoCreado && (
+                <Button
+                  title="Guardar el pedido y continuar con los productos"
+                  aria-label="Guardar pedido"
+                  variant="contained"
+                  onClick={crearEncabezadoPedido}
+                  disabled={
+                    loadingEncabezado ||
+                    !selectedClient?.CLIENTE ||
+                    !selectedOrderTypeData
+                  }
+                  startIcon={
+                    loadingEncabezado ? (
+                      <CircularProgress size={16} color="inherit" />
+                    ) : (
+                      <SaveIcon />
+                    )
+                  }
+                  sx={{
+                    bgcolor: "#00796b",
+                    "&:hover": { bgcolor: "#00514b" },
+                    height: "40px",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  Guardar
+                </Button>
+              )
+            }
           />
         </Box>
 
@@ -1345,7 +1326,7 @@ const CrearPedido = () => {
                     <Typography variant="h6" gutterBottom>
                       {encabezadoCreado
                         ? "Aún no se han agregado productos."
-                        : "Primero crea el encabezado del pedido."}
+                        : "Selecciona el cliente y el tipo de pedido, y dale GUARDAR."}
                     </Typography>
                     {encabezadoCreado && (
                       <Button

@@ -24,6 +24,8 @@ const ClienteInfo = ({
   setDireccionEmbarque,
   direccionesEmbarque,
   setDireccionesEmbarque,
+  // Botón opcional al lado del tipo de pedido (p. ej. GUARDAR en Crear Pedido)
+  accionTipoPedido = null,
 }) => {
   const [cargandoDirecciones, setCargandoDirecciones] = useState(false);
 
@@ -275,6 +277,9 @@ const ClienteInfo = ({
                       )}
                     />
                   </Box>
+                  {accionTipoPedido && (
+                    <Box sx={{ ml: 1, alignSelf: "flex-end" }}>{accionTipoPedido}</Box>
+                  )}
                 </Box>
               </Grid>
             )}
