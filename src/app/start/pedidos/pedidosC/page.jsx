@@ -5678,6 +5678,11 @@ export const PedidosC = () => {
                             onChange={(e) =>
                               handleCampoChange("RUBRO3", e.target.value)
                             }
+                            // Si el pedido no traía nada aquí, no se puede escribir
+                            disabled={
+                              editandoEncabezado &&
+                              !String(clienteOriginal?.RUBRO3 ?? "").trim()
+                            }
                             sx={estiloEnlacePedido(
                               !editandoEncabezado && clienteP?.RUBRO3,
                             )}
@@ -5724,6 +5729,11 @@ export const PedidosC = () => {
                             }
                             onChange={(e) =>
                               handleCampoChange("RUBRO4", e.target.value)
+                            }
+                            // Si el pedido no traía nada aquí, no se puede escribir
+                            disabled={
+                              editandoEncabezado &&
+                              !String(clienteOriginal?.RUBRO4 ?? "").trim()
                             }
                             sx={estiloEnlacePedido(
                               !editandoEncabezado && clienteP?.RUBRO4,
