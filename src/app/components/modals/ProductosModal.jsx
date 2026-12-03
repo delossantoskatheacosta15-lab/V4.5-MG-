@@ -11,7 +11,7 @@ import {
   useMediaQuery,
   CircularProgress,
 } from "@mui/material";
-import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { DataGrid, GridCloseIcon, GridToolbar, useGridApiRef } from "@mui/x-data-grid";
 import { useCallback, useEffect, useState, useRef } from "react";
 import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
@@ -81,6 +81,36 @@ const ProductosModal = ({
     return new Set(selectedArticles.map((article) => article.ARTICULO));
   }, [selectedArticles]);
 
+
+  // Flechas ↑ ↓ en CANT, PRECIO y %D1: pasan a la misma casilla de la fila
+  // de arriba o de abajo (el clic sigue funcionando igual)
+  const apiRef = useGridApiRef();
+  const moverConFlechas = (e, id, campo) => {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const api = apiRef.current;
+    if (!api) return;
+    const ids = api.getSortedRowIds();
+    const destino = ids.indexOf(id) + (e.key === "ArrowDown" ? 1 : -1);
+    if (destino < 0 || destino >= ids.length) return;
+    api.scrollToIndexes({ rowIndex: destino });
+    const idDestino = String(ids[destino]);
+    const enfocar = (intento = 0) => {
+      const raiz = api.rootElementRef?.current || document;
+      const fila = [...raiz.querySelectorAll(".MuiDataGrid-row")].find(
+        (r) => r.getAttribute("data-id") === idDestino,
+      );
+      const input = fila?.querySelector(`[data-field="${campo}"] input`);
+      if (input) {
+        input.focus();
+        input.select();
+      } else if (intento < 15) {
+        requestAnimationFrame(() => enfocar(intento + 1));
+      }
+    };
+    enfocar();
+  };
   const productModalColumns = [
     { field: "ARTICULO", headerName: "CÓDIGO", width: 130 },
     { field: "DESCRIPCION", headerName: "REFERENCIA", width: 500 },
@@ -126,6 +156,7 @@ const ProductosModal = ({
             }
           }}
           sx={{ width: "110px", "& input": { textAlign: "right" } }}
+          onKeyDown={(e) => moverConFlechas(e, params.id, "CANTIDAD")}
           variant="outlined"
           size="small"
           type="text"
@@ -197,6 +228,7 @@ const ProductosModal = ({
             e.target.value = value;
           }}
           sx={{ width: "130px", "& input": { textAlign: "right" } }}
+          onKeyDown={(e) => moverConFlechas(e, params.id, "PRECIO")}
           variant="outlined"
           size="small"
           slotProps={{
@@ -251,6 +283,7 @@ const ProductosModal = ({
             }
           }}
           sx={{ width: "90px", "& input": { textAlign: "right" } }}
+          onKeyDown={(e) => moverConFlechas(e, params.id, "PORC_DCTO")}
           variant="outlined"
           size="small"
           type="text"
@@ -750,6 +783,7 @@ const ProductosModal = ({
 
           <Box sx={{ flex: 1, width: "100%", height: "500px" }}>
             <DataGrid
+              apiRef={apiRef}
               rows={productsData}
               columns={productModalColumns}
               loading={cargando}
