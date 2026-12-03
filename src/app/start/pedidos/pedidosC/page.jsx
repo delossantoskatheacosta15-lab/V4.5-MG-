@@ -28,7 +28,6 @@ import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import SepararPedido from "@/app/components/pedidos/separarPedido";
 import Pendientes from "@/app/components/pedidos/pendiente";
 import Disp from "@/app/components/pedidos/Disp";
-import { celdaDisp } from "@/app/utils/celdaDisp";
 import CarteraModal from "@/app/components/pedidos/cartera";
 import Especial from "@/app/components/pedidos/Especial";
 import TablaPed from "@/app/components/pedidos/tablaPed";
@@ -4454,7 +4453,10 @@ export const PedidosC = () => {
       headerName: "DISP",
       width: 70,
       type: "number",
-      renderCell: celdaDisp,
+      valueFormatter: (value) => {
+        if (value == null) return "";
+        return value.toLocaleString("es-CO", { useGrouping: "always" });
+      },
       editable: false,
     },
     {

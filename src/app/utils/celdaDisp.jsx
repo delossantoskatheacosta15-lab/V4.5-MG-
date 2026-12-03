@@ -1,4 +1,4 @@
-// Celda de la columna DISP (existencia disponible) de las tablas del pedido.
+// Celda de la columna DISP (existencia disponible) de Artículos Pendientes.
 // Si hay disponible (> 0) se resalta en rojo para que se vea de una vez.
 import { Box } from "@mui/material";
 
