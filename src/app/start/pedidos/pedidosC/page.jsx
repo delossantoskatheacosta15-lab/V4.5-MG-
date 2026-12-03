@@ -73,6 +73,16 @@ const decodeParams = (encoded) => {
   }
 };
 
+// Número de pedido que pide la URL (?pedidoId=… o ?data=… codificado).
+const pedidoIdDeUrl = (searchParams) => {
+  const data = searchParams.get("data");
+  if (data) return decodeParams(data)?.pedidoId ?? null;
+  return searchParams.get("pedidoId");
+};
+
+const mismoPedido = (a, b) =>
+  a != null && b != null && String(a).trim() === String(b).trim();
+
 function CustomTabPanel(props) {
   const { children, value, index, ...other } = props;
   return (
@@ -112,7 +122,17 @@ export const PedidosC = () => {
   const [productos, setProductos] = useState([]);
   const [productosP, setProductosP] = useState([]);
   const [cantidades, setCantidades] = useState({});
-  const [clienteP, setClienteP] = useState(pedido[0]);
+  const searchParams = useSearchParams();
+  // El pedido guardado en memoria es el último que se abrió. Si el link pide
+  // otro pedido, se empieza vacío (aviso "Cargando Pedido") en vez de mostrar
+  // el anterior mientras llega el nuevo.
+  const [clienteP, setClienteP] = useState(() => {
+    const guardado = pedido?.[0];
+    const pedidoDelLink = pedidoIdDeUrl(searchParams);
+    if (!guardado?.PEDIDO) return undefined;
+    if (pedidoDelLink && !mismoPedido(guardado.PEDIDO, pedidoDelLink)) return undefined;
+    return guardado;
+  });
   const [selectedRows, setSelectedRows] = useState([]);
   const [loadingProd, setLoadingProd] = useState(false);
   const [gestiones, setGestiones] = useState([]);
@@ -240,7 +260,6 @@ export const PedidosC = () => {
     }
   };
 
-  const searchParams = useSearchParams();
   const encodedData = searchParams.get("data");
 
   let pedidoIdFromUrl = null;
@@ -4488,6 +4507,8 @@ export const PedidosC = () => {
         localStorage.removeItem("pedidoRecienCreado");
         localStorage.removeItem("pedidoTemp");
         sessionStorage.removeItem("pedidoBackup");
+        // Olvidar el pedido cerrado para que no aparezca al abrir otro
+        setPedido([]);
 
         const rutas = {
           pendientes: "/start/Depurar_Pendientes",
@@ -6121,4 +6142,13 @@ export const PedidosC = () => {
   );
 };
 
-export default PedidosC;
+// Cada pedido abierto desde un link arranca con la pantalla limpia: si cambia
+// el número de pedido en la URL, se vuelve a montar todo desde cero (sin
+// productos, gestiones ni datos del pedido anterior).
+function PaginaPedido() {
+  const searchParams = useSearchParams();
+  const pedidoDelLink = pedidoIdDeUrl(searchParams);
+  return <PedidosC key={pedidoDelLink ? String(pedidoDelLink).trim() : "sin-pedido"} />;
+}
+
+export default PaginaPedido;
