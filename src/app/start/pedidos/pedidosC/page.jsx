@@ -5425,7 +5425,7 @@ export const PedidosC = () => {
                   </Box>
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 8, md: 6 }}>
+                <Grid size={{ xs: 12, sm: 8, md: 7 }}>
                   <Box
                     sx={{
                       display: "flex",
@@ -5457,6 +5457,33 @@ export const PedidosC = () => {
                       {clienteP?.NOMBRE_RAZON || ""}
                     </Typography>
                   </Box>
+                </Grid>
+                {/* Vendedor, debajo de "Nro:" */}
+                <Grid size={{ xs: 12, md: 2 }}>
+                  {/* component="div": en modo editar lleva una casilla, que no puede ir dentro de <p> */}
+                  <Typography
+                    variant="body1"
+                    component="div"
+                    sx={{ display: "flex", alignItems: "center" }}
+                  >
+                    Vend:
+                    {editandoEncabezado ? (
+                      <TextField
+                        size="small"
+                        value={clienteP?.VENDEDOR || ""}
+                        onChange={(e) =>
+                          handleCampoChange("VENDEDOR", e.target.value)
+                        }
+                        sx={{ ml: 1, width: "70px" }}
+                        placeholder="Vendedor"
+                        disabled={!editandoEncabezado || esRedireccionDesdeCrear}
+                      />
+                    ) : (
+                      <strong style={{ marginLeft: 4 }}>
+                        {clienteP?.VENDEDOR || ""}
+                      </strong>
+                    )}
+                  </Typography>
                 </Grid>
                 <Box sx={{ width: { xs: "100%", md: "100%" } }}>
                   <Accordion
@@ -5567,32 +5594,6 @@ export const PedidosC = () => {
                               )}
                             </Box>
                           </Box>
-                          <Grid size={{ xs: 12, sm: 6 }}>
-                            {/* component="div": en modo editar lleva una casilla, que no puede ir dentro de <p> */}
-                            <Typography variant="body1" component="div">
-                              Vend:
-                              {editandoEncabezado ? (
-                                <TextField
-                                  size="small"
-                                  value={clienteP?.VENDEDOR || ""}
-                                  onChange={(e) =>
-                                    handleCampoChange(
-                                      "VENDEDOR",
-                                      e.target.value,
-                                    )
-                                  }
-                                  sx={{ ml: 1, width: "70px" }}
-                                  placeholder="Vendedor"
-                                  disabled={
-                                    !editandoEncabezado ||
-                                    esRedireccionDesdeCrear
-                                  }
-                                />
-                              ) : (
-                                <strong> {clienteP?.VENDEDOR || ""}</strong>
-                              )}
-                            </Typography>
-                          </Grid>
                         </Grid>
 
                         <Grid size={{ xs: 12, sm: 6 }}>
