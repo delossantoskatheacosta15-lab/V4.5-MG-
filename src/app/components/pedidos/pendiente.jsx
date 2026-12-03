@@ -15,6 +15,7 @@ import { Conexion } from "@/conexion";
 import { useAuth } from "@/context/authContext";
 import { useRouter } from "next/navigation";
 import { conIdFila, idFila } from "@/app/utils/idFila";
+import { celdaDisp } from "@/app/utils/celdaDisp";
 
 const Pendientes = ({
   pedidoId,
@@ -23,6 +24,7 @@ const Pendientes = ({
   from = null,
   estadoPedido = "",
   active = false,
+  recargar = 0,
 }) => {
   const router = useRouter();
   const { auth } = useAuth();
@@ -150,10 +152,7 @@ const Pendientes = ({
       headerName: "DISP",
       width: 100,
       type: "number",
-      valueFormatter: (value) => {
-        if (value == null) return "";
-        return value.toLocaleString("es-CO", { useGrouping: "always" });
-      },
+      renderCell: celdaDisp,
       editable: false,
     },
   ];
@@ -590,7 +589,7 @@ const Pendientes = ({
     if (pedidoId) {
       cargarProductosPendientes();
     }
-  }, [pedidoId, esRedireccionDesdeCrear, pedidoCancelado, active, cargarProductosPendientes]);
+  }, [pedidoId, esRedireccionDesdeCrear, pedidoCancelado, active, cargarProductosPendientes, recargar]);
 
   const renderNoRowsOverlay = () => {
     if (loading || cargandoContenido || cargandoDesdeMultiplesFuentes) {

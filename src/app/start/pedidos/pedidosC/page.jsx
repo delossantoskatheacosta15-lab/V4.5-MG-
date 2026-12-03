@@ -28,6 +28,7 @@ import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import SepararPedido from "@/app/components/pedidos/separarPedido";
 import Pendientes from "@/app/components/pedidos/pendiente";
 import Disp from "@/app/components/pedidos/Disp";
+import { celdaDisp } from "@/app/utils/celdaDisp";
 import CarteraModal from "@/app/components/pedidos/cartera";
 import Especial from "@/app/components/pedidos/Especial";
 import TablaPed from "@/app/components/pedidos/tablaPed";
@@ -201,6 +202,8 @@ export const PedidosC = () => {
     useState(false);
   const [mostrarIndicadorDebug, setMostrarIndicadorDebug] = useState(false);
   const [pedidoNoEncontrado, setPedidoNoEncontrado] = useState("");
+  // Sube en 1 cada vez que DISP termina: la pestaña Artículos Pendientes se recarga
+  const [versionDisp, setVersionDisp] = useState(0);
 
   const [
     CargandoBusquedaDesdeMultiplesFuentes,
@@ -3063,6 +3066,31 @@ export const PedidosC = () => {
     }
   };
 
+  // Después de DISP: recargar líneas, artículos pendientes y encabezado
+  // (estado y totales) para que se vea el cambio sin recargar la página.
+  const NOMBRES_ESTADO = {
+    ESTADO: ["ESTADONOMBRE", { N: "NORMAL", B: "BACKORDER", F: "FACTURADO", C: "CANCELADO" }],
+    AUTORIZADO: ["AUTORIZADONOM", { S: "APROBADO", F: "RETENIDO", N: "NO TIENE" }],
+    IMPRESO: ["IMPRESONOM", { S: "SI", N: "NO" }],
+  };
+  const despuesDeDisp = async () => {
+    const pedidoActual = clienteP?.PEDIDO;
+    setVersionDisp((v) => v + 1);
+    const [, datos] = await Promise.all([
+      conseguirProductosP(),
+      obtenerEncabezadoPedido(pedidoActual),
+    ]);
+    const encabezado = Array.isArray(datos) ? datos[0] : datos;
+    if (!encabezado || !mismoPedido(encabezado.PEDIDO ?? pedidoActual, pedidoActual)) return;
+    const actualizado = { ...clienteP, ...encabezado };
+    for (const [codigo, [nombre, mapa]] of Object.entries(NOMBRES_ESTADO)) {
+      const valor = String(actualizado[codigo] ?? "").trim().toUpperCase();
+      if (mapa[valor]) actualizado[nombre] = mapa[valor];
+    }
+    setClienteP(actualizado);
+    setPedido([actualizado]);
+  };
+
   const confirmarProductosAlGuardar = async () => {
     const productosNuevosPendientes = Object.entries(rowsEditados).filter(
       ([_, cambio]) =>
@@ -4426,10 +4454,7 @@ export const PedidosC = () => {
       headerName: "DISP",
       width: 70,
       type: "number",
-      valueFormatter: (value) => {
-        if (value == null) return "";
-        return value.toLocaleString("es-CO", { useGrouping: "always" });
-      },
+      renderCell: celdaDisp,
       editable: false,
     },
     {
@@ -4932,7 +4957,7 @@ export const PedidosC = () => {
                 pedidoId={clienteP?.PEDIDO}
                 clienteId={clienteP?.CLIENTE}
                 clienteP={clienteP}
-                onActualizacionExitosa={conseguirProductosP}
+                onActualizacionExitosa={despuesDeDisp}
                 disabled={
                   !clienteP?.PEDIDO ||
                   esRedireccionDesdeCrear ||
@@ -5830,6 +5855,7 @@ export const PedidosC = () => {
                   esRedireccionDesdeCrear={esRedireccionDesdeCrear}
                   cargandoDesdeMultiplesFuentes={cargandoDesdeMultiplesFuentes}
                   from={from}
+                  recargar={versionDisp}
                 />
               </Box>
             </CustomTabPanel>
