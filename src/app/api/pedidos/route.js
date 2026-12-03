@@ -59,6 +59,33 @@ function actualizarConEncabezado(fila, encabezado) {
   return resultado;
 }
 
+// Algunos pedidos (p. ej. antiguos o facturados) no vienen en /pedidos/listar.
+// Se arma la fila con su encabezado y la ficha del cliente (~0,02 s), con los
+// mismos campos que trae la lista.
+async function filaDesdeEncabezado(encabezado) {
+  let cliente = null;
+  try {
+    const res = await fetch(
+      `${Conexion.url}/clientes/listar/${encodeURIComponent(String(encabezado.CLIENTE ?? "").trim())}`,
+      { cache: "no-store", signal: AbortSignal.timeout(5000) },
+    );
+    if (res.ok) {
+      const data = await res.json();
+      cliente = Array.isArray(data) ? data[0] ?? null : data;
+    }
+  } catch {
+    // Sin ficha del cliente: se muestra el pedido igual, sin ciudad/departamento
+  }
+  const fila = {
+    ...encabezado,
+    NOMBRE_RAZON: encabezado.NOMBRE_CLIENTE ?? cliente?.NOMBREALIAS ?? "",
+    CIUDAD: cliente?.CIUDAD ?? "",
+    DEPTO: cliente?.DEPARTAMENTO ?? "",
+    COMENTARIO_CXC: encabezado.COMENTARIO_CXC ?? "",
+  };
+  return actualizarConEncabezado(fila, encabezado);
+}
+
 // Mantener la lista en caché "caliente" para que abrir un pedido desde
 // cualquier pantalla (links) sea tan rápido como desde la lista de Pedidos.
 const REFRESCO_FONDO_MS = 4 * 60 * 1000;
@@ -97,7 +124,13 @@ export async function GET(request) {
     let resultado = buscar(lista);
     const encabezado = await encabezadoPromesa;
 
-    // No está en la lista guardada (p. ej. pedido recién creado): consultar de nuevo
+    // No está en la lista guardada pero sí existe: armarlo con el encabezado
+    // (no hace falta volver a pedir la lista completa, que tarda ~2,5 s).
+    if (resultado.length === 0 && encabezado?.PEDIDO) {
+      return respuestaJson(request, [await filaDesdeEncabezado(encabezado)]);
+    }
+
+    // No hubo encabezado (backend con problemas): consultar la lista de nuevo
     if (resultado.length === 0 && !refrescar) {
       lista = await conCache(CLAVE, obtenerPedidos, { refrescar: true });
       resultado = buscar(lista);

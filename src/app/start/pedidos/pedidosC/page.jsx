@@ -200,6 +200,7 @@ export const PedidosC = () => {
   const [cargandoDesdeMultiplesFuentes, setCargandoDesdeMultiplesFuentes] =
     useState(false);
   const [mostrarIndicadorDebug, setMostrarIndicadorDebug] = useState(false);
+  const [pedidoNoEncontrado, setPedidoNoEncontrado] = useState("");
 
   const [
     CargandoBusquedaDesdeMultiplesFuentes,
@@ -1209,11 +1210,15 @@ export const PedidosC = () => {
       } else {
         console.warn(`Pedido ${pedidoId} no encontrado en API`);
         setCargandoDesdeMultiplesFuentes(false);
+        setMostrarIndicadorDebug(false);
+        setPedidoNoEncontrado(`No se encontró el pedido ${pedidoId}.`);
         return false;
       }
     } catch (error) {
       console.error(`Error cargando pedido ${pedidoId}:`, error);
       setCargandoDesdeMultiplesFuentes(false);
+      setMostrarIndicadorDebug(false);
+      setPedidoNoEncontrado(`No se pudo cargar el pedido ${pedidoId}. Intente de nuevo.`);
       return false;
     }
   };
@@ -4620,31 +4625,33 @@ export const PedidosC = () => {
       <style>{styles}</style>
       <Banner />
 
-      {mostrarIndicadorDebug &&
-        !clienteP?.PEDIDO &&
+      {/* Aviso de carga / pedido no encontrado (abajo a la derecha, sin tapar botones) */}
+      {!clienteP?.PEDIDO &&
         !esRedireccionDesdeCrear &&
-        !buscandoAuto && (
+        !buscandoAuto &&
+        (pedidoNoEncontrado || (mostrarIndicadorDebug && cargandoDesdeMultiplesFuentes)) && (
           <Box
+            role="status"
             sx={{
               position: "fixed",
-              top: 100,
-              right: 10,
-              bgcolor: "#00796b",
+              bottom: 24,
+              right: 24,
+              bgcolor: pedidoNoEncontrado ? "#d32f2f" : "#00796b",
               color: "white",
               p: 2,
               borderRadius: 1,
               zIndex: 1000,
-              maxWidth: "300px",
+              maxWidth: "320px",
               boxShadow: 3,
             }}
           >
-            <Typography variant="body2" sx={{
-              fontWeight: "bold"
-            }}>
-              Cargando Pedido
+            <Typography variant="body2" sx={{ fontWeight: "bold" }}>
+              {pedidoNoEncontrado
+                ? "Pedido no encontrado"
+                : `Cargando pedido${pedidoIdFromUrl ? ` ${pedidoIdFromUrl}` : ""}…`}
             </Typography>
             <Typography variant="caption" sx={{ display: "block", mt: 1 }}>
-              Espere un momento por favor
+              {pedidoNoEncontrado || "Espere un momento por favor"}
             </Typography>
           </Box>
         )}
@@ -4754,11 +4761,10 @@ export const PedidosC = () => {
                 mb: { xs: 1, sm: 0, md: 0 },
               }}
             >
-              {(cargandoDesdeMultiplesFuentes ||
-                (!clienteP?.PEDIDO && !esRedireccionDesdeCrear)) && (
+              {pedidoNoEncontrado && pedidoIdFromUrl && !clienteP?.PEDIDO && (
                 <Button
-                  title="Cargando pedido"
-                  aria-label="Cargando pedido"
+                  title="Volver a cargar el pedido"
+                  aria-label="Volver a cargar el pedido"
                   variant="outlined"
                   size="small"
                   sx={{
@@ -4770,29 +4776,13 @@ export const PedidosC = () => {
                       color: "#115293",
                     },
                   }}
-                  onClick={async () => {
-                    const resultado = await asegurarDatosCargados();
-                    if (resultado.success) {
-                      Swal.fire({
-                        icon: "success",
-                        title: "Datos recuperados",
-                        timer: 1500,
-                        showConfirmButton: false,
-                      });
-                    } else {
-                      Swal.fire({
-                        icon: "error",
-                        title: "No se pudieron recuperar los datos",
-                        text: resultado.message,
-                        confirmButtonText: "Entendido",
-                      });
-                    }
+                  onClick={() => {
+                    setPedidoNoEncontrado("");
+                    setMostrarIndicadorDebug(true);
+                    void cargarPedidoPorIdBackup(pedidoIdFromUrl);
                   }}
-                  disabled={
-                    esRedireccionDesdeCrear || cargandoDesdeMultiplesFuentes
-                  }
                 >
-                  {cargandoDesdeMultiplesFuentes ? "Cargando…" : "Cargando"}
+                  Reintentar
                 </Button>
               )}
               {editandoEncabezado ? (
