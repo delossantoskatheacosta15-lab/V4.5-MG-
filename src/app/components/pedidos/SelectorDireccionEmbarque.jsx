@@ -65,6 +65,14 @@ const SelectorDireccionEmbarque = ({
     }
   };
 
+  // Si cambia el cliente, las direcciones cargadas ya no sirven
+  useEffect(() => {
+    setDirecciones([]);
+    setTextoBusqueda("");
+    setMostrarSelector(false);
+    setError(null);
+  }, [clienteId]);
+
   // Manejar clic en el campo de texto
   const handleClickCampo = () => {
     if (!editandoEncabezado) {

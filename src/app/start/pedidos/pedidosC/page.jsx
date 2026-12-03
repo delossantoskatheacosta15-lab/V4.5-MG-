@@ -110,6 +110,26 @@ function borrarBorradorEdicion(pedidoId) {
   }
 }
 
+// Primera dirección de embarque del cliente (vacía si no tiene)
+async function primeraDireccionEmbarque(clienteId) {
+  try {
+    const r = await fetch(
+      `${Conexion.url}/clientes/direcciones_embarque/${encodeURIComponent(String(clienteId).trim())}`,
+    );
+    if (!r.ok) return { DIREC_EMBARQUE: "", DESC_DIREC_EMBARQUE: "" };
+    const lista = await r.json();
+    const d = (Array.isArray(lista) ? lista : []).find(
+      (x) => x?.DIRECCION && String(x.DIRECCION).trim() !== "",
+    );
+    return {
+      DIREC_EMBARQUE: d?.DIRECCION || "",
+      DESC_DIREC_EMBARQUE: d?.DESCRIPCION || "",
+    };
+  } catch {
+    return { DIREC_EMBARQUE: "", DESC_DIREC_EMBARQUE: "" };
+  }
+}
+
 // Espera a que no haya otro aviso (Swal) abierto, p. ej. el de cliente
 // moroso, para no taparlo. Máximo ~10 s.
 async function esperarSinAvisos() {
@@ -243,6 +263,7 @@ export const PedidosC = () => {
   const [lineasCargadasDe, setLineasCargadasDe] = useState(null);
   // Ya se revisó si hay borrador de edición para este pedido
   const [borradorRevisadoDe, setBorradorRevisadoDe] = useState(null);
+  const [detallesAbiertos, setDetallesAbiertos] = useState(false);
 
   const [
     CargandoBusquedaDesdeMultiplesFuentes,
@@ -2081,6 +2102,7 @@ export const PedidosC = () => {
         );
       }
 
+      const direccionNueva = await primeraDireccionEmbarque(clienteId);
       Swal.close();
 
       // Obtener todos los campos necesarios del cliente
@@ -2143,16 +2165,14 @@ export const PedidosC = () => {
         RUBRO4: clienteCompleto.RUBRO4 || clienteP.RUBRO4 || "",
         RUBRO5: clienteCompleto.RUBRO5 || clienteP.RUBRO5 || "",
         U_CREADOPOR: clienteCompleto.U_CREADOPOR || clienteP.U_CREADOPOR || "",
-        DIREC_EMBARQUE:
-          clienteCompleto.DIREC_EMBARQUE || clienteP.DIREC_EMBARQUE || "",
-        DESC_DIREC_EMBARQUE:
-          clienteCompleto.DESC_DIREC_EMBARQUE ||
-          clienteP.DESC_DIREC_EMBARQUE ||
-          "",
+        // La dirección de envío es la del cliente nuevo, no la del anterior
+        DIREC_EMBARQUE: direccionNueva.DIREC_EMBARQUE,
+        DESC_DIREC_EMBARQUE: direccionNueva.DESC_DIREC_EMBARQUE,
       };
 
       setClienteP(clienteActualizado);
       setOpenClienteModal(false);
+      setDetallesAbiertos(true);
 
       setPedido([clienteActualizado]);
 
@@ -2194,12 +2214,13 @@ export const PedidosC = () => {
         CLIENTE: codigoCliente,
         NOMBRE_RAZON: nombreCliente,
         NOMBRE_CLIENTE: nombreCliente,
-        DIREC_EMBARQUE: clienteP?.DIREC_EMBARQUE || "",
-        DESC_DIREC_EMBARQUE: clienteP?.DESC_DIREC_EMBARQUE || "",
+        DIREC_EMBARQUE: "",
+        DESC_DIREC_EMBARQUE: "",
       };
 
       setClienteP(clienteActualizado);
       setOpenClienteModal(false);
+      setDetallesAbiertos(true);
 
       Swal.fire({
         icon: "warning",
@@ -4851,7 +4872,7 @@ export const PedidosC = () => {
       await esperarSinAvisos();
       Swal.fire({
         toast: true,
-        position: "top",
+        position: "center",
         title: "Ya puedes ingresar los productos",
         showConfirmButton: false,
         timer: 3500,
@@ -5439,7 +5460,8 @@ export const PedidosC = () => {
                 </Grid>
                 <Box sx={{ width: { xs: "100%", md: "100%" } }}>
                   <Accordion
-                    defaultExpanded={false}
+                    expanded={detallesAbiertos}
+                    onChange={(_, abierto) => setDetallesAbiertos(abierto)}
                     sx={{
                       "&:before": {
                         display: "none",
