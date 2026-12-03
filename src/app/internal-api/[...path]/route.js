@@ -39,15 +39,27 @@ async function forward(request, { params }) {
       if (valor) headers.set(nombre, valor);
     }
 
-    const response = await fetch(target, {
+    const esLectura = ["GET", "HEAD"].includes(method);
+    const opciones = {
       method,
       headers,
       // Blob (no ArrayBuffer): si el backend redirige un POST/PUT, fetch debe
       // reenviar el cuerpo; con ArrayBuffer falla ("detached ArrayBuffer").
-      body: ["GET", "HEAD"].includes(method) ? undefined : new Blob([await request.arrayBuffer()]),
+      body: esLectura ? undefined : new Blob([await request.arrayBuffer()]),
       cache: "no-store",
       redirect: "follow",
-    });
+    };
+    let response;
+    try {
+      response = await fetch(target, opciones);
+    } catch (errorConexion) {
+      // Corte momentáneo de la conexión con el backend: las consultas
+      // (GET/HEAD) se reintentan una vez. Las escrituras no, para no
+      // duplicar nada.
+      if (!esLectura) throw errorConexion;
+      await new Promise((r) => setTimeout(r, 400));
+      response = await fetch(target, opciones);
+    }
     const body = method === "HEAD" || response.status === 204
       ? null
       : await response.arrayBuffer();
