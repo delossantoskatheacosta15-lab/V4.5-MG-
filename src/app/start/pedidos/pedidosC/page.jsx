@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
+import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Grid from "@mui/material/Grid";
 import { DataGrid } from "@mui/x-data-grid";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -46,6 +47,7 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
+  InputAdornment,
 } from "@mui/material";
 import Swal from "sweetalert2";
 import { width } from "@mui/system";
@@ -109,6 +111,19 @@ function borrarBorradorEdicion(pedidoId) {
     // sin acceso al almacenamiento: nada que borrar
   }
 }
+
+// Ped. Origen / Pendiente: en modo ver, si tienen número se ven como enlace
+const estiloEnlacePedido = (esEnlace) => ({
+  width: "100%",
+  ...(esEnlace && {
+    "& .MuiInputBase-root, & input": { cursor: "pointer" },
+    "& input": {
+      color: "#00796b",
+      fontWeight: 600,
+      textDecoration: "underline",
+    },
+  }),
+});
 
 // Primera dirección de embarque del cliente (vacía si no tiene)
 async function primeraDireccionEmbarque(clienteId) {
@@ -5671,22 +5686,33 @@ export const PedidosC = () => {
                             onChange={(e) =>
                               handleCampoChange("RUBRO3", e.target.value)
                             }
-                            sx={{
-                              width: "100%",
-                              cursor:
-                                !editandoEncabezado && clienteP?.RUBRO3
-                                  ? "pointer"
-                                  : "default",
-                            }}
+                            sx={estiloEnlacePedido(
+                              !editandoEncabezado && clienteP?.RUBRO3,
+                            )}
+                            title={
+                              !editandoEncabezado && clienteP?.RUBRO3
+                                ? `Abrir el pedido ${String(clienteP.RUBRO3).trim()}`
+                                : undefined
+                            }
                             onClick={() => {
                               if (!editandoEncabezado && clienteP?.RUBRO3) {
-                                window.location.href = `/start/pedidos/pedidosC?pedidoId=${clienteP.RUBRO3}`;
+                                router.push(
+                                  `/start/pedidos/pedidosC/?pedidoId=${encodeURIComponent(String(clienteP.RUBRO3).trim())}`,
+                                );
                               }
                             }}
                             slotProps={{
                               input: {
                                 readOnly:
                                   !editandoEncabezado || esRedireccionDesdeCrear,
+                                endAdornment:
+                                  !editandoEncabezado && clienteP?.RUBRO3 ? (
+                                    <InputAdornment position="end">
+                                      <OpenInNewIcon
+                                        sx={{ fontSize: 16, color: "#00796b" }}
+                                      />
+                                    </InputAdornment>
+                                  ) : null,
                               },
 
                               inputLabel: {
@@ -5707,22 +5733,33 @@ export const PedidosC = () => {
                             onChange={(e) =>
                               handleCampoChange("RUBRO4", e.target.value)
                             }
-                            sx={{
-                              width: "100%",
-                              cursor:
-                                !editandoEncabezado && clienteP?.RUBRO4
-                                  ? "pointer"
-                                  : "default",
-                            }}
+                            sx={estiloEnlacePedido(
+                              !editandoEncabezado && clienteP?.RUBRO4,
+                            )}
+                            title={
+                              !editandoEncabezado && clienteP?.RUBRO4
+                                ? `Abrir el pedido ${String(clienteP.RUBRO4).trim()}`
+                                : undefined
+                            }
                             onClick={() => {
                               if (!editandoEncabezado && clienteP?.RUBRO4) {
-                                window.location.href = `/start/pedidos/pedidosC?pedidoId=${clienteP.RUBRO4}`;
+                                router.push(
+                                  `/start/pedidos/pedidosC/?pedidoId=${encodeURIComponent(String(clienteP.RUBRO4).trim())}`,
+                                );
                               }
                             }}
                             slotProps={{
                               input: {
                                 readOnly:
                                   !editandoEncabezado || esRedireccionDesdeCrear,
+                                endAdornment:
+                                  !editandoEncabezado && clienteP?.RUBRO4 ? (
+                                    <InputAdornment position="end">
+                                      <OpenInNewIcon
+                                        sx={{ fontSize: 16, color: "#00796b" }}
+                                      />
+                                    </InputAdornment>
+                                  ) : null,
                               },
 
                               inputLabel: {
