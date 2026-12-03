@@ -26,6 +26,8 @@ const ClienteInfo = ({
   setDireccionesEmbarque,
   // Botón opcional al lado del tipo de pedido (p. ej. GUARDAR en Crear Pedido)
   accionTipoPedido = null,
+  // false: no escoger la primera dirección; el usuario la elige (Crear Pedido)
+  autoSeleccionarDireccion = true,
 }) => {
   const [cargandoDirecciones, setCargandoDirecciones] = useState(false);
 
@@ -48,10 +50,17 @@ const ClienteInfo = ({
           const direccionesArray = Array.isArray(data) ? data : [];
           setDireccionesEmbarque(direccionesArray);
 
-          if (direccionesArray.length > 0) {
+          if (autoSeleccionarDireccion && direccionesArray.length > 0) {
             setDireccionEmbarque(direccionesArray[0]);
           } else {
-            setDireccionEmbarque(null);
+            // Conservar la dirección ya escogida si es de este cliente
+            // (p. ej. al recuperar un borrador); si no, dejarla vacía
+            setDireccionEmbarque((actual) =>
+              actual &&
+              direccionesArray.some((d) => d.DIRECCION === actual.DIRECCION)
+                ? actual
+                : null,
+            );
           }
         }
       } catch (error) {
@@ -63,7 +72,7 @@ const ClienteInfo = ({
     };
 
     cargarDirecciones();
-  }, [cliente?.CLIENTE, setDireccionesEmbarque, setDireccionEmbarque]);
+  }, [cliente?.CLIENTE, setDireccionesEmbarque, setDireccionEmbarque, autoSeleccionarDireccion]);
 
   if (!cliente) {
     return (
@@ -219,8 +228,8 @@ const ClienteInfo = ({
                         }
                       />
                     )}
-                    renderOption={(props, option) => (
-                      <li {...props}>
+                    renderOption={({ key, ...props }, option) => (
+                      <li key={key} {...props}>
                         <Box sx={{ display: "flex", flexDirection: "column" }}>
                           <Typography variant="body2">
                             <strong>{option.DIRECCION || "Sin código"}</strong>

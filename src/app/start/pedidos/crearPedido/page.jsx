@@ -156,6 +156,15 @@ const CrearPedido = () => {
       return;
     }
 
+    if (direccionesEmbarque?.length > 0 && !direccionEmbarque) {
+      Swal.fire({
+        icon: "warning",
+        title: "Selecciona la dirección",
+        text: "Debes escoger la dirección de embarque antes de guardar el pedido",
+      });
+      return;
+    }
+
     if (!selectedOrderTypeData?.prefijo) {
       Swal.fire({
         icon: "warning",
@@ -1236,6 +1245,7 @@ const CrearPedido = () => {
             setDireccionEmbarque={setDireccionEmbarque}
             direccionesEmbarque={direccionesEmbarque}
             setDireccionesEmbarque={setDireccionesEmbarque}
+            autoSeleccionarDireccion={false}
             accionTipoPedido={
               !encabezadoCreado && (
                 <Button
