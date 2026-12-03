@@ -1418,13 +1418,15 @@ export const PedidosC = () => {
 
       setErrorCarga(false);
     } catch (error) {
-      console.error("Error en carga validada:", error);
+      // El backend responde 500 cuando el pedido no tiene líneas (en vez de []).
+      // Aviso suave: la tabla muestra "No hay productos para este pedido".
+      console.warn("No se pudieron cargar las líneas del pedido:", error.message);
       if (!error.message.includes("404")) {
         setErrorCarga(true);
 
         if (!esRedireccionDesdeCrear) {
-          console.error(
-            "Error al cargar productos para el pedido:",
+          console.warn(
+            "Sin líneas para el pedido:",
             clienteP?.PEDIDO,
             error.message,
           );
@@ -4233,7 +4235,9 @@ export const PedidosC = () => {
 
       setErrorCarga(false);
     } catch (error) {
-      console.error("Error al cargar productos:", error);
+      // El backend responde 500 cuando el pedido no tiene líneas (en vez de []).
+      // Aviso suave: la tabla muestra "No hay productos para este pedido".
+      console.warn("No se pudieron cargar las líneas del pedido:", error.message);
       setErrorCarga(true);
 
       if (!esRedireccionDesdeCrear) {
