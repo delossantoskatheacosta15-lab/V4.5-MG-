@@ -26,7 +26,10 @@ const HEADERS_OMITIDOS = new Set([
 async function forward(request, { params }) {
   const { path = [] } = await params;
   const incomingUrl = new URL(request.url);
-  const target = `${API_URL}/${path.map(encodeURIComponent).join("/")}${incomingUrl.search}`;
+  // Conservar la "/" final tal como la pidió la app: el backend distingue
+  // "/ruta" de "/ruta/" y, si no coincide, responde con una redirección.
+  const barraFinal = incomingUrl.pathname.endsWith("/") ? "/" : "";
+  const target = `${API_URL}/${path.map(encodeURIComponent).join("/")}${barraFinal}${incomingUrl.search}`;
   const method = request.method.toUpperCase();
 
   try {
@@ -39,7 +42,9 @@ async function forward(request, { params }) {
     const response = await fetch(target, {
       method,
       headers,
-      body: ["GET", "HEAD"].includes(method) ? undefined : await request.arrayBuffer(),
+      // Blob (no ArrayBuffer): si el backend redirige un POST/PUT, fetch debe
+      // reenviar el cuerpo; con ArrayBuffer falla ("detached ArrayBuffer").
+      body: ["GET", "HEAD"].includes(method) ? undefined : new Blob([await request.arrayBuffer()]),
       cache: "no-store",
       redirect: "follow",
     });
