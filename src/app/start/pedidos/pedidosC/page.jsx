@@ -4763,7 +4763,16 @@ export const PedidosC = () => {
         dateStyle: "short",
         timeStyle: "short",
       });
-      const respuesta = await Swal.fire({
+      // Viene del aviso al entrar a la aplicación: ya respondió "Sí, continuar"
+      const recuperarDirecto = searchParams.get("recuperar") === "1";
+      if (recuperarDirecto) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("recuperar");
+        window.history.replaceState(window.history.state, "", url.toString());
+      }
+      const respuesta = recuperarDirecto
+        ? { isConfirmed: true }
+        : await Swal.fire({
         icon: "question",
         title: "Tienes cambios sin guardar",
         html: `<p>En el pedido <strong>${id}</strong> quedaron <strong>${cantidad}</strong> cambio(s) sin guardar (${cuando}).</p><p>¿Quieres continuar donde ibas?</p>`,
@@ -4802,6 +4811,15 @@ export const PedidosC = () => {
         setValue(0);
         setEditandoEncabezado(true);
         avisoNuevoHechoRef.current = true;
+        if (recuperarDirecto) {
+          Swal.fire({
+            icon: "success",
+            title: "Listo, seguimos donde ibas",
+            text: "Recuperamos tus cambios. Cuando termines, dale Guardar.",
+            timer: 2500,
+            showConfirmButton: false,
+          });
+        }
       } else {
         borrarBorradorEdicion(id);
       }
