@@ -6,7 +6,7 @@ import Grid from "@mui/material/Grid";
 import { IconButton, InputAdornment, Modal, TextField } from "@mui/material";
 import { DataGrid, GridCloseIcon } from "@mui/x-data-grid";
 import { useAuth } from "@/context/authContext";
-import { useCallback, useDeferredValue, useEffect, useMemo, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import Swal from "sweetalert2";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
@@ -78,6 +78,11 @@ const quitarTildes = (texto) =>
 // el buscador aparece de inmediato (y se actualiza en segundo plano).
 let clientesEnMemoria = null;
 
+// La tabla muestra como máximo esta cantidad de resultados: con miles de filas
+// cada búsqueda tardaba en verse (sobre todo en modo desarrollo)
+const MAXIMO_FILAS = 200;
+const idCliente = (row) => row.CLIENTE;
+
 // Texto de búsqueda de cada cliente, preparado una sola vez por lista
 const indicesBusqueda = new WeakMap();
 function indiceBusqueda(clientes) {
@@ -104,7 +109,7 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
 
   const conseguirClientes = useCallback(async (signal) => {
     try {
-      const response = await fetch(`${Conexion.url}/clientes/listar/`, {
+      const response = await fetch(`${Conexion.url}/clientes/listar/?campos=buscador`, {
         method: "GET",
         headers: { "Content-Type": "application/json" },
         signal,
@@ -194,11 +199,16 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
     setBusqueda(e.target.value);
   };
 
-  // El filtro corre con prioridad baja: escribir nunca se traba aunque la
-  // lista tenga miles de clientes
-  const busquedaDiferida = useDeferredValue(busqueda);
+  // Se filtra cuando el usuario deja de teclear (0,15 s): cada dígito se ve
+  // de inmediato y la tabla se actualiza una sola vez
+  const [terminoBusqueda, setTerminoBusqueda] = useState("");
+  useEffect(() => {
+    const temporizador = setTimeout(() => setTerminoBusqueda(busqueda), 150);
+    return () => clearTimeout(temporizador);
+  }, [busqueda]);
+
   const clientesFiltrados = useMemo(() => {
-    const palabras = quitarTildes(busquedaDiferida.toLowerCase())
+    const palabras = quitarTildes(terminoBusqueda.toLowerCase())
       .split(" ")
       .filter(Boolean);
     if (palabras.length === 0) return tablaClientes;
@@ -206,7 +216,11 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
     return tablaClientes.filter((_, i) =>
       palabras.every((palabra) => indice[i].includes(palabra)),
     );
-  }, [tablaClientes, busquedaDiferida]);
+  }, [tablaClientes, terminoBusqueda]);
+  const filasTabla = useMemo(
+    () => clientesFiltrados.slice(0, MAXIMO_FILAS),
+    [clientesFiltrados],
+  );
 
   useEffect(() => {
     if (open && !cargando && inputRef.current) {
@@ -217,6 +231,7 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
   // LIMPIAR CAMPO BUSQUEDA Y RETOMAR EL FOCO
   const limpiarBusqueda = () => {
     setBusqueda("");
+    setTerminoBusqueda("");
     setTimeout(() => {
       inputRef.current?.focus();
     }, 0);
@@ -270,6 +285,11 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
     },
     [tablaClientes, seleccionarCliente, setOpen],
   );
+  const alSeleccionar = useCallback(
+    (modelo, detalles) => handleSelectionChange(idsSeleccion(modelo, detalles)),
+    [handleSelectionChange],
+  );
+
   return (
     <Modal
       sx={{ zIndex: 1000 }}
@@ -331,6 +351,13 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
             </Grid>
           </Box>
 
+          {clientesFiltrados.length > MAXIMO_FILAS && (
+            <Box sx={{ color: "text.secondary", fontSize: "0.85rem", mb: 1 }}>
+              Mostrando {MAXIMO_FILAS} de{" "}
+              {clientesFiltrados.length.toLocaleString("es-CO", { useGrouping: "always" })}{" "}
+              clientes. Escribe el NIT o más letras del nombre para encontrarlo.
+            </Box>
+          )}
           <Grid size={12} sx={{ flexGrow: 1, marginBottom: 2 }}>
             <Box
               sx={{
@@ -343,13 +370,13 @@ const ClientesModal = ({ open, onClose, setOpen, seleccionarCliente }) => {
               }}
             >
               <DataGrid
-                rows={clientesFiltrados}
+                rows={filasTabla}
                 columns={columns}
                 loading={cargando && tablaClientes.length === 0}
                 pageSizeOptions={[10, 20, 30]}
-                onRowSelectionModelChange={(modelo, detalles) => handleSelectionChange(idsSeleccion(modelo, detalles))}
+                onRowSelectionModelChange={alSeleccionar}
                 rowSelectionModel={modeloSeleccion(selectedRows)}
-                getRowId={(row) => row.CLIENTE}
+                getRowId={idCliente}
                 sx={{ backgroundColor: "#ffffff" }}
                 initialState={{
                   pagination: {

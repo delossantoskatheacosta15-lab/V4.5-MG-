@@ -15,6 +15,27 @@ export const dynamic = "force-dynamic";
 
 const CLAVE = "clientes/listar";
 
+// ?campos=buscador -> solo lo que usa el buscador de clientes (sin notas,
+// correos, fechas…): ~70% menos datos para descargar y procesar
+const CAMPOS_BUSCADOR = [
+  "CLIENTE", "NOMBREALIAS", "DIRECCION", "TELEFONO1", "NOMVENDEDOR", "SALDO",
+  "VENDEDOR", "CONDICION_PAGO", "CIUDAD", "DEPARTAMENTO", "CODCIU", "CODDEPT",
+  "RUBRO", "E_MAIL",
+];
+const listasLivianas = new WeakMap();
+function listaLiviana(clientes) {
+  let liviana = listasLivianas.get(clientes);
+  if (!liviana) {
+    liviana = clientes.map((c) => {
+      const fila = {};
+      for (const campo of CAMPOS_BUSCADOR) if (c[campo] != null) fila[campo] = c[campo];
+      return fila;
+    });
+    listasLivianas.set(clientes, liviana);
+  }
+  return liviana;
+}
+
 async function obtenerClientes() {
   const res = await fetch(`${Conexion.url}/clientes/listar/`, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -36,8 +57,13 @@ function mantenerCacheCaliente() {
 export async function GET(request) {
   try {
     mantenerCacheCaliente();
-    const refrescar = new URL(request.url).searchParams.get("refrescar") === "1";
-    return respuestaJson(request, await conCache(CLAVE, obtenerClientes, { refrescar }));
+    const parametros = new URL(request.url).searchParams;
+    const refrescar = parametros.get("refrescar") === "1";
+    const clientes = await conCache(CLAVE, obtenerClientes, { refrescar });
+    return respuestaJson(
+      request,
+      parametros.get("campos") === "buscador" ? listaLiviana(clientes) : clientes,
+    );
   } catch {
     return respuestaJson(request, { error: "Error al obtener clientes" }, 500);
   }
