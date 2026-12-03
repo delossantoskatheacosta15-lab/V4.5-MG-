@@ -29,7 +29,6 @@ import UseImportoExcel from "@/app/hooks/useImportoExcel";
 import SepararPedido from "@/app/components/pedidos/separarPedido";
 import Pendientes from "@/app/components/pedidos/pendiente";
 import Disp from "@/app/components/pedidos/Disp";
-import CarteraModal from "@/app/components/pedidos/cartera";
 import Especial from "@/app/components/pedidos/Especial";
 import TablaPed from "@/app/components/pedidos/tablaPed";
 import CancelarPedido from "@/app/components/pedidos/cancelarped";
@@ -124,6 +123,36 @@ const estiloEnlacePedido = (esEnlace) => ({
     },
   }),
 });
+
+// Total a facturar de las líneas (igual que useCalculoSumaSaldo): AFACT con
+// descuento e IVA
+function totalAFacturarDeLineas(lineas) {
+  return (Array.isArray(lineas) ? lineas : []).reduce((suma, l) => {
+    const cantidad =
+      parseFloat(l.AFACT || l.CANTIDAD_A_FACTURA || l.cantafact || 0) || 0;
+    const precio = parseFloat(l.PRECIO) || 0;
+    if (cantidad <= 0 || precio <= 0) return suma;
+    const base = precio * cantidad * (1 - (parseFloat(l.PORC_DCTO) || 0) / 100);
+    return suma + base * (1 + (parseFloat(l.PORC_IMPUESTO) || 0) / 100);
+  }, 0);
+}
+
+// Consulta las líneas guardadas del pedido y devuelve su total a facturar
+// (0 si no tiene líneas; null si no se pudo consultar)
+async function consultarTotalAFacturar(pedidoId) {
+  try {
+    const r = await fetch(
+      `/internal-api/pedidos/detalle_lineas/${encodeURIComponent(pedidoId)}/?t=${Date.now()}`,
+      { cache: "no-store" },
+    );
+    // El backend responde 500 cuando el pedido no tiene líneas
+    if (r.status === 404 || r.status === 500) return 0;
+    if (!r.ok) return null;
+    return totalAFacturarDeLineas(await r.json());
+  } catch {
+    return null;
+  }
+}
 
 // Primera dirección de embarque del cliente (vacía si no tiene)
 async function primeraDireccionEmbarque(clienteId) {
@@ -220,7 +249,6 @@ export const PedidosC = () => {
   const [value, setValue] = useState(0);
   const [excelDeshabilitado, setExcelDeshabilitado] = useState(false);
   const [seUsoExcelEnEstaEdicion, setSeUsoExcelEnEstaEdicion] = useState(false);
-  const [openCarteraModal, setOpenCarteraModal] = useState(false);
   const [cambiosPendientesGuardar, setCambiosPendientesGuardar] =
     useState(false);
   const [datosGuardadosPendientes, setDatosGuardadosPendientes] =
@@ -3531,6 +3559,21 @@ export const PedidosC = () => {
         };
       };
 
+      // Mensaje final del guardado (después de disponibilidad y cartera)
+      const avisoFinal = async (extra = null) => {
+        await Swal.fire(
+          extra || {
+            icon: fallidos > 0 ? "warning" : "success",
+            title:
+              fallidos > 0
+                ? "Pedido actualizado con advertencias"
+                : "Pedido actualizado",
+            timer: 2000,
+            showConfirmButton: false,
+          },
+        );
+      };
+
       if (actualizarDisp) {
         // Verificar cliente moroso/inactivo
         const tieneProblema = await verificarClienteMorosoInactivo(
@@ -3542,14 +3585,13 @@ export const PedidosC = () => {
           // Cliente con problemas → solo actualizar totales (usando los valores manuales)
           const totalesRecalculados = recalcularTotales();
           await enviarTotalesAlBackend(totalesRecalculados);
-          Swal.fire({
+          await Swal.fire({
             icon: "warning",
             title: "Cliente con restricciones",
             text: "No se puede actualizar la disponibilidad. El pedido se guardó correctamente.",
             confirmButtonText: "Entendido",
           });
         } else {
-          // Mostrar loading
           Swal.fire({
             title: "Actualizando disponibilidad...",
             text: "Por favor espere",
@@ -3560,11 +3602,8 @@ export const PedidosC = () => {
           });
 
           try {
-            // Calcular totales con los productos actuales (ya modificados)
-            const totalesRecalculados = recalcularTotales();
-
             // 1. Actualizar totales en el encabezado con los valores recién calculados
-            const okTotales = await enviarTotalesAlBackend(totalesRecalculados);
+            const okTotales = await enviarTotalesAlBackend(recalcularTotales());
             if (!okTotales) {
               throw new Error(
                 "Error al actualizar los totales en el encabezado",
@@ -3585,12 +3624,10 @@ export const PedidosC = () => {
             if (responseDisp.ok) {
               // Recargar productos para mostrar los nuevos valores de disponibilidad
               await recargarProductosDespuesDeGuardar(clienteP.PEDIDO);
-              // Abrir modal de cartera
-              setOpenCarteraModal(true);
             } else {
               const errorText = await responseDisp.text();
-              console.error("Error en actualizar_disponible:", errorText);
-              Swal.fire({
+              console.warn("Error en actualizar_disponible:", errorText);
+              await Swal.fire({
                 icon: "error",
                 title: "Error al actualizar disponibilidad",
                 text: "Los cambios del pedido se guardaron, pero no se pudo actualizar la disponibilidad.",
@@ -3598,9 +3635,9 @@ export const PedidosC = () => {
               });
             }
           } catch (error) {
-            console.error("Error en actualización de disponibilidad:", error);
+            console.warn("Error en actualización de disponibilidad:", error);
             Swal.close();
-            Swal.fire({
+            await Swal.fire({
               icon: "error",
               title: "Error",
               text: error.message || "Ocurrió un error inesperado",
@@ -3609,18 +3646,82 @@ export const PedidosC = () => {
           }
         }
       } else {
-        // Usuario eligió "No" → solo actualizar totales (usando valores del hook, pero también podríamos recalcular)
-        // Para mayor seguridad, también recalcular manualmente
-        const totalesRecalculados = recalcularTotales();
-        await enviarTotalesAlBackend(totalesRecalculados);
-        Swal.fire({
-          icon: "success",
-          title: "Pedido actualizado",
-          timer: 2000,
-          showConfirmButton: false,
-        });
+        // "No" → solo actualizar totales
+        await enviarTotalesAlBackend(recalcularTotales());
       }
 
+      // ¿Enviar a cartera? Solo si hay algo para facturar (total a facturar > 0)
+      const { isConfirmed: enviarCartera } = await Swal.fire({
+        title: "¿Enviar a cartera?",
+        text: "¿Deseas enviar este pedido a cartera?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Sí",
+        cancelButtonText: "No",
+        confirmButtonColor: "#00796b",
+        cancelButtonColor: "#d33",
+        didOpen: () => {
+          const popup = Swal.getPopup();
+          popup.style.border = "2px solid #000000";
+          popup.style.borderRadius = "10px";
+        },
+      });
+
+      if (!enviarCartera) {
+        await avisoFinal();
+      } else {
+        Swal.fire({
+          title: "Enviando a cartera...",
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading(),
+        });
+        const total = await consultarTotalAFacturar(clienteP.PEDIDO);
+        if (total === null) {
+          Swal.close();
+          await avisoFinal({
+            icon: "warning",
+            title: "No se envió a cartera",
+            text: "No se pudo revisar el total a facturar. El pedido quedó guardado. Para enviarlo, edítalo y dale Guardar de nuevo.",
+            confirmButtonText: "Entendido",
+          });
+        } else if (total <= 0) {
+          Swal.close();
+          await avisoFinal({
+            icon: "warning",
+            title: "No se envió a cartera",
+            text: "El total a facturar es 0. El pedido quedó guardado, pero solo se puede enviar a cartera si tiene algo para facturar.",
+            confirmButtonText: "Entendido",
+          });
+        } else {
+          try {
+            const respuestaCartera = await fetch(
+              `${Conexion.url}/pedidos/validar_estado_cartera?pedido=${encodeURIComponent(clienteP.PEDIDO)}&nitcliente=${encodeURIComponent(clienteP.CLIENTE)}`,
+              { method: "POST", headers: { "Content-Type": "application/json" } },
+            );
+            if (!respuestaCartera.ok) {
+              throw new Error(`Error ${respuestaCartera.status}`);
+            }
+            Swal.close();
+            await avisoFinal({
+              icon: "success",
+              title: "Pedido guardado y enviado a cartera",
+              timer: 2000,
+              showConfirmButton: false,
+            });
+          } catch (errorCartera) {
+            console.warn("Error enviando a cartera:", errorCartera);
+            Swal.close();
+            await avisoFinal({
+              icon: "error",
+              title: "No se pudo enviar a cartera",
+              text: "El pedido quedó guardado, pero no se pudo enviar a cartera. Para intentarlo de nuevo, edítalo y dale Guardar.",
+              confirmButtonText: "Entendido",
+            });
+          }
+        }
+      }
+      setCambiosPendientesGuardar(false);
+      setDatosGuardadosPendientes(null);
       setSeUsoExcelEnEstaEdicion(false);
 
       return {
@@ -3652,31 +3753,6 @@ export const PedidosC = () => {
       };
     }
   };
-  const handleCarteraConfirm = (resultado) => {
-    setOpenCarteraModal(false);
-    setCambiosPendientesGuardar(false);
-
-    if (datosGuardadosPendientes) {
-      if (datosGuardadosPendientes.fallidos > 0) {
-        Swal.fire({
-          icon: "warning",
-          title: "Pedido actualizado con advertencias",
-          timer: 2000,
-          showConfirmButton: false,
-        });
-      } else if (datosGuardadosPendientes.exitosos > 0) {
-        Swal.fire({
-          icon: "success",
-          title: "¡Pedido actualizado!",
-          timer: 2000,
-          showConfirmButton: false,
-        });
-      }
-    }
-
-    setDatosGuardadosPendientes(null);
-  };
-
   const handleProductosSeleccionados = async (productos, hayReemplazos) => {
     setOpenM(false);
 
@@ -5226,28 +5302,6 @@ export const PedidosC = () => {
                 productos={productosP}
               />
               <Button
-                title="Enviar a Cartera"
-                aria-label="Enviar a Cartera"
-                variant="contained"
-                sx={{
-                  color: "#ffffff",
-                  bgcolor: "#00776b",
-                  "&:hover": { bgcolor: "#00493b" },
-                  width: "45px",
-                  minWidth: "45px",
-                  height: "35px",
-                  px: 0,
-                }}
-                onClick={() => setOpenCarteraModal(true)}
-                disabled={
-                  esRedireccionDesdeCrear ||
-                  !clienteP?.PEDIDO ||
-                  pedidoSinEdicion
-                }
-              >
-                <SaveIcon fontSize="small" />
-              </Button>
-              <Button
                 title="¿Cerrar Pedido?"
                 aria-label="¿Cerrar Pedido?"
                 variant="contained"
@@ -6396,34 +6450,6 @@ export const PedidosC = () => {
           </Box>
         </Box>
       </Box>
-      <CarteraModal
-        open={openCarteraModal}
-        onClose={() => {
-          setOpenCarteraModal(false);
-          setCambiosPendientesGuardar(false);
-          if (datosGuardadosPendientes) {
-            if (datosGuardadosPendientes.fallidos > 0) {
-              Swal.fire({
-                icon: "warning",
-                title: "Pedido actualizado con advertencias",
-                timer: 2000,
-                showConfirmButton: false,
-              });
-            } else if (datosGuardadosPendientes.exitosos > 0) {
-              Swal.fire({
-                icon: "success",
-                title: "¡Pedido actualizado!",
-                timer: 2000,
-                showConfirmButton: false,
-              });
-            }
-            setDatosGuardadosPendientes(null);
-          }
-        }}
-        pedidoId={datosGuardadosPendientes?.pedidoId || clienteP?.PEDIDO}
-        nitcliente={datosGuardadosPendientes?.nitcliente || clienteP?.CLIENTE}
-        onConfirm={handleCarteraConfirm}
-      />
       <ProductosModal
         open={openM}
         onClose={handleCloseM}
