@@ -1245,7 +1245,6 @@ const CrearPedido = () => {
             setDireccionEmbarque={setDireccionEmbarque}
             direccionesEmbarque={direccionesEmbarque}
             setDireccionesEmbarque={setDireccionesEmbarque}
-            autoSeleccionarDireccion={false}
             accionTipoPedido={
               !encabezadoCreado && (
                 <Button
