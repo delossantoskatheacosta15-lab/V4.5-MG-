@@ -4482,8 +4482,11 @@ export const PedidosC = () => {
   // abajo, ya lista para escribir (en vez de sumar/restar al número)
   const apiRefLineas = useGridApiRef();
   const moverEdicionConFlechas = (params, event) => {
-    if (params.cellMode !== "edit") return;
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    // Vale tanto escribiendo como con la casilla solo seleccionada (un clic),
+    // pero solo en las columnas que se pueden editar
+    const editando = params.cellMode === "edit";
+    if (!editando && !params.isEditable) return;
     event.preventDefault();
     event.defaultMuiPrevented = true;
     const api = apiRefLineas.current;
@@ -4492,7 +4495,8 @@ export const PedidosC = () => {
     const destino = ids.indexOf(params.id) + (event.key === "ArrowDown" ? 1 : -1);
     if (destino < 0 || destino >= ids.length) return;
     const idDestino = ids[destino];
-    api.stopCellEditMode({ id: params.id, field: params.field });
+    // Detalle Líneas: abrir para escribir también la casilla de destino
+    if (editando) api.stopCellEditMode({ id: params.id, field: params.field });
     const { page, pageSize } = api.state.pagination.paginationModel;
     const paginaDestino = Math.floor(destino / pageSize);
     if (paginaDestino !== page) api.setPage(paginaDestino);
@@ -4501,6 +4505,14 @@ export const PedidosC = () => {
       api.setCellFocus(idDestino, params.field);
       if (api.isCellEditable(api.getCellParams(idDestino, params.field))) {
         api.startCellEditMode({ id: idDestino, field: params.field });
+        // El número queda seleccionado: lo que se escriba lo reemplaza
+        const seleccionar = (intento = 0) => {
+          const raiz = api.rootElementRef?.current || document;
+          const input = raiz.querySelector(".MuiDataGrid-cell--editing input");
+          if (input) input.select();
+          else if (intento < 10) requestAnimationFrame(() => seleccionar(intento + 1));
+        };
+        requestAnimationFrame(() => seleccionar());
       }
     }, 0);
   };
