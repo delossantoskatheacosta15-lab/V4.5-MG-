@@ -59,6 +59,7 @@ import { useAuth } from "@/context/authContext";
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import ReportePendientesVendedor from "@/app/components/DepurarPendientes/DetallePendientes/Detalle";
 import DetalleDigitadosPorFacturar from "@/app/components/DepurarPendientes/DigitadoFactura/factura";
+import MenuColumna from "@/app/components/tablas/MenuColumna";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
 // ------------------------------------------------------------
@@ -76,6 +77,14 @@ const formatearMoneda = (valor) => {
 // ------------------------------------------------------------
 // FUNCIÓN PARA CONVERTIR STRING CON SIGNO A NÚMERO (mejorada)
 // ------------------------------------------------------------
+// Para buscar sin importar mayúsculas ni tildes
+const normalizarTexto = (v) =>
+  String(v ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+
 const parseMonto = (str) => {
   if (typeof str === "number") return str;
   if (!str) return 0;
@@ -181,7 +190,11 @@ const DepuracionPendientes = () => {
   // Orden: clientes por DISPONIBLE de mayor a menor; pedidos del cliente por
   // FECHA de la más vieja a la más nueva (para sacar primero los viejos)
   const [ordenClientes, setOrdenClientes] = useState({ campo: "TOTALDISP", dir: "desc" });
-  const [ordenPedidos, setOrdenPedidos] = useState("asc");
+  const [ordenPedidos, setOrdenPedidos] = useState({ campo: "FECHA_PEDIDO", dir: "asc" });
+  // Filtros de los menús ⋮ de NOMBRE, PEDIDO y FECHA
+  const [filtroNombre, setFiltroNombre] = useState("");
+  const [filtroPedido, setFiltroPedido] = useState("");
+  const [filtroFecha, setFiltroFecha] = useState({ desde: "", hasta: "" });
 
   // DISPONIBLE en plata. El resumen del backend (pendientes_vendedor y
   // pendientes_cliente) suma mal TOTALDISP: cada línea lo trae como texto con
@@ -706,21 +719,42 @@ const DepuracionPendientes = () => {
 
   const clientesFiltrados = useMemo(() => {
     const signo = ordenClientes.dir === "desc" ? -1 : 1;
+    const buscado = normalizarTexto(filtroNombre);
+    const lista = buscado
+      ? clientes.filter((c) => normalizarTexto(c.NOMCLIENTE).includes(buscado))
+      : clientes;
+    if (ordenClientes.campo === "NOMCLIENTE") {
+      return [...lista].sort(
+        (a, b) =>
+          signo *
+          String(a.NOMCLIENTE || "").localeCompare(String(b.NOMCLIENTE || ""), "es"),
+      );
+    }
     const valor = (c) =>
       ordenClientes.campo === "TOTALDISP"
         ? dispPlata && !dispPlata.error
           ? dispPlata.porCliente[c.CLIENTE] || 0
           : parseMonto(c.TOTALDISP)
         : parseMonto(c[ordenClientes.campo]);
-    return [...clientes].sort((a, b) => signo * (valor(a) - valor(b)));
-  }, [clientes, ordenClientes, dispPlata]);
+    return [...lista].sort((a, b) => signo * (valor(a) - valor(b)));
+  }, [clientes, ordenClientes, dispPlata, filtroNombre]);
 
+  // Pedidos del cliente: filtros de PEDIDO y FECHA, y orden elegido
   const pedidosOrdenados = (pedidos) => {
-    const signo = ordenPedidos === "desc" ? -1 : 1;
-    return [...(pedidos || [])].sort(
-      (a, b) =>
-        signo *
-        (new Date(a.FECHA_PEDIDO).getTime() - new Date(b.FECHA_PEDIDO).getTime()),
+    const signo = ordenPedidos.dir === "desc" ? -1 : 1;
+    const buscado = normalizarTexto(filtroPedido);
+    const lista = (pedidos || []).filter((p) => {
+      if (buscado && !normalizarTexto(p.PEDIDO).includes(buscado)) return false;
+      const dia = String(p.FECHA_PEDIDO || "").slice(0, 10);
+      if (filtroFecha.desde && dia < filtroFecha.desde) return false;
+      if (filtroFecha.hasta && dia > filtroFecha.hasta) return false;
+      return true;
+    });
+    return lista.sort((a, b) =>
+      ordenPedidos.campo === "PEDIDO"
+        ? signo * String(a.PEDIDO || "").localeCompare(String(b.PEDIDO || ""), "es")
+        : signo *
+          (new Date(a.FECHA_PEDIDO).getTime() - new Date(b.FECHA_PEDIDO).getTime()),
     );
   };
 
@@ -959,7 +993,16 @@ const DepuracionPendientes = () => {
                             fontSize: "0.8rem",
                           }}
                         >
-                          NOMBRE
+                          <MenuColumna
+                            titulo="NOMBRE"
+                            orden={ordenClientes.campo === "NOMCLIENTE" ? ordenClientes.dir : null}
+                            onOrdenar={(dir) => setOrdenClientes({ campo: "NOMCLIENTE", dir })}
+                            filtro={filtroNombre}
+                            onFiltrar={(v) => {
+                              setFiltroNombre(v);
+                              setPage(0);
+                            }}
+                          />
                         </TableCell>
                         <TableCell
                           sx={{
@@ -1051,7 +1094,9 @@ const DepuracionPendientes = () => {
                             align="center"
                             sx={{ py: 3 }}
                           >
-                            No hay clientes para este vendedor
+                            {filtroNombre
+                              ? "Ningún cliente coincide con el filtro de NOMBRE."
+                              : "No hay clientes para este vendedor"}
                           </TableCell>
                         </TableRow>
                       ) : (
@@ -1149,7 +1194,13 @@ const DepuracionPendientes = () => {
                                                     fontWeight: "bold",
                                                   }}
                                                 >
-                                                  PEDIDO
+                                                  <MenuColumna
+                                                    titulo="PEDIDO"
+                                                    orden={ordenPedidos.campo === "PEDIDO" ? ordenPedidos.dir : null}
+                                                    onOrdenar={(dir) => setOrdenPedidos({ campo: "PEDIDO", dir })}
+                                                    filtro={filtroPedido}
+                                                    onFiltrar={setFiltroPedido}
+                                                  />
                                                 </TableCell>
                                                 <TableCell
                                                   sx={{
@@ -1168,19 +1219,15 @@ const DepuracionPendientes = () => {
                                                     fontSize: "0.7rem",
                                                     fontWeight: "bold",
                                                   }}
-                                                  sortDirection={ordenPedidos}
                                                 >
-                                                  <TableSortLabel
-                                                    active
-                                                    direction={ordenPedidos}
-                                                    onClick={() =>
-                                                      setOrdenPedidos((d) =>
-                                                        d === "asc" ? "desc" : "asc",
-                                                      )
-                                                    }
-                                                  >
-                                                    FECHA
-                                                  </TableSortLabel>
+                                                  <MenuColumna
+                                                    titulo="FECHA"
+                                                    tipo="fecha"
+                                                    orden={ordenPedidos.campo === "FECHA_PEDIDO" ? ordenPedidos.dir : null}
+                                                    onOrdenar={(dir) => setOrdenPedidos({ campo: "FECHA_PEDIDO", dir })}
+                                                    filtro={filtroFecha}
+                                                    onFiltrar={setFiltroFecha}
+                                                  />
                                                 </TableCell>
                                                 <TableCell
                                                   sx={{
@@ -1218,6 +1265,17 @@ const DepuracionPendientes = () => {
                                               </TableRow>
                                             </TableHead>
                                             <TableBody>
+                                              {pedidosOrdenados(cliente.pedidos).length === 0 && (
+                                                <TableRow>
+                                                  <TableCell
+                                                    colSpan={6}
+                                                    align="center"
+                                                    sx={{ py: 1, fontSize: "0.75rem", color: "text.secondary" }}
+                                                  >
+                                                    Ningún pedido coincide con el filtro.
+                                                  </TableCell>
+                                                </TableRow>
+                                              )}
                                               {pedidosOrdenados(cliente.pedidos).map((pedido) => (
                                                 <TableRow
                                                   key={pedido.id}
