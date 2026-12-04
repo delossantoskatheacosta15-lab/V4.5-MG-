@@ -589,7 +589,13 @@ const DepuracionPendientes = () => {
               new Date(b.FECHA_PEDIDO).getTime(),
           ),
         })
-      );
+      )
+        // Primero los clientes con más plata (el "Total Cliente" del PDF)
+        .sort(
+          (a, b) =>
+            b.pedidos.reduce((s, p) => s + p.totalPedido, 0) -
+            a.pedidos.reduce((s, p) => s + p.totalPedido, 0),
+        );
 
       const totalCantidadPend = lineas.reduce(
         (sum, item) => sum + item.PEND,
