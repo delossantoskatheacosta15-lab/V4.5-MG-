@@ -303,7 +303,6 @@ const DepuracionPendientes = () => {
     const cargarClientes = async () => {
       setCargandoClientes(true);
       setPage(0);
-      cargarDisponiblePlata(vendedorSeleccionado);
       try {
         const response = await fetch(
           `${Conexion.url}/pedidos/informes/pendientes_vendedor?vendedor=${vendedorSeleccionado}`
@@ -317,6 +316,9 @@ const DepuracionPendientes = () => {
           pedidosCargados: false,
         }));
         setClientes(clientesConFormato);
+        // El backend atiende una consulta a la vez: el reporte (lento) se pide
+        // después de tener la lista, para no hacerla esperar
+        cargarDisponiblePlata(vendedorSeleccionado);
       } catch (error) {
         setSnackbar({
           open: true,
@@ -486,7 +488,6 @@ const DepuracionPendientes = () => {
       return;
     }
     setCargandoClientes(true);
-    cargarDisponiblePlata(vendedorSeleccionado);
     try {
       const response = await fetch(
         `${Conexion.url}/pedidos/informes/pendientes_vendedor?vendedor=${vendedorSeleccionado}`
@@ -501,6 +502,7 @@ const DepuracionPendientes = () => {
       }));
       setClientes(clientesConFormato);
       setExpandedRows([]);
+      cargarDisponiblePlata(vendedorSeleccionado);
       setSnackbar({
         open: true,
         message: "Datos actualizados correctamente",
