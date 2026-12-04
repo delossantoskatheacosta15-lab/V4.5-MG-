@@ -32,6 +32,14 @@ export const filtroActivo = (tipo, filtro) =>
     ? Boolean(filtro?.desde || filtro?.hasta)
     : Boolean(String(filtro ?? "").trim());
 
+// Flecha de orden siempre visible (MUI la esconde hasta pasar el mouse),
+// para que el usuario sepa que la columna se puede ordenar.
+export const estiloFlechaVisible = {
+  "& .MuiTableSortLabel-icon": { fontSize: 16, opacity: 0.35 },
+  "&.Mui-active .MuiTableSortLabel-icon": { opacity: 1 },
+  "&:hover .MuiTableSortLabel-icon": { opacity: 0.7 },
+};
+
 export default function MenuColumna({
   titulo,
   tipo = "texto",
@@ -57,7 +65,6 @@ export default function MenuColumna({
         gap: 0.25,
         justifyContent: align === "right" ? "flex-end" : "flex-start",
         width: "100%",
-        "&:hover .menu-columna-boton": { opacity: 1 },
       }}
     >
       {/* Título + flecha: clic en cualquiera de los dos invierte el orden */}
@@ -66,7 +73,7 @@ export default function MenuColumna({
         direction={orden || "asc"}
         onClick={() => onOrdenar?.(orden === "asc" ? "desc" : "asc")}
         title={orden === "asc" ? textoDesc : textoAsc}
-        sx={{ "& .MuiTableSortLabel-icon": { fontSize: 16 } }}
+        sx={estiloFlechaVisible}
       >
         {titulo}
       </TableSortLabel>
@@ -81,7 +88,8 @@ export default function MenuColumna({
         aria-label={`Menú de la columna ${titulo}`}
         title={`Ordenar y filtrar ${titulo}`}
         onClick={(e) => setAnchor(e.currentTarget)}
-        sx={{ p: 0.25, opacity: abierto || conFiltro ? 1 : 0, transition: "opacity .15s" }}
+        // Siempre visible para que se note que hay menú
+        sx={{ p: 0.25, color: abierto || conFiltro ? "#00796b" : "rgba(0,0,0,0.6)" }}
       >
         <MoreVertIcon sx={{ fontSize: 16 }} />
       </IconButton>

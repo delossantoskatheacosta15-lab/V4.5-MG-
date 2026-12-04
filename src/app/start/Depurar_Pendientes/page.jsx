@@ -59,7 +59,7 @@ import { useAuth } from "@/context/authContext";
 import GuiasModal from "@/app/components/modals/GuiasModal";
 import ReportePendientesVendedor from "@/app/components/DepurarPendientes/DetallePendientes/Detalle";
 import DetalleDigitadosPorFacturar from "@/app/components/DepurarPendientes/DigitadoFactura/factura";
-import MenuColumna from "@/app/components/tablas/MenuColumna";
+import MenuColumna, { estiloFlechaVisible } from "@/app/components/tablas/MenuColumna";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 
 // ------------------------------------------------------------
@@ -1049,6 +1049,7 @@ const DepuracionPendientes = () => {
                             active={ordenClientes.campo === "SUBTOTAL"}
                             direction={ordenClientes.campo === "SUBTOTAL" ? ordenClientes.dir : "desc"}
                             onClick={() => cambiarOrdenClientes("SUBTOTAL")}
+                            sx={estiloFlechaVisible}
                           >
                             PENDIENTE
                           </TableSortLabel>
@@ -1068,6 +1069,7 @@ const DepuracionPendientes = () => {
                             active={ordenClientes.campo === "TOTALDISP"}
                             direction={ordenClientes.campo === "TOTALDISP" ? ordenClientes.dir : "desc"}
                             onClick={() => cambiarOrdenClientes("TOTALDISP")}
+                            sx={estiloFlechaVisible}
                           >
                             DISPONIBLE
                           </TableSortLabel>
