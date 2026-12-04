@@ -16,6 +16,7 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  TableSortLabel,
   TextField,
   Tooltip,
   Typography,
@@ -59,15 +60,16 @@ export default function MenuColumna({
         "&:hover .menu-columna-boton": { opacity: 1 },
       }}
     >
-      <Box
-        component="span"
+      {/* Título + flecha: clic en cualquiera de los dos invierte el orden */}
+      <TableSortLabel
+        active={Boolean(orden)}
+        direction={orden || "asc"}
         onClick={() => onOrdenar?.(orden === "asc" ? "desc" : "asc")}
-        sx={{ cursor: "pointer", userSelect: "none" }}
+        title={orden === "asc" ? textoDesc : textoAsc}
+        sx={{ "& .MuiTableSortLabel-icon": { fontSize: 16 } }}
       >
         {titulo}
-      </Box>
-      {orden === "asc" && <ArrowUpwardIcon sx={{ fontSize: 14, color: "text.secondary" }} />}
-      {orden === "desc" && <ArrowDownwardIcon sx={{ fontSize: 14, color: "text.secondary" }} />}
+      </TableSortLabel>
       {conFiltro && (
         <Tooltip title="Filtro activo">
           <FilterAltIcon sx={{ fontSize: 15, color: "#00796b" }} />
