@@ -6,7 +6,7 @@ import PropTypes from "prop-types";
 import { Conexion } from "@/conexion";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import Grid from "@mui/material/Grid";
-import { DataGrid } from "@mui/x-data-grid";
+import { DataGrid, useGridApiRef } from "@mui/x-data-grid";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import PrintIcon from "@mui/icons-material/Print";
@@ -4477,6 +4477,34 @@ export const PedidosC = () => {
     );
   };
 
+  // Detalle Líneas: mientras se edita CPed, PRECIO o DESC, las flechas ↑ ↓
+  // guardan la casilla y pasan a la misma casilla de la fila de arriba o de
+  // abajo, ya lista para escribir (en vez de sumar/restar al número)
+  const apiRefLineas = useGridApiRef();
+  const moverEdicionConFlechas = (params, event) => {
+    if (params.cellMode !== "edit") return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    event.defaultMuiPrevented = true;
+    const api = apiRefLineas.current;
+    if (!api) return;
+    const ids = api.getSortedRowIds();
+    const destino = ids.indexOf(params.id) + (event.key === "ArrowDown" ? 1 : -1);
+    if (destino < 0 || destino >= ids.length) return;
+    const idDestino = ids[destino];
+    api.stopCellEditMode({ id: params.id, field: params.field });
+    const { page, pageSize } = api.state.pagination.paginationModel;
+    const paginaDestino = Math.floor(destino / pageSize);
+    if (paginaDestino !== page) api.setPage(paginaDestino);
+    setTimeout(() => {
+      api.scrollToIndexes({ rowIndex: destino % pageSize });
+      api.setCellFocus(idDestino, params.field);
+      if (api.isCellEditable(api.getCellParams(idDestino, params.field))) {
+        api.startCellEditMode({ id: idDestino, field: params.field });
+      }
+    }, 0);
+  };
+
   const columnsP = [
     { field: "ARTICULO", headerName: "CODIGO", width: 90, editable: false },
     {
@@ -5978,6 +6006,8 @@ export const PedidosC = () => {
                 }}
               >
                 <DataGrid
+                  apiRef={apiRefLineas}
+                  onCellKeyDown={moverEdicionConFlechas}
                   density="compact"
                   rowHeight={44}
                   rows={productosP || []}
