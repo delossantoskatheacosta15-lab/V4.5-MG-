@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback, Fragment } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef, Fragment } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   Box,
@@ -182,6 +182,52 @@ const DepuracionPendientes = () => {
   // FECHA de la más vieja a la más nueva (para sacar primero los viejos)
   const [ordenClientes, setOrdenClientes] = useState({ campo: "TOTALDISP", dir: "desc" });
   const [ordenPedidos, setOrdenPedidos] = useState("asc");
+
+  // DISPONIBLE en plata. El resumen del backend (pendientes_vendedor y
+  // pendientes_cliente) suma mal TOTALDISP: cada línea lo trae como texto con
+  // comas ("75,038") y el total sale en unidades sueltas (p. ej. 1.683 en vez
+  // de 730.478). Por eso se suma aquí, línea por línea, desde
+  // reporte_pendientes_por_vendedor (tarda unos segundos: se carga aparte).
+  const [dispPlata, setDispPlata] = useState(null);
+  const vendedorDispRef = useRef(null);
+  const cargarDisponiblePlata = useCallback(async (vendedor) => {
+    if (!vendedor) return;
+    vendedorDispRef.current = vendedor;
+    setDispPlata(null);
+    try {
+      const r = await fetch(
+        `${Conexion.url}/pedidos/informes/reporte_pendientes_por_vendedor/${vendedor}`,
+      );
+      if (!r.ok) throw new Error(`Error ${r.status}`);
+      const lineas = await r.json();
+      const porCliente = {};
+      const porPedido = {};
+      (Array.isArray(lineas) ? lineas : []).forEach((l) => {
+        const valor = parseMonto(l.TOTALDISP);
+        porCliente[l.CODCLIENTE] = (porCliente[l.CODCLIENTE] || 0) + valor;
+        porPedido[l.NUMPED] = (porPedido[l.NUMPED] || 0) + valor;
+      });
+      if (vendedorDispRef.current === vendedor) {
+        setDispPlata({ vendedor, porCliente, porPedido, error: false });
+      }
+    } catch (error) {
+      console.warn("No se pudo calcular el disponible:", error);
+      if (vendedorDispRef.current === vendedor) {
+        setDispPlata({ vendedor, porCliente: {}, porPedido: {}, error: true });
+      }
+    }
+  }, []);
+  // null mientras carga
+  const dispCliente = (c) =>
+    dispPlata && !dispPlata.error ? dispPlata.porCliente[c.CLIENTE] || 0 : null;
+  const dispPedido = (p) =>
+    dispPlata && !dispPlata.error ? dispPlata.porPedido[p.PEDIDO] || 0 : null;
+  const mostrarDisp = (valor) =>
+    valor === null
+      ? dispPlata?.error
+        ? "—"
+        : "…"
+      : formatearMoneda(valor);
   const cambiarOrdenClientes = (campo) =>
     setOrdenClientes((o) =>
       o.campo === campo
@@ -244,6 +290,7 @@ const DepuracionPendientes = () => {
     const cargarClientes = async () => {
       setCargandoClientes(true);
       setPage(0);
+      cargarDisponiblePlata(vendedorSeleccionado);
       try {
         const response = await fetch(
           `${Conexion.url}/pedidos/informes/pendientes_vendedor?vendedor=${vendedorSeleccionado}`
@@ -345,6 +392,7 @@ const DepuracionPendientes = () => {
         );
         if (!response.ok) throw new Error("Error al obtener datos del cliente");
         const data = await response.json();
+        cargarDisponiblePlata(vendedorSeleccionado);
 
         const clienteActualizado = data.find((c) => c.CLIENTE === clienteId);
 
@@ -425,6 +473,7 @@ const DepuracionPendientes = () => {
       return;
     }
     setCargandoClientes(true);
+    cargarDisponiblePlata(vendedorSeleccionado);
     try {
       const response = await fetch(
         `${Conexion.url}/pedidos/informes/pendientes_vendedor?vendedor=${vendedorSeleccionado}`
@@ -532,8 +581,8 @@ const DepuracionPendientes = () => {
         0
       );
       const totalValorPend = lineas.reduce((sum, item) => sum + item.TOTAL, 0);
-      const totalDisponible = clientes.reduce(
-        (sum, c) => sum + parseMonto(c.TOTALDISP || 0),
+      const totalDisponible = lineas.reduce(
+        (sum, item) => sum + parseMonto(item.TOTALDISP),
         0
       );
 
@@ -657,12 +706,14 @@ const DepuracionPendientes = () => {
 
   const clientesFiltrados = useMemo(() => {
     const signo = ordenClientes.dir === "desc" ? -1 : 1;
-    return [...clientes].sort(
-      (a, b) =>
-        signo *
-        (parseMonto(a[ordenClientes.campo]) - parseMonto(b[ordenClientes.campo])),
-    );
-  }, [clientes, ordenClientes]);
+    const valor = (c) =>
+      ordenClientes.campo === "TOTALDISP"
+        ? dispPlata && !dispPlata.error
+          ? dispPlata.porCliente[c.CLIENTE] || 0
+          : parseMonto(c.TOTALDISP)
+        : parseMonto(c[ordenClientes.campo]);
+    return [...clientes].sort((a, b) => signo * (valor(a) - valor(b)));
+  }, [clientes, ordenClientes, dispPlata]);
 
   const pedidosOrdenados = (pedidos) => {
     const signo = ordenPedidos === "desc" ? -1 : 1;
@@ -679,8 +730,9 @@ const DepuracionPendientes = () => {
   );
   const totalDisponible = useMemo(
     () =>
-      clientesFiltrados.reduce((sum, c) => sum + parseMonto(c.TOTALDISP), 0),
-    [clientesFiltrados]
+      clientesFiltrados.reduce((sum, c) => sum + (dispCliente(c) || 0), 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clientesFiltrados, dispPlata]
   );
 
   const handleTabChange = (event, newValue) => {
@@ -1063,9 +1115,7 @@ const DepuracionPendientes = () => {
                                   sx={{ py: 0.5, px: 1, fontSize: "0.75rem" }}
                                   align="right"
                                 >
-                                  {formatearMoneda(
-                                    parseMonto(cliente.TOTALDISP)
-                                  )}
+                                  {mostrarDisp(dispCliente(cliente))}
                                 </TableCell>
                               </TableRow>
                               <TableRow>
@@ -1271,11 +1321,7 @@ const DepuracionPendientes = () => {
                                                     }}
                                                     align="right"
                                                   >
-                                                    {formatearMoneda(
-                                                      parseMonto(
-                                                        pedido.TOTALDISP
-                                                      )
-                                                    )}
+                                                    {mostrarDisp(dispPedido(pedido))}
                                                   </TableCell>
                                                 </TableRow>
                                               ))}
@@ -1561,7 +1607,9 @@ const DepuracionPendientes = () => {
                   Total dipo
                 </Typography>
                 <Typography variant="body1">
-                  {formatearMoneda(parseMonto(confirmDialog.pedido?.TOTALDISP))}
+                  {confirmDialog.pedido
+                    ? mostrarDisp(dispPedido(confirmDialog.pedido))
+                    : ""}
                 </Typography>
               </Grid2>
             </Grid2>
