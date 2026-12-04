@@ -6105,6 +6105,14 @@ export const PedidosC = () => {
                     "& .MuiDataGrid-cell--editing": {
                       backgroundColor: "#f0f9ff !important",
                     },
+                    // Al editar CPed, PRECIO o DESC el número va a la derecha
+                    // (como se ve la columna) y sin flechitas
+                    "& .MuiDataGrid-cell--editing input": {
+                      textAlign: "right",
+                      MozAppearance: "textfield",
+                    },
+                    "& .MuiDataGrid-cell--editing input::-webkit-outer-spin-button, & .MuiDataGrid-cell--editing input::-webkit-inner-spin-button":
+                      { WebkitAppearance: "none", margin: 0 },
                   }}
                 />
               </Paper>
