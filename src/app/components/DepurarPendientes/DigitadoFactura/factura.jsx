@@ -24,7 +24,7 @@ import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ClearIcon from "@mui/icons-material/Clear";
 import { Conexion } from "@/conexion";
 import Link from "next/link";
-import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
+import { ordenarPorFechaAsc } from "@/app/utils/ordenarPorFecha";
 
 // ------------------------------------------------------------
 // FUNCIONES AUXILIARES
@@ -210,7 +210,8 @@ export default function DetalleDigitadosPorFacturar({ vendedor }) {
   }
 
   // Paginación local sobre los datos filtrados
-  const paginatedData = ordenarPorFechaDesc(datosFiltrados, "FECHA_PEDIDO").slice(
+  // Los pedidos más viejos primero
+  const paginatedData = ordenarPorFechaAsc(datosFiltrados, "FECHA_PEDIDO").slice(
     page * rowsPerPage,
     page * rowsPerPage + rowsPerPage
   );

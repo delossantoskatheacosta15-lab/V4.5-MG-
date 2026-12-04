@@ -18,6 +18,7 @@ import {
   IconButton,
   Table,
   TableHead,
+  TableSortLabel,
   TableBody,
   TableRow,
   TableCell,
@@ -177,6 +178,16 @@ const DepuracionPendientes = () => {
     severity: "info",
   });
   const [expandedRows, setExpandedRows] = useState([]);
+  // Orden: clientes por DISPONIBLE de mayor a menor; pedidos del cliente por
+  // FECHA de la más vieja a la más nueva (para sacar primero los viejos)
+  const [ordenClientes, setOrdenClientes] = useState({ campo: "TOTALDISP", dir: "desc" });
+  const [ordenPedidos, setOrdenPedidos] = useState("asc");
+  const cambiarOrdenClientes = (campo) =>
+    setOrdenClientes((o) =>
+      o.campo === campo
+        ? { campo, dir: o.dir === "desc" ? "asc" : "desc" }
+        : { campo, dir: "desc" },
+    );
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(isMobile ? 5 : 10);
   const [confirmDialog, setConfirmDialog] = useState({
@@ -507,7 +518,12 @@ const DepuracionPendientes = () => {
       const clientesAgrupados = Array.from(clientesMap.values()).map(
         (cliente) => ({
           ...cliente,
-          pedidos: Array.from(cliente.pedidosMap.values()),
+          // Igual que en pantalla: los pedidos más viejos primero
+          pedidos: Array.from(cliente.pedidosMap.values()).sort(
+            (a, b) =>
+              new Date(a.FECHA_PEDIDO).getTime() -
+              new Date(b.FECHA_PEDIDO).getTime(),
+          ),
         })
       );
 
@@ -639,7 +655,23 @@ const DepuracionPendientes = () => {
     setPage(0);
   };
 
-  const clientesFiltrados = clientes;
+  const clientesFiltrados = useMemo(() => {
+    const signo = ordenClientes.dir === "desc" ? -1 : 1;
+    return [...clientes].sort(
+      (a, b) =>
+        signo *
+        (parseMonto(a[ordenClientes.campo]) - parseMonto(b[ordenClientes.campo])),
+    );
+  }, [clientes, ordenClientes]);
+
+  const pedidosOrdenados = (pedidos) => {
+    const signo = ordenPedidos === "desc" ? -1 : 1;
+    return [...(pedidos || [])].sort(
+      (a, b) =>
+        signo *
+        (new Date(a.FECHA_PEDIDO).getTime() - new Date(b.FECHA_PEDIDO).getTime()),
+    );
+  };
 
   const totalPendiente = useMemo(
     () => clientesFiltrados.reduce((sum, c) => sum + parseMonto(c.SUBTOTAL), 0),
@@ -908,8 +940,15 @@ const DepuracionPendientes = () => {
                             fontSize: "0.8rem",
                           }}
                           align="right"
+                          sortDirection={ordenClientes.campo === "SUBTOTAL" ? ordenClientes.dir : false}
                         >
-                          PENDIENTE
+                          <TableSortLabel
+                            active={ordenClientes.campo === "SUBTOTAL"}
+                            direction={ordenClientes.campo === "SUBTOTAL" ? ordenClientes.dir : "desc"}
+                            onClick={() => cambiarOrdenClientes("SUBTOTAL")}
+                          >
+                            PENDIENTE
+                          </TableSortLabel>
                         </TableCell>
                         <TableCell
                           sx={{
@@ -920,8 +959,15 @@ const DepuracionPendientes = () => {
                             fontSize: "0.8rem",
                           }}
                           align="right"
+                          sortDirection={ordenClientes.campo === "TOTALDISP" ? ordenClientes.dir : false}
                         >
-                          DISPONIBLE
+                          <TableSortLabel
+                            active={ordenClientes.campo === "TOTALDISP"}
+                            direction={ordenClientes.campo === "TOTALDISP" ? ordenClientes.dir : "desc"}
+                            onClick={() => cambiarOrdenClientes("TOTALDISP")}
+                          >
+                            DISPONIBLE
+                          </TableSortLabel>
                         </TableCell>
                       </TableRow>
                     </TableHead>
@@ -1072,8 +1118,19 @@ const DepuracionPendientes = () => {
                                                     fontSize: "0.7rem",
                                                     fontWeight: "bold",
                                                   }}
+                                                  sortDirection={ordenPedidos}
                                                 >
-                                                  FECHA
+                                                  <TableSortLabel
+                                                    active
+                                                    direction={ordenPedidos}
+                                                    onClick={() =>
+                                                      setOrdenPedidos((d) =>
+                                                        d === "asc" ? "desc" : "asc",
+                                                      )
+                                                    }
+                                                  >
+                                                    FECHA
+                                                  </TableSortLabel>
                                                 </TableCell>
                                                 <TableCell
                                                   sx={{
@@ -1111,7 +1168,7 @@ const DepuracionPendientes = () => {
                                               </TableRow>
                                             </TableHead>
                                             <TableBody>
-                                              {cliente.pedidos.map((pedido) => (
+                                              {pedidosOrdenados(cliente.pedidos).map((pedido) => (
                                                 <TableRow
                                                   key={pedido.id}
                                                   onClick={() => {

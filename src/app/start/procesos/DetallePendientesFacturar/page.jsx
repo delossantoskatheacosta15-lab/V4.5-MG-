@@ -22,7 +22,6 @@ import { useRouter } from "next/navigation"; // 👈 NUEVO: para navegación
 import CloseIcon from "@mui/icons-material/Close"; // 👈 NUEVO: ícono de la X
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import TableViewIcon from "@mui/icons-material/TableView";
-import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const getPedidoRowId = (row) => row.NUMPED || `${row.FECHA_PEDIDO}-${row.CODCLIENTE}`;
 
@@ -625,12 +624,17 @@ const DetalleDigitadosPorFacturar = () => {
                   </Box>
                 ) : (
                   <DataGrid
-                    rows={ordenarPorFechaDesc(pedidosFiltrados, "FECHA_PEDIDO")}
+                    rows={pedidosFiltrados}
                     columns={columns}
                     getRowId={getPedidoRowId}
                     initialState={{
                       pagination: {
                         paginationModel: { page: 0, pageSize: 12 },
+                      },
+                      // Los pedidos más viejos primero (se puede cambiar con
+                      // clic en el encabezado)
+                      sorting: {
+                        sortModel: [{ field: "FECHA_PEDIDO", sort: "asc" }],
                       },
                     }}
                     pageSizeOptions={[12, 20, 30]}
