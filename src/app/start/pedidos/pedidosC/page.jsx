@@ -4710,7 +4710,9 @@ export const PedidosC = () => {
 
     Swal.fire({
       title: "¿Cerrar Pedido?",
-      text: "¿Deseas cerrar el Pedido actual?",
+      text: editandoEncabezado
+        ? "Los cambios se guardarán y luego se cerrará el pedido."
+        : "¿Deseas cerrar el Pedido actual?",
       icon: "question",
       showCancelButton: true,
       confirmButtonColor: "#3085d6",
@@ -4723,8 +4725,14 @@ export const PedidosC = () => {
         popup.style.border = "2px solid #000000";
         popup.style.borderRadius = "10px";
       },
-    }).then((result) => {
+    }).then(async (result) => {
       if (result.isConfirmed) {
+        // Si se está editando, primero se guarda (igual que con GUARDAR).
+        // Si no se pudo guardar, el pedido se queda abierto para no perder nada.
+        if (editandoEncabezado && !pedidoSinEdicion) {
+          const guardado = await guardarEncabezadoPedido();
+          if (!guardado?.success) return;
+        }
         // Limpiar storage
         localStorage.removeItem("pedidoEnProgreso");
         localStorage.removeItem("pedidoEnEdicion");
@@ -4739,6 +4747,8 @@ export const PedidosC = () => {
         const rutas = {
           pendientes: "/start/Depurar_Pendientes",
           pedidosList: "/start/pedidos",
+          // Pedido creado desde una cotización: se vuelve a Cotizaciones
+          cotizaciones: "/start/cotizaciones",
           clientes: "/start/clientes/clientesTemp/?tab=pedidos",
           digitadosFacturar: "/start/procesos/DetallePendientesFacturar",
           consultarGestion: "/start/procesos/consultarGestion",

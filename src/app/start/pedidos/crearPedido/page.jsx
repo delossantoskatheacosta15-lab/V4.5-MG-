@@ -64,6 +64,8 @@ const CrearPedido = () => {
   const pedidoCreadoRef = useRef(false);
   // Evita crear el pedido dos veces si se hace doble clic en GUARDAR
   const creandoPedidoRef = useRef(false);
+  // El pedido se está creando desde una cotización: al cerrarlo se vuelve a Cotizaciones
+  const vieneDeCotizacionRef = useRef(false);
   const { cliente, setPedido, auth } = useAuth();
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const [notas, setNotas] = useState("");
@@ -329,7 +331,9 @@ const CrearPedido = () => {
 
 
       router.push(
-        `/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(idPedido)}&nuevo=1`,
+        `/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(idPedido)}&nuevo=1${
+          vieneDeCotizacionRef.current ? "&from=cotizaciones" : ""
+        }`,
       );
       Swal.close();
     } catch (error) {
@@ -514,6 +518,7 @@ const CrearPedido = () => {
     const cotizacionParaPedido = localStorage.getItem("pedidoDesdeCotizacion");
     if (cotizacionParaPedido) {
       const datos = JSON.parse(cotizacionParaPedido);
+      vieneDeCotizacionRef.current = true;
       setSelectedClient(datos.cliente || null);
       const articulos = datos.articulos || [];
       setSelectedArticles(articulos);
