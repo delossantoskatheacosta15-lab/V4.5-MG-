@@ -31,6 +31,7 @@ import CachedIcon from "@mui/icons-material/Cached";
 
 import HighlightOffIcon from "@mui/icons-material/HighlightOff";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ClearIcon from "@mui/icons-material/Clear";
 import CloseIcon from "@mui/icons-material/Close";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
@@ -506,6 +507,13 @@ const usePedidos = () => {
 // COMPONENTES INTERNOS (Toolbar y FooterBar ajustados)
 // ------------------------------------------------------------
 
+// Lo que se muestra en el botón "Buscar por:" de Cartera
+const NOMBRE_FILTRO_ESTADO = {
+  todos: "Todos",
+  retenidos: "Retenidos",
+  autorizado: "Autorizado",
+};
+
 const Toolbar = ({
   busqueda,
   setBusqueda,
@@ -550,7 +558,7 @@ const Toolbar = ({
           gap: { xs: 1.5, sm: 2 }
         }}>
         {/* Búsqueda con filtro */}
-        <Grid2 size={{ xs: 12, sm: 6, md: 4 }}>
+        <Grid2 size={{ xs: 12, sm: 6, md: 5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <TextField
               placeholder={isMobile ? "Buscar..." : "Buscar pedido, cliente..."}
@@ -577,18 +585,29 @@ const Toolbar = ({
                       position="start"
                       sx={{ mr: 0.5 }}
                     >
-                      <IconButton
+                      {/* Botón con texto, igual que en Pedidos */}
+                      <Button
                         onClick={handleFilterClick}
-                        edge="start"
                         size="small"
+                        title="Escoger qué pedidos mostrar"
+                        aria-label="Escoger qué pedidos mostrar"
+                        startIcon={<FilterAltIcon fontSize="small" />}
+                        endIcon={<ArrowDropDownIcon />}
                         sx={{
-                          p: 0.5,
-                          color:
-                            filtroEstado !== "todos" ? COLORS.primary : "inherit",
+                          ml: -1,
+                          mr: 0.5,
+                          textTransform: "none",
+                          fontWeight: 600,
+                          whiteSpace: "nowrap",
+                          color: "#D33",
+                          borderRight: "1px solid rgba(0,0,0,0.15)",
+                          borderRadius: 0,
                         }}
                       >
-                        <FilterAltIcon sx={{ fontSize: "1.1rem" }} />
-                      </IconButton>
+                        {isMobile
+                          ? NOMBRE_FILTRO_ESTADO[filtroEstado]
+                          : `Buscar por: ${NOMBRE_FILTRO_ESTADO[filtroEstado] || "Todos"}`}
+                      </Button>
                     </InputAdornment>
                   ),
                   endAdornment: busqueda && (
@@ -606,20 +625,6 @@ const Toolbar = ({
                 }
               }}
             />
-            {!isMobile && filtroEstado !== "todos" && (
-              <Chip
-                label={
-                  filtroEstado === "retenidos" ? "Retenidos" : "Autorizado"
-                }
-                size="small"
-                onDelete={() => setFiltroEstado("todos")}
-                sx={{
-                  height: 28,
-                  fontSize: "0.875rem",
-                  backgroundColor: "#e0e0e0",
-                }}
-              />
-            )}
           </Box>
           {/* Cuadro de filtros (mismo estilo que el de Pedidos) */}
           <Popover
@@ -766,7 +771,7 @@ const Toolbar = ({
         )}
 
         {/* Total por autorizar */}
-        <Grid2 size={{ xs: 6, sm: 3, md: 3 }}>
+        <Grid2 size={{ xs: 6, sm: 3, md: 2.5 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <Typography
               variant="body2"
@@ -796,7 +801,7 @@ const Toolbar = ({
         </Grid2>
 
         {/* Botones de acción */}
-        <Grid2 size={{ xs: 6, sm: 3, md: 3 }}>
+        <Grid2 size={{ xs: 6, sm: 3, md: 2.5 }}>
           <Box
             sx={{
               display: "flex",
