@@ -56,6 +56,84 @@ function a11yProps(index) {
   };
 }
 
+// Busca un código en la base de datos (sin importar mayúsculas/minúsculas)
+const buscarProductoPorCodigo = async (codigo) => {
+  const params = new URLSearchParams({ skip: "0", limit: "20", search: codigo });
+  const respuesta = await fetch(
+    `${Conexion.url}/productos/listar_solo_para_mg/paginacion?${params}`,
+  );
+  if (!respuesta.ok) return null;
+  const datos = await respuesta.json();
+  const lista = Array.isArray(datos) ? datos : datos?.products || [];
+  const buscado = codigo.trim().toUpperCase();
+  return (
+    lista.find((p) => String(p.ARTICULO || "").trim().toUpperCase() === buscado) ||
+    null
+  );
+};
+
+const estaVacio = (valor) =>
+  valor === null || valor === undefined || String(valor).trim() === "";
+
+// Completa las líneas importadas del Excel con el nombre (REFERENCIA) y los
+// datos del producto. Lo que venga escrito en el Excel (cantidad, precio,
+// descuento) se respeta.
+const completarConBaseDeDatos = async (articulos, filasExcel) => {
+  const codigos = [...new Set(articulos.map((a) => a.ARTICULO))];
+  const encontrados = {};
+  // De a 5 a la vez para no saturar el servidor
+  for (let i = 0; i < codigos.length; i += 5) {
+    const grupo = codigos.slice(i, i + 5);
+    const resultados = await Promise.all(
+      grupo.map((c) => buscarProductoPorCodigo(c).catch(() => null)),
+    );
+    grupo.forEach((c, k) => {
+      encontrados[c] = resultados[k];
+    });
+  }
+
+  const noEncontrados = [];
+  const completados = articulos.map((articulo, index) => {
+    const producto = encontrados[articulo.ARTICULO];
+    if (!producto) {
+      noEncontrados.push(articulo.ARTICULO);
+      return articulo;
+    }
+    const fila = filasExcel[index] || {};
+    return {
+      ...articulo,
+      ARTICULO: producto.ARTICULO,
+      DESCRIPCION: articulo.DESCRIPCION || producto.DESCRIPCION || "",
+      SUBLINEA: articulo.SUBLINEA || producto.SUBLINEA || "",
+      UNIDAD_EMPAQUE: articulo.UNIDAD_EMPAQUE || producto.UNIDAD_EMPAQUE || "",
+      PORC_IMPUESTO: estaVacio(fila.IVA)
+        ? parseFloat(producto.PORC_IMPUESTO) || 0
+        : articulo.PORC_IMPUESTO,
+      PRECIOMASIVA: parseFloat(producto.PRECIOMASIVA) || 0,
+      TOTAL_DISP: parseFloat(producto.TOTAL_DISP) || 0,
+      EXIST_REAL: parseFloat(producto.EXIST_REAL) || 0,
+    };
+  });
+
+  // Recalcular el total por si cambió el IVA
+  completados.forEach((a) => {
+    a.Total =
+      a.PRECIO *
+      a.cantped *
+      (1 + (a.PORC_IMPUESTO || 0) / 100) *
+      (1 - (a.PORC_DCTO || 0) / 100);
+  });
+
+  if (noEncontrados.length > 0) {
+    Swal.fire({
+      icon: "warning",
+      title: "Algunos códigos no existen",
+      text: `No se encontraron en el sistema: ${noEncontrados.join(", ")}. Se agregaron sin nombre; revísalos.`,
+    });
+  }
+  return completados;
+};
+
 const CrearCotizacion = () => {
   const inputRef = useRef(null);
   const router = useRouter();
@@ -240,7 +318,7 @@ const CrearCotizacion = () => {
     }
   }, [selectedClient?.CLIENTE]);
 
-  const handleImportData = useCallback((data) => {
+  const handleImportData = useCallback(async (data) => {
     if (!data || data.length === 0) {
       setSelectedArticles([]);
       calculateTotals([]);
@@ -278,11 +356,15 @@ const CrearCotizacion = () => {
       })
       .filter((row) => row.ARTICULO);
 
+    // El Excel muchas veces solo trae el código: se completa el nombre
+    // (REFERENCIA) y los demás datos del producto con la base de datos.
+    const completados = await completarConBaseDeDatos(importedArticles, data);
+
     setSelectedArticles((prevArticles) => [
       ...prevArticles,
-      ...importedArticles,
+      ...completados,
     ]);
-    calculateTotals([...importedArticles]);
+    calculateTotals([...completados]);
   }, []);
 
   const handleTabChange = (event, newValue) => {
