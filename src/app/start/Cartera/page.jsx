@@ -19,7 +19,8 @@ import {
   Tooltip,
   Snackbar,
   Alert,
-  Menu,
+  Popover,
+  MenuList,
   MenuItem,
   Skeleton,
 } from "@mui/material";
@@ -31,6 +32,7 @@ import CachedIcon from "@mui/icons-material/Cached";
 import HighlightOffIcon from "@mui/icons-material/HighlightOff";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ClearIcon from "@mui/icons-material/Clear";
+import CloseIcon from "@mui/icons-material/Close";
 import AttachMoneyIcon from "@mui/icons-material/AttachMoney";
 import InfoIcon from "@mui/icons-material/Info";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
@@ -619,28 +621,100 @@ const Toolbar = ({
               />
             )}
           </Box>
-          <Menu
+          {/* Cuadro de filtros (mismo estilo que el de Pedidos) */}
+          <Popover
             anchorEl={filterAnchorEl}
             open={Boolean(filterAnchorEl)}
             onClose={() => handleFilterClose()}
             anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
             transformOrigin={{ vertical: "top", horizontal: "left" }}
+            slotProps={{
+              paper: {
+                sx: {
+                  width: 320,
+                  maxWidth: "95vw",
+                  mt: 0.75,
+                  borderRadius: 2,
+                  overflow: "hidden",
+                  boxShadow: "0 12px 32px rgba(0,0,0,0.18)",
+                },
+              },
+            }}
           >
-            {["todos", "retenidos", "autorizado"].map((estado) => (
-              <MenuItem
-                key={estado}
-                onClick={() => handleFilterClose(estado)}
-                selected={filtroEstado === estado}
-                sx={{ fontSize: "0.875rem" }}
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                px: 2,
+                py: 1.25,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+              }}
+            >
+              <FilterAltIcon fontSize="small" />
+              <Typography sx={{ fontWeight: 700, fontSize: 15, flex: 1 }}>
+                Filtros
+              </Typography>
+              <IconButton
+                size="small"
+                aria-label="Cerrar filtros"
+                title="Cerrar"
+                onClick={() => handleFilterClose()}
+                sx={{
+                  color: "inherit",
+                  bgcolor: "rgba(255,255,255,0.15)",
+                  transition: "background-color .15s, transform .15s",
+                  "&:hover": {
+                    bgcolor: "rgba(255,255,255,0.3)",
+                    transform: "rotate(90deg)",
+                  },
+                }}
               >
-                {estado === "todos"
-                  ? "Todos"
-                  : estado === "retenidos"
-                  ? "Por autorizar - Retenidos"
-                  : "Autorizado"}
-              </MenuItem>
-            ))}
-          </Menu>
+                <CloseIcon fontSize="small" />
+              </IconButton>
+            </Box>
+            <Typography
+              variant="body2"
+              sx={{ fontWeight: 600, px: 2, pt: 1.5, pb: 0.5 }}
+            >
+              Mostrar pedidos:
+            </Typography>
+            <MenuList autoFocusItem dense sx={{ px: 1, pb: 1.5 }}>
+              {["todos", "retenidos", "autorizado"].map((estado) => {
+                const activo = filtroEstado === estado;
+                return (
+                  <MenuItem
+                    key={estado}
+                    onClick={() => handleFilterClose(estado)}
+                    selected={activo}
+                    sx={{
+                      fontSize: "0.9rem",
+                      borderRadius: 1.5,
+                      my: 0.25,
+                      py: 1,
+                      border: "1px solid",
+                      borderColor: activo ? "primary.main" : "divider",
+                      fontWeight: activo ? 700 : 400,
+                      color: activo ? "primary.main" : "text.primary",
+                      "&.Mui-selected, &.Mui-selected:hover": {
+                        bgcolor: "rgba(0,121,107,0.08)",
+                      },
+                    }}
+                  >
+                    <Box sx={{ flex: 1 }}>
+                      {estado === "todos"
+                        ? "Todos"
+                        : estado === "retenidos"
+                        ? "Por autorizar - Retenidos"
+                        : "Autorizado"}
+                    </Box>
+                    {activo && <CheckIcon fontSize="small" />}
+                  </MenuItem>
+                );
+              })}
+            </MenuList>
+          </Popover>
         </Grid2>
 
         {/* Leyenda con tooltips (solo escritorio) */}
