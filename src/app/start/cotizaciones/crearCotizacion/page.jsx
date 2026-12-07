@@ -978,26 +978,6 @@ const CrearCotizacion = () => {
             }}
           >
             <Button
-              title="Seleccionar Cliente"
-              aria-label="Seleccionar Cliente"
-              onClick={handleOpenClientModal}
-              variant="contained"
-              sx={{
-                color: "#ffffff",
-                bgcolor: "#1976d2",
-                "&:hover": { bgcolor: "#115293" },
-                minHeight: "36px",
-                height: "auto",
-                padding: "6px 16px",
-                whiteSpace: "normal",
-                wordBreak: "break-word",
-                width: "auto",
-              }}
-            >
-              <SearchIcon />
-              Cliente
-            </Button>
-            <Button
               title="Seleccionar Productos"
               aria-label="Seleccionar Productos"
               variant="contained"
@@ -1139,6 +1119,24 @@ const CrearCotizacion = () => {
             setDireccionEmbarque={setDireccionEmbarque}
             direccionesEmbarque={direccionesEmbarque}
             setDireccionesEmbarque={setDireccionesEmbarque}
+            accionDireccion={
+              <Button
+                title="Seleccionar Cliente"
+                aria-label="Seleccionar Cliente"
+                onClick={handleOpenClientModal}
+                variant="contained"
+                startIcon={<SearchIcon />}
+                sx={{
+                  color: "#ffffff",
+                  bgcolor: "#1976d2",
+                  "&:hover": { bgcolor: "#115293" },
+                  height: 40,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                Cliente
+              </Button>
+            }
           />
 
           <Paper

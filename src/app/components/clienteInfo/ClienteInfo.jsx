@@ -26,6 +26,8 @@ const ClienteInfo = ({
   setDireccionesEmbarque,
   // Botón opcional al lado del tipo de pedido (p. ej. GUARDAR en Crear Pedido)
   accionTipoPedido = null,
+  // Botón opcional al lado de la dirección (p. ej. CLIENTE en Crear Cotización)
+  accionDireccion = null,
   // false: no escoger la primera dirección; el usuario la elige (Crear Pedido)
   autoSeleccionarDireccion = true,
 }) => {
@@ -177,7 +179,7 @@ const ClienteInfo = ({
         <Grid size={12}>
           <Grid container spacing={1}>
             {/* Dirección de Embarque - AHORA ES UN SELECTOR */}
-            <Grid size={{ xs: 12, sm: 4 }}>
+            <Grid size={{ xs: 12, sm: accionDireccion ? 6 : 4 }}>
               <Box
                 sx={{
                   display: "flex",
@@ -244,6 +246,9 @@ const ClienteInfo = ({
                     )}
                   />
                 </Box>
+                {accionDireccion && (
+                  <Box sx={{ ml: 1, alignSelf: "flex-end" }}>{accionDireccion}</Box>
+                )}
               </Box>
             </Grid>
 
