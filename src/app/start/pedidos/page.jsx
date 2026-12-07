@@ -144,9 +144,12 @@ const NOMBRES_FILTRO = {
   ciudad: "Ciudad",
 };
 
+const soloFecha = (valor) => fDate(valor).split(" ").slice(0, -1).join(" ");
+
 // Valores (como se ven en la tabla) que revisa cada campo del filtro
 const VALORES_CAMPO = {
-  fecha: (p) => [fDate(p.FECHA_PEDIDO)],
+  // Solo el día, sin la hora (p. ej. "7 dic 2026")
+  fecha: (p) => [soloFecha(p.FECHA_PEDIDO)],
   pedido: (p) => [p.PEDIDO],
   estado: (p) => [p.ESTADO],
   NIT: (p) => [p.CLIENTE],
@@ -337,6 +340,13 @@ const Pedidos = () => {
       }
       mapa[campo] = [...unicos].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
     }
+    // Fechas de la más nueva a la más vieja (no en orden alfabético)
+    const diaDe = {};
+    for (const p of allOrders) {
+      const etiqueta = soloFecha(p.FECHA_PEDIDO);
+      if (etiqueta && !(etiqueta in diaDe)) diaDe[etiqueta] = new Date(p.FECHA_PEDIDO).getTime() || 0;
+    }
+    mapa.fecha = Object.keys(diaDe).sort((a, b) => diaDe[b] - diaDe[a]);
     return mapa;
   }, [allOrders]);
 
@@ -841,6 +851,8 @@ const Pedidos = () => {
                   pageSizeOptions={[12, 20, 30]}
                   paginationMode="client"
                   disableRowSelectionOnClick
+                  // Los filtros van en el botón de arriba (sin FILTROS en la tabla)
+                  disableColumnFilter
                   rowSelectionModel={modeloSeleccion(selectedRows)}
                   getRowId={(row) => row.PEDIDO}
                   sx={{
