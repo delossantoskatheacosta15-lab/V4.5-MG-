@@ -71,7 +71,9 @@ const UseImportoExcel = ({
       const data = await readExcelFile(file);
 
       if (!data || data.length === 0) {
-        throw new Error("No se encontraron datos válidos en el archivo");
+        throw new Error(
+          "No se encontraron productos en el archivo. Revisa que la columna CODIGO tenga los códigos.",
+        );
       }
 
       const productosFormateados = data.map((row, index) => ({
@@ -88,7 +90,8 @@ const UseImportoExcel = ({
       }));
       onImportData(productosFormateados, true, true);
     } catch (error) {
-      console.error("Error procesando Excel:", error);
+      // El error ya se le muestra al usuario; console.error abre el aviso rojo de Next
+      console.warn("Error procesando Excel:", error.message);
       onImportData([], false, false);
       Swal.fire({
         icon: "error",
@@ -146,8 +149,15 @@ const UseImportoExcel = ({
             return;
           }
 
+          // Títulos sin tildes y en mayúscula: "Código" o "CÓDIGO" cuentan como CODIGO
           const headers = rawData[headerRowIndex].map((h) =>
-            h ? String(h).trim() : "",
+            h
+              ? String(h)
+                  .normalize("NFD")
+                  .replace(/[\u0300-\u036f]/g, "")
+                  .trim()
+                  .toUpperCase()
+              : "",
           );
 
           const dataRows = rawData

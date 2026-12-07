@@ -277,6 +277,52 @@ const CrearPedido = () => {
       localStorage.removeItem("pedidoEnProgreso");
       sessionStorage.removeItem("pedidoBackup");
       const idPedido = String(nuevoPedidoId).trim();
+
+      // Si el pedido viene de una cotización ya trae productos: se guardan
+      // de una vez en el pedido nuevo para que no se pierdan.
+      if (selectedArticles.length > 0) {
+        const hoy = new Date().toISOString().split("T")[0];
+        const lineasPedido = selectedArticles.map((article) => ({
+          ARTICULO: article.ARTICULO || "",
+          PRECIO_UNITARIO: parseFloat(article.PRECIO) || 0,
+          CANTIDAD_PEDIDA: parseFloat(article.cantped) || 0,
+          PORC_DESCUENTO: parseFloat(article.PORC_DCTO) || 0,
+          PORC_IMPUESTO1: parseFloat(article.PORC_IMPUESTO) || 0,
+          BODEGA: "1",
+          FECHA_ENTREGA: hoy,
+          FECHA_PROMETIDA: hoy,
+        }));
+        let lineasOk = false;
+        try {
+          const respLineas = await fetch(
+            `${Conexion.url}/pedidos/${encodeURIComponent(idPedido)}/lineas-masivas/`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify(lineasPedido),
+            },
+          );
+          lineasOk = respLineas.ok;
+          if (!lineasOk) {
+            console.warn("No se guardaron las líneas:", await respLineas.text());
+          }
+        } catch (errLineas) {
+          console.warn("No se guardaron las líneas:", errLineas.message);
+        }
+        if (!lineasOk) {
+          await Swal.fire({
+            icon: "warning",
+            title: "Pedido creado sin productos",
+            text: `El pedido ${idPedido} se creó, pero no se pudieron guardar los productos de la cotización. Agrégalos con "Ingresar productos".`,
+            confirmButtonText: "Ir al pedido",
+          });
+        }
+      }
+
+
       router.push(
         `/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(idPedido)}&nuevo=1`,
       );
