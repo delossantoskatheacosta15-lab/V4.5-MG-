@@ -656,8 +656,18 @@ const Pedidos = () => {
                   open={Boolean(filterAnchorEl)}
                   onClose={() => handleFilterClose()}
                   anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-                  slotProps={{ paper: { sx: { p: 2, width: 520, maxWidth: "95vw" } } }}
+                  slotProps={{ paper: { sx: { p: 2, pt: 4.5, width: 520, maxWidth: "95vw", position: "relative" } } }}
                 >
+                  {/* X para cerrar el cuadro (los filtros se quedan puestos) */}
+                  <IconButton
+                    size="small"
+                    aria-label="Cerrar filtros"
+                    title="Cerrar"
+                    onClick={() => handleFilterClose()}
+                    sx={{ position: "absolute", top: 6, right: 6 }}
+                  >
+                    <GridCloseIcon fontSize="small" />
+                  </IconButton>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
                     <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                       Buscar el texto en:
