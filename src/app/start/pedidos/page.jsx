@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
-import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef, useMemo } from "react";
 import {
@@ -121,8 +123,9 @@ const columns = [
 const Pedidos = () => {
   const router = useRouter();
   const { setPedido } = useAuth();
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroCampo, setFiltroCampo] = useState("todo");
+  // Búsqueda y filtro se recuerdan al entrar a un pedido y volver
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
+  const [filtroCampo, setFiltroCampo] = useEstadoRecordado("filtroCampo", "todo");
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
   const [allOrders, setAllOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
@@ -306,11 +309,16 @@ const Pedidos = () => {
 
   useEffect(() => {
     setFilteredOrders(datosFiltrados);
-    setPaginationModel((prev) => ({ ...prev, page: 0 }));
   }, [datosFiltrados]);
+
+  // Volver a la primera página solo cuando el usuario cambia la búsqueda
+  // (no cada vez que llegan más pedidos, para no perder la página recordada)
+  const irAPrimeraPagina = () =>
+    setPaginationModel((prev) => ({ ...prev, page: 0 }));
 
   const handleBusquedaChange = (e) => {
     setBusqueda(e.target.value);
+    irAPrimeraPagina();
   };
 
   const handleFilterClick = (event) => {
@@ -318,12 +326,16 @@ const Pedidos = () => {
   };
 
   const handleFilterClose = (campo) => {
-    if (campo) setFiltroCampo(campo);
+    if (campo) {
+      setFiltroCampo(campo);
+      irAPrimeraPagina();
+    }
     setFilterAnchorEl(null);
   };
 
   const handleClearBusqueda = () => {
     setBusqueda("");
+    irAPrimeraPagina();
     inputRef.current?.focus();
   };
 

@@ -8,12 +8,9 @@ import Grid from "@mui/material/Grid";
 import { useRouter } from "next/navigation";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "../../hooks/useExportoExcel";
-import {
-  DataGrid,
-  GridCloseIcon,
-  GridDeleteIcon,
-  GridToolbar,
-} from "@mui/x-data-grid";
+import { GridCloseIcon, GridDeleteIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
@@ -67,7 +64,7 @@ const Cotizaciones = () => {
   const [subTotal, setSubTotal] = useState(0);
   const [total, setTotal] = useState(0);
   const [isSendButtonDisabled, setIsSendButtonDisabled] = useState(true);
-  const [busqueda, setBusqueda] = useState([]);
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", []);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);
   const [tablaCotizacion, setTablaCotizacion] = useState([]);

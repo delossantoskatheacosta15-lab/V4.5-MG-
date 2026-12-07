@@ -9,7 +9,9 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import UsuarioActualizar from "./actualizar/page";
 import Banner from "@/app/components/banner/Banner";
-import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
   Box,
@@ -63,7 +65,7 @@ function Usuarios() {
   const [openA, setOpenA] = useState(false);
   const [usuario, setUsuario] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
-  const [busqueda, setBusqueda] = useState([]);
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", []);
   const [authLoading, setAuthLoading] = useState();
   const [tablaUsuario, setTablaUsuario] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);

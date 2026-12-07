@@ -15,7 +15,7 @@ import {
   InputAdornment,
 } from "@mui/material";
 import Grid2 from "@mui/material/Grid";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import CheckIcon from "@mui/icons-material/Check";
 import EditIcon from "@mui/icons-material/Edit";
 import Swal from "sweetalert2";

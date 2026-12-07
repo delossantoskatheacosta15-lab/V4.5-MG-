@@ -23,7 +23,8 @@ import {
   MenuItem,
   Skeleton,
 } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import CheckIcon from "@mui/icons-material/Check";
 import CachedIcon from "@mui/icons-material/Cached";
 
@@ -873,8 +874,8 @@ const PedidosPendientesCartera = () => {
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
 
   // Estados locales
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroEstado, setFiltroEstado] = useState("retenidos");
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
+  const [filtroEstado, setFiltroEstado] = useEstadoRecordado("filtroEstado", "retenidos");
   const [columnVisibilityModel, setColumnVisibilityModel] = useState({});
   const [cargandoModal, setCargandoModal] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);

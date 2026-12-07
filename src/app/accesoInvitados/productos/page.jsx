@@ -4,7 +4,8 @@ import Swal from "sweetalert2";
 import { Conexion } from "@/conexion";
 import Grid from "@mui/material/Grid";
 import { useRef, useState } from "react";
-import { DataGrid, GridClearIcon } from "@mui/x-data-grid";
+import { GridClearIcon } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import CheckIcon from "@mui/icons-material/Check";
 import BannerInvitados from "../bannerInvitados/BannerInvitados";
 import {

@@ -7,10 +7,10 @@ import {
   Typography,
   Link as MuiLink,
 } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 
-const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows }) => {
+const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows, recordarComo = "cartera" }) => {
   const fDate = (dateString) => {
     const options = {
       year: "numeric",
@@ -155,6 +155,7 @@ const CarteraGrid = ({ cartera, cargando, errorCarga, sinSaldo, selectedRows }) 
       }}
     >
       <DataGrid
+        recordarComo={recordarComo}
         density="compact"
         rows={cargando ? [] : cartera || []}
         columns={columnsC}

@@ -945,6 +945,7 @@ const ClientesTemp = () => {
             {/* Pestaña Pedidos (índice 2) */}
             <CustomTabPanel value={value} index={2}>
               <PedidosGrid
+                recordarComo={`pedidos-${clienteT?.CLIENTE || ""}`}
                 pedidos={pedidos}
                 cargando={cargando}
                 errorCarga={errorCarga}
@@ -957,6 +958,7 @@ const ClientesTemp = () => {
             {/* Pestaña Facturas (índice 3) */}
             <CustomTabPanel value={value} index={3}>
               <FacturasGrid
+                recordarComo={`facturas-${clienteT?.CLIENTE || ""}`}
                 facturas={facturas}
                 cargando={cargando}
                 errorCarga={Boolean(errorFacturas)}
@@ -969,6 +971,7 @@ const ClientesTemp = () => {
             {/* Pestaña Detalle Cartera (índice 4) */}
             <CustomTabPanel value={value} index={4}>
               <CarteraGrid
+                recordarComo={`cartera-${clienteT?.CLIENTE || ""}`}
                 cartera={cartera}
                 cargando={cargando}
                 errorCarga={errorCarga}

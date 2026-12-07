@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/authContext";
 import Banner from "@/app/components/banner/Banner";
 import { useCallback, useEffect, useState, useRef } from "react";
-import { DataGrid, GridToolbar } from "@mui/x-data-grid";
+import { GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { esES } from "@mui/x-data-grid/locales";
 import {
   IconButton,

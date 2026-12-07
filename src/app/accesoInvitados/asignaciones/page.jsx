@@ -9,7 +9,9 @@ import {
   IconButton,
   InputAdornment,
 } from "@mui/material";
-import { DataGrid, GridClearIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridClearIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import Swal from "sweetalert2";
 import BannerInvitados from "../bannerInvitados/BannerInvitados";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
@@ -20,7 +22,7 @@ function ConsultarAsignacion() {
   const [pedidosFiltrados, setPedidosFiltrados] = useState([]);
   const [errorCarga, setErrorCarga] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const busquedaRef = useRef(null);
 
   // Carga de asignaciones

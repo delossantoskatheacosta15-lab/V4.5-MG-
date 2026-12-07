@@ -2,7 +2,9 @@
 
 import { Conexion } from "@/conexion";
 import Grid2 from "@mui/material/Grid";
-import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
 import Banner from "@/app/components/banner/Banner";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
@@ -113,7 +115,7 @@ const gridSlots = {
 const PedidosSinArticulosMovil = () => {
   const router = useRouter(); // 👈 NUEVO: hook de navegación
 
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [pedidos, setPedidos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState(false);

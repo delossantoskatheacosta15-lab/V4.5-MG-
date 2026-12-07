@@ -15,7 +15,9 @@ import {
   Tooltip,
   CircularProgress,
 } from "@mui/material";
-import { DataGrid, GridClearIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridClearIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import CheckIcon from "@mui/icons-material/Check";
 import EditIcon from "@mui/icons-material/Edit";
 import CloseIcon from "@mui/icons-material/Close";
@@ -72,7 +74,7 @@ function AsignacionPedidos() {
   const [empleadoSeleccionado, setEmpleadoSeleccionado] = useState(null);
   const [pedido, setPedido] = useState("");
   const [tiposGestion, setTiposGestion] = useState([]);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [pedidosFiltrados, setPedidosFiltrados] = useState([]);
   const [pedidosAsignados, setPedidosAsignados] = useState([]);
   const [errorCarga, setErrorCarga] = useState(false);

@@ -7,12 +7,13 @@ import {
   Paper,
   Typography,
 } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { useState } from "react";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const PedidosGrid = ({
+  recordarComo = "pedidos",
   pedidos,
   cargando,
   errorCarga,
@@ -98,6 +99,7 @@ const PedidosGrid = ({
       }}
     >
       <DataGrid
+        recordarComo={recordarComo}
         density="compact"
         rows={cargando ? [] : ordenarPorFechaDesc(pedidos, "FECHA_PEDIDO")}
         columns={columnsP}

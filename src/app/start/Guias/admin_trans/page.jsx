@@ -5,7 +5,9 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import CloseIcon from "@mui/icons-material/Close"; // <-- NUEVO
 import Grid2 from "@mui/material/Grid";
-import { DataGrid, GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import { GridCloseIcon, GridToolbar } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
+import useEstadoRecordado from "@/app/hooks/useEstadoRecordado";
 import { esES } from "@mui/x-data-grid/locales";
 import { useCallback, useEffect, useState, useRef } from "react";
 import {
@@ -296,7 +298,7 @@ function Transportadores() {
   const [openA, setOpenA] = useState(false);
   const [transportador, setTransportador] = useState([]);
   const [transportadores, setTransportadores] = useState([]);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [tablaTransportador, setTablaTransportador] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [cargando, setCargando] = useState(false);

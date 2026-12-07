@@ -4,7 +4,8 @@ import Swal from "sweetalert2";
 import PropTypes from "prop-types";
 import Grid from "@mui/material/Grid";
 import { useEffect, useRef, useState } from "react";
-import { DataGrid, GridClearIcon } from "@mui/x-data-grid";
+import { GridClearIcon } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import SearchIcon from "@mui/icons-material/Search";
 import Banner from "@/app/components/banner/Banner";
 import BotonExcel from "@/app/hooks/useExportoExcel";
@@ -989,6 +990,7 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
+                      recordarComo="productos"
                       rows={productos}
                       columns={columns}
                       pageSizeOptions={[12, 20, 30]}
@@ -1070,6 +1072,7 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
+                      recordarComo="pedidos"
                       rows={conIdFila(ordenarPorFechaDesc(pedidos, "FECHA"), "PEDIDO")}
                       columns={columnsP}
                       getRowId={idFila}
@@ -1137,6 +1140,7 @@ const BuscarProductos = () => {
                     </Box>
                   ) : (
                     <DataGrid
+                      recordarComo="facturas"
                       rows={conIdFila(ordenarPorFechaDesc(facturas, "FECHA_DESPACHO"), "FACTURA")}
                       columns={columnsF}
                       initialState={{

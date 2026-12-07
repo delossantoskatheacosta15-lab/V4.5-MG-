@@ -8,11 +8,11 @@ import {
   Button,
   Link as MuiLink,
 } from "@mui/material";
-import { DataGrid } from "@mui/x-data-grid";
+import DataGrid from "@/app/components/tablas/DataGridRecordado";
 import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
-const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows }) => {
+const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, selectedRows, recordarComo = "facturas" }) => {
   const fDate = (dateString) => {
     const options = {
       year: "numeric",
@@ -167,6 +167,7 @@ const FacturasGrid = ({ facturas, cargando, errorCarga, errorMensaje, onRetry, s
       }}
     >
       <DataGrid
+        recordarComo={recordarComo}
         density="compact"
         rows={cargando || !facturas ? [] : ordenarPorFechaDesc(facturas, "FECHA_DESPACHO")}
         columns={columnsF}
