@@ -22,12 +22,15 @@ import {
   useMediaQuery,
   LinearProgress,
   Paper,
-  Menu,
   MenuItem,
   Chip,
+  Popover,
+  Autocomplete,
+  Divider,
 } from "@mui/material";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import AddIcon from "@mui/icons-material/Add";
 import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
 import { modeloSeleccion } from "@/app/utils/seleccionGrid";
@@ -141,6 +144,46 @@ const NOMBRES_FILTRO = {
   ciudad: "Ciudad",
 };
 
+// Valores (como se ven en la tabla) que revisa cada campo del filtro
+const VALORES_CAMPO = {
+  fecha: (p) => [fDate(p.FECHA_PEDIDO)],
+  pedido: (p) => [p.PEDIDO],
+  estado: (p) => [p.ESTADO],
+  NIT: (p) => [p.CLIENTE],
+  cliente: (p) => [p.NOMBRE_RAZON],
+  vendedor: (p) => [p.VENDEDOR],
+  a_fact: (p) => [Math.round(Number(p.TOTAL_A_FACTURAR) || 0).toLocaleString("es-CO")],
+  impreso: (p) => [p.IMPRESO],
+  aut_nombre: (p) => [p.AUTORIZADONOM],
+  especial: (p) => [p.U_COMPESPECIAL],
+  aut_sistema: (p) => [p.COMENTARIO_CXC],
+  usuario_mg: (p) => [p.U_EDITADOPOR],
+  departamento: (p) => [p.DEPTO],
+  ciudad: (p) => [p.CIUDAD],
+  todo: (p) => [
+    p.PEDIDO, p.NOMBRE_RAZON, p.CLIENTE, p.VENDEDOR, p.CIUDAD, p.U_COMPESPECIAL,
+    p.COMENTARIO_CXC, p.AUTORIZADONOM, p.ESTADO, p.DEPTO,
+  ],
+};
+
+const normalizar = (v) => quitarTildes(String(v ?? "").toLowerCase().trim());
+const soloDigitos = (v) => String(v ?? "").replace(/[^0-9]/g, "");
+
+// ¿El pedido cumple "campo contiene texto"? (exacto=true: igual al valor)
+const cumpleCampo = (pedido, campo, texto, exacto = false) => {
+  const buscado = normalizar(texto);
+  if (!buscado) return true;
+  const valores = (VALORES_CAMPO[campo] || VALORES_CAMPO.todo)(pedido);
+  if (campo === "a_fact" && !exacto) {
+    const d = soloDigitos(texto);
+    return Boolean(d) && valores.some((v) => soloDigitos(v).includes(d));
+  }
+  return valores.some((v) => {
+    if (v === null || v === undefined || v === "") return false;
+    return exacto ? normalizar(v) === buscado : normalizar(v).includes(buscado);
+  });
+};
+
 const Pedidos = () => {
   const router = useRouter();
   const { setPedido } = useAuth();
@@ -148,6 +191,8 @@ const Pedidos = () => {
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [filtroCampo, setFiltroCampo] = useEstadoRecordado("filtroCampo", "todo");
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
+  // Condiciones extra del cuadro de filtros (se cumplen todas): [{ campo, valor }]
+  const [condiciones, setCondiciones] = useEstadoRecordado("condiciones", []);
   const [allOrders, setAllOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
   const [totalRecords, setTotalRecords] = useState(0);
@@ -278,72 +323,42 @@ const Pedidos = () => {
     }
   }, [cargando]);
 
-  const datosFiltrados = useMemo(() => {
-    if (!busqueda.trim()) return allOrders;
-
-    const termino = quitarTildes(busqueda.toLowerCase());
-    const resultados = allOrders.filter((pedido) => {
-      const campoIncluye = (valor) => {
-        if (!valor) return false;
-        const valorProcesado = quitarTildes(valor.toString().toLowerCase());
-        const incluye = valorProcesado.includes(termino);
-        if (incluye) {
+  // Valores distintos de cada campo, para escoger de una lista
+  const opcionesCampo = useMemo(() => {
+    const mapa = {};
+    for (const campo of Object.keys(VALORES_CAMPO)) {
+      if (campo === "todo") continue;
+      const unicos = new Set();
+      for (const p of allOrders) {
+        for (const v of VALORES_CAMPO[campo](p)) {
+          if (v !== null && v !== undefined && String(v).trim() !== "") unicos.add(String(v).trim());
         }
-        return incluye;
-      };
-
-      switch (filtroCampo) {
-        case "pedido":
-          return campoIncluye(pedido.PEDIDO);
-        case "NIT":
-          return campoIncluye(pedido.CLIENTE);
-        case "cliente":
-          return campoIncluye(pedido.NOMBRE_RAZON);
-        case "vendedor":
-          return campoIncluye(pedido.VENDEDOR);
-        case "ciudad":
-          return campoIncluye(pedido.CIUDAD);
-        case "especial":
-          return campoIncluye(pedido.U_COMPESPECIAL);
-        case "aut_sistema":
-          return campoIncluye(pedido.COMENTARIO_CXC);
-        case "aut_nombre":
-          return campoIncluye(pedido.AUTORIZADONOM);
-        case "fecha":
-          // Como se ve en la tabla (p. ej. "7 dic 2026")
-          return campoIncluye(fDate(pedido.FECHA_PEDIDO));
-        case "estado":
-          return campoIncluye(pedido.ESTADO);
-        case "a_fact": {
-          // Se compara sin puntos: "896872" o "896.872" encuentran 896.872
-          const soloDigitos = (v) => String(v ?? "").replace(/[^0-9]/g, "");
-          const buscado = soloDigitos(busqueda);
-          return Boolean(buscado) && soloDigitos(Math.round(Number(pedido.TOTAL_A_FACTURAR) || 0)).includes(buscado);
-        }
-        case "impreso":
-          return campoIncluye(pedido.IMPRESO);
-        case "usuario_mg":
-          return campoIncluye(pedido.U_EDITADOPOR);
-        case "departamento":
-          return campoIncluye(pedido.DEPTO);
-        case "todo":
-        default:
-          return (
-            campoIncluye(pedido.PEDIDO) ||
-            campoIncluye(pedido.NOMBRE_RAZON) ||
-            campoIncluye(pedido.CLIENTE) ||
-            campoIncluye(pedido.VENDEDOR) ||
-            campoIncluye(pedido.CIUDAD) ||
-            campoIncluye(pedido.U_COMPESPECIAL) ||
-            campoIncluye(pedido.COMENTARIO_CXC) ||
-            campoIncluye(pedido.AUTORIZADONOM) ||
-            campoIncluye(pedido.ESTADO) ||
-            campoIncluye(pedido.DEPTO)
-          );
+        if (unicos.size > 300) break;
       }
-    });
-    return resultados;
-  }, [busqueda, filtroCampo, allOrders]);
+      mapa[campo] = [...unicos].sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+    }
+    return mapa;
+  }, [allOrders]);
+
+  // La caja de búsqueda + todas las condiciones del cuadro de filtros
+  const condicionesActivas = condiciones.filter((c) => String(c.valor ?? "").trim());
+  const datosFiltrados = useMemo(() => {
+    const activas = condiciones.filter((c) => String(c.valor ?? "").trim());
+    if (!busqueda.trim() && activas.length === 0) return allOrders;
+    return allOrders.filter(
+      (pedido) =>
+        cumpleCampo(pedido, filtroCampo, busqueda) &&
+        activas.every((c) =>
+          // Si el valor es uno de la lista se compara exacto (D3 no trae D33)
+          cumpleCampo(
+            pedido,
+            c.campo,
+            c.valor,
+            (opcionesCampo[c.campo] || []).some((o) => normalizar(o) === normalizar(c.valor)),
+          ),
+        ),
+    );
+  }, [busqueda, filtroCampo, condiciones, allOrders, opcionesCampo]);
 
   useEffect(() => {
     setFilteredOrders(datosFiltrados);
@@ -369,6 +384,22 @@ const Pedidos = () => {
       irAPrimeraPagina();
     }
     setFilterAnchorEl(null);
+  };
+
+  const cambiarCondicion = (indice, cambios) => {
+    setCondiciones((prev) => prev.map((c, k) => (k === indice ? { ...c, ...cambios } : c)));
+    irAPrimeraPagina();
+  };
+  const agregarCondicion = () =>
+    setCondiciones((prev) => [...prev, { campo: "vendedor", valor: "" }]);
+  const quitarCondicion = (indice) => {
+    setCondiciones((prev) => prev.filter((_, k) => k !== indice));
+    irAPrimeraPagina();
+  };
+  const quitarTodosLosFiltros = () => {
+    setCondiciones([]);
+    setFiltroCampo("todo");
+    irAPrimeraPagina();
   };
 
   const handleClearBusqueda = () => {
@@ -525,6 +556,7 @@ const Pedidos = () => {
     setPaginationModel((prev) => ({ ...prev, page: 0 }));
     setBusqueda("");
     setFiltroCampo("todo");
+    setCondiciones([]);
     loadBlock(0, true);
   };
 
@@ -579,12 +611,17 @@ const Pedidos = () => {
                               textTransform: "none",
                               fontWeight: 600,
                               whiteSpace: "nowrap",
-                              color: filtroCampo !== "todo" ? "primary.main" : "#D33",
+                              color:
+                                filtroCampo !== "todo" || condicionesActivas.length > 0
+                                  ? "primary.main"
+                                  : "#D33",
                               borderRight: "1px solid rgba(0,0,0,0.15)",
                               borderRadius: 0,
                             }}
                           >
-                            Buscar en: {NOMBRES_FILTRO[filtroCampo] || "Todo"}
+                            {condicionesActivas.length > 0
+                              ? `Filtros (${condicionesActivas.length})`
+                              : `Buscar en: ${NOMBRES_FILTRO[filtroCampo] || "Todo"}`}
                           </Button>
                         </InputAdornment>
                       ),
@@ -603,21 +640,95 @@ const Pedidos = () => {
                     }
                   }}
                 />
-                <Menu
+                <Popover
                   anchorEl={filterAnchorEl}
                   open={Boolean(filterAnchorEl)}
                   onClose={() => handleFilterClose()}
+                  anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+                  slotProps={{ paper: { sx: { p: 2, width: 520, maxWidth: "95vw" } } }}
                 >
-                  {Object.entries(NOMBRES_FILTRO).map(([campo, nombre]) => (
-                    <MenuItem
-                      key={campo}
-                      onClick={() => handleFilterClose(campo)}
-                      selected={filtroCampo === campo}
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+                    <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
+                      Buscar el texto en:
+                    </Typography>
+                    <TextField
+                      select
+                      size="small"
+                      fullWidth
+                      value={filtroCampo}
+                      onChange={(e) => {
+                        setFiltroCampo(e.target.value);
+                        irAPrimeraPagina();
+                      }}
                     >
-                      {nombre}
-                    </MenuItem>
+                      {Object.entries(NOMBRES_FILTRO).map(([campo, nombre]) => (
+                        <MenuItem key={campo} value={campo}>
+                          {nombre}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Box>
+                  <Divider sx={{ mb: 1.5 }} />
+                  <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
+                    Y además:
+                  </Typography>
+                  {condiciones.length === 0 && (
+                    <Typography variant="body2" sx={{ color: "text.secondary", mb: 1 }}>
+                      Sin condiciones. Por ejemplo: Vendedor = D3 y IMP = N.
+                    </Typography>
+                  )}
+                  {condiciones.map((c, k) => (
+                    <Box key={k} sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
+                      <TextField
+                        select
+                        size="small"
+                        value={c.campo}
+                        onChange={(e) => cambiarCondicion(k, { campo: e.target.value, valor: "" })}
+                        sx={{ width: 170, flexShrink: 0 }}
+                      >
+                        {Object.entries(NOMBRES_FILTRO)
+                          .filter(([campo]) => campo !== "todo")
+                          .map(([campo, nombre]) => (
+                            <MenuItem key={campo} value={campo}>
+                              {nombre}
+                            </MenuItem>
+                          ))}
+                      </TextField>
+                      <Autocomplete
+                        freeSolo
+                        size="small"
+                        fullWidth
+                        options={opcionesCampo[c.campo] || []}
+                        inputValue={c.valor || ""}
+                        onInputChange={(_, valor) => cambiarCondicion(k, { valor })}
+                        renderInput={(params) => (
+                          <TextField {...params} placeholder="Escoge o escribe" autoFocus={!c.valor} />
+                        )}
+                      />
+                      <IconButton
+                        size="small"
+                        aria-label="Quitar condición"
+                        title="Quitar esta condición"
+                        onClick={() => quitarCondicion(k)}
+                      >
+                        <GridCloseIcon fontSize="small" />
+                      </IconButton>
+                    </Box>
                   ))}
-                </Menu>
+                  <Box sx={{ display: "flex", justifyContent: "space-between", mt: 1 }}>
+                    <Button size="small" startIcon={<AddIcon />} onClick={agregarCondicion}>
+                      Agregar condición
+                    </Button>
+                    <Button
+                      size="small"
+                      sx={{ color: "#D33" }}
+                      disabled={condiciones.length === 0 && filtroCampo === "todo"}
+                      onClick={quitarTodosLosFiltros}
+                    >
+                      Quitar todos
+                    </Button>
+                  </Box>
+                </Popover>
 
                 {filtroCampo !== "todo" && (
                   <Chip
@@ -626,6 +737,18 @@ const Pedidos = () => {
                     onDelete={() => setFiltroCampo("todo")}
                     sx={{ ml: 1 }}
                   />
+                )}
+                {condiciones.map((c, k) =>
+                  String(c.valor ?? "").trim() ? (
+                    <Chip
+                      key={`cond-${k}`}
+                      label={`${NOMBRES_FILTRO[c.campo] || c.campo}: ${c.valor}`}
+                      size="small"
+                      color="success"
+                      variant="outlined"
+                      onDelete={() => quitarCondicion(k)}
+                    />
+                  ) : null,
                 )}
               </Box>
             </Paper>
