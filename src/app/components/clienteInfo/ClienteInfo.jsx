@@ -28,6 +28,8 @@ const ClienteInfo = ({
   accionTipoPedido = null,
   // Botón opcional al lado de la dirección (p. ej. CLIENTE en Crear Cotización)
   accionDireccion = null,
+  // Botón opcional al lado del título "INFORMACIÓN DEL CLIENTE"
+  accionTitulo = null,
   // false: no escoger la primera dirección; el usuario la elige (Crear Pedido)
   autoSeleccionarDireccion = true,
 }) => {
@@ -99,12 +101,15 @@ const ClienteInfo = ({
         my: 1,
       }}
     >
-      <Typography
-        variant="h6"
-        sx={{ fontWeight: "bold", mb: 2, fontSize: "1rem" }}
-      >
-        INFORMACIÓN DEL CLIENTE
-      </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 2 }}>
+        <Typography
+          variant="h6"
+          sx={{ fontWeight: "bold", fontSize: "1rem" }}
+        >
+          INFORMACIÓN DEL CLIENTE
+        </Typography>
+        {accionTitulo}
+      </Box>
 
       <Grid container spacing={1.5}>
         {/*Nombre y NIT */}

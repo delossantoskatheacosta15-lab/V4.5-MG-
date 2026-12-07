@@ -1201,18 +1201,18 @@ const CrearCotizacion = () => {
             setDireccionEmbarque={setDireccionEmbarque}
             direccionesEmbarque={direccionesEmbarque}
             setDireccionesEmbarque={setDireccionesEmbarque}
-            accionDireccion={
+            accionTitulo={
               <Button
                 title="Seleccionar Cliente"
                 aria-label="Seleccionar Cliente"
                 onClick={handleOpenClientModal}
                 variant="contained"
+                size="small"
                 startIcon={<SearchIcon />}
                 sx={{
                   color: "#ffffff",
                   bgcolor: "#1976d2",
                   "&:hover": { bgcolor: "#115293" },
-                  height: 40,
                   whiteSpace: "nowrap",
                 }}
               >

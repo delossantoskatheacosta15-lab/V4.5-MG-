@@ -62,6 +62,8 @@ const CrearPedido = () => {
   const router = useRouter();
   // true cuando el pedido ya se creó y se va a la pantalla del pedido
   const pedidoCreadoRef = useRef(false);
+  // Evita crear el pedido dos veces si se hace doble clic en GUARDAR
+  const creandoPedidoRef = useRef(false);
   const { cliente, setPedido, auth } = useAuth();
   const isSmallScreen = useMediaQuery("(max-width: 600px)");
   const [notas, setNotas] = useState("");
@@ -173,6 +175,9 @@ const CrearPedido = () => {
       });
       return;
     }
+
+    if (creandoPedidoRef.current) return;
+    creandoPedidoRef.current = true;
 
     try {
       setLoadingEncabezado(true);
@@ -328,14 +333,18 @@ const CrearPedido = () => {
       );
       Swal.close();
     } catch (error) {
-      console.error("Error al crear encabezado:", error);
+      // El error ya se le muestra al usuario; console.error abre el aviso rojo de Next
+      console.warn("Error al crear encabezado:", error.message);
       Swal.fire({
         icon: "error",
         title: "Error al crear el pedido",
-        text: error.message || "Ocurrió un error inesperado",
+        text: /Error 5\d\d/.test(error.message || "")
+          ? "El servidor no pudo crear el pedido. Revisa en la lista de Pedidos si ya quedó creado antes de intentarlo otra vez."
+          : error.message || "Ocurrió un error inesperado",
         confirmButtonText: "Entendido",
       });
     } finally {
+      creandoPedidoRef.current = false;
       setLoadingEncabezado(false);
     }
   };
