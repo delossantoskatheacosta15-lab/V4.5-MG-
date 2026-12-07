@@ -508,12 +508,16 @@ const CrearCotizacion = () => {
           text: "La cotización fue almacenada localmente.",
         };
 
+    // Se queda en la misma pantalla (ya guardada); al cerrar (X) vuelve a la
+    // lista, donde el usuario decide si la envía como pedido o la edita.
     Swal.fire({
-      ...mensaje,
-      confirmButtonColor: "#3085d6",
+      toast: true,
+      position: "center",
+      icon: mensaje.icon === "info" ? "success" : mensaje.icon,
+      title: mensaje.title,
+      showConfirmButton: false,
+      timer: 2000,
     });
-
-    router.push("/start/cotizaciones");
   };
 
   const generarNuevoId = () => {
