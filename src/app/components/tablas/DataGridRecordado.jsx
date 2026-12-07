@@ -53,11 +53,7 @@ export default function DataGridRecordado({
     const guardado = leer(clave);
     const api = apiRef.current;
     if (api) {
-      // Si la tabla no usa filtros de columna, no se restaura uno viejo invisible
-      if (
-        !props.disableColumnFilter &&
-        (guardado.filtro?.items?.length || guardado.filtro?.quickFilterValues?.length)
-      ) {
+      if (guardado.filtro?.items?.length || guardado.filtro?.quickFilterValues?.length) {
         api.setFilterModel(guardado.filtro);
       }
       if (guardado.orden?.length) api.setSortModel(guardado.orden);

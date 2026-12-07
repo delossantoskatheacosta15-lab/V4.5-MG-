@@ -28,7 +28,6 @@ import {
 } from "@mui/material";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
-import AddIcon from "@mui/icons-material/Add";
 import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
 import { modeloSeleccion } from "@/app/utils/seleccionGrid";
@@ -133,36 +132,6 @@ const NOMBRES_FILTRO = {
   especial: "Especial",
   aut_sistema: "Aut. Sistema",
   aut_nombre: "Autorizado",
-  estado: "Estado",
-  impreso: "IMP",
-};
-
-// Columna del pedido que revisa cada opción de "Buscar en"
-const CAMPOS_FILTRO = {
-  pedido: ["PEDIDO"],
-  NIT: ["CLIENTE"],
-  cliente: ["NOMBRE_RAZON"],
-  vendedor: ["VENDEDOR"],
-  ciudad: ["CIUDAD"],
-  especial: ["U_COMPESPECIAL"],
-  aut_sistema: ["COMENTARIO_CXC"],
-  aut_nombre: ["AUTORIZADONOM"],
-  estado: ["ESTADO"],
-  impreso: ["IMPRESO"],
-  todo: [
-    "PEDIDO", "NOMBRE_RAZON", "CLIENTE", "VENDEDOR", "CIUDAD", "U_COMPESPECIAL",
-    "COMENTARIO_CXC", "AUTORIZADONOM", "ESTADO", "DEPTO",
-  ],
-};
-
-const cumpleCondicion = (pedido, campo, texto) => {
-  const termino = quitarTildes(String(texto || "").toLowerCase().trim());
-  if (!termino) return true;
-  return (CAMPOS_FILTRO[campo] || CAMPOS_FILTRO.todo).some((col) => {
-    const valor = pedido[col];
-    if (valor === null || valor === undefined || valor === "") return false;
-    return quitarTildes(String(valor).toLowerCase()).includes(termino);
-  });
 };
 
 const Pedidos = () => {
@@ -171,8 +140,6 @@ const Pedidos = () => {
   // Búsqueda y filtro se recuerdan al entrar a un pedido y volver
   const [busqueda, setBusqueda] = useEstadoRecordado("busqueda", "");
   const [filtroCampo, setFiltroCampo] = useEstadoRecordado("filtroCampo", "todo");
-  // Condiciones ya agregadas (se cumplen todas a la vez): [{ campo, texto }]
-  const [condiciones, setCondiciones] = useEstadoRecordado("condiciones", []);
   const [filterAnchorEl, setFilterAnchorEl] = useState(null);
   const [allOrders, setAllOrders] = useState([]);
   const [filteredOrders, setFilteredOrders] = useState([]);
@@ -304,37 +271,55 @@ const Pedidos = () => {
     }
   }, [cargando]);
 
-  // Un solo filtro: las condiciones agregadas + lo que se está escribiendo
   const datosFiltrados = useMemo(() => {
-    const todas = [...condiciones, { campo: filtroCampo, texto: busqueda }].filter(
-      (c) => String(c.texto || "").trim(),
-    );
-    if (todas.length === 0) return allOrders;
-    return allOrders.filter((pedido) =>
-      todas.every((c) => cumpleCondicion(pedido, c.campo, c.texto)),
-    );
-  }, [busqueda, filtroCampo, condiciones, allOrders]);
+    if (!busqueda.trim()) return allOrders;
 
-  const agregarCondicion = () => {
-    if (!busqueda.trim()) return;
-    setCondiciones((prev) => [...prev, { campo: filtroCampo, texto: busqueda.trim() }]);
-    setBusqueda("");
-    setFiltroCampo("todo");
-    irAPrimeraPagina();
-    inputRef.current?.focus();
-  };
+    const termino = quitarTildes(busqueda.toLowerCase());
+    const resultados = allOrders.filter((pedido) => {
+      const campoIncluye = (valor) => {
+        if (!valor) return false;
+        const valorProcesado = quitarTildes(valor.toString().toLowerCase());
+        const incluye = valorProcesado.includes(termino);
+        if (incluye) {
+        }
+        return incluye;
+      };
 
-  const quitarCondicion = (indice) => {
-    setCondiciones((prev) => prev.filter((_, k) => k !== indice));
-    irAPrimeraPagina();
-  };
-
-  const quitarTodo = () => {
-    setCondiciones([]);
-    setBusqueda("");
-    setFiltroCampo("todo");
-    irAPrimeraPagina();
-  };
+      switch (filtroCampo) {
+        case "pedido":
+          return campoIncluye(pedido.PEDIDO);
+        case "NIT":
+          return campoIncluye(pedido.CLIENTE);
+        case "cliente":
+          return campoIncluye(pedido.NOMBRE_RAZON);
+        case "vendedor":
+          return campoIncluye(pedido.VENDEDOR);
+        case "ciudad":
+          return campoIncluye(pedido.CIUDAD);
+        case "especial":
+          return campoIncluye(pedido.U_COMPESPECIAL);
+        case "aut_sistema":
+          return campoIncluye(pedido.COMENTARIO_CXC);
+        case "aut_nombre":
+          return campoIncluye(pedido.AUTORIZADONOM);
+        case "todo":
+        default:
+          return (
+            campoIncluye(pedido.PEDIDO) ||
+            campoIncluye(pedido.NOMBRE_RAZON) ||
+            campoIncluye(pedido.CLIENTE) ||
+            campoIncluye(pedido.VENDEDOR) ||
+            campoIncluye(pedido.CIUDAD) ||
+            campoIncluye(pedido.U_COMPESPECIAL) ||
+            campoIncluye(pedido.COMENTARIO_CXC) ||
+            campoIncluye(pedido.AUTORIZADONOM) ||
+            campoIncluye(pedido.ESTADO) ||
+            campoIncluye(pedido.DEPTO)
+          );
+      }
+    });
+    return resultados;
+  }, [busqueda, filtroCampo, allOrders]);
 
   useEffect(() => {
     setFilteredOrders(datosFiltrados);
@@ -516,7 +501,6 @@ const Pedidos = () => {
     setPaginationModel((prev) => ({ ...prev, page: 0 }));
     setBusqueda("");
     setFiltroCampo("todo");
-    setCondiciones([]);
     loadBlock(0, true);
   };
 
@@ -551,9 +535,6 @@ const Pedidos = () => {
                   size="small"
                   value={busqueda}
                   onChange={handleBusquedaChange}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") agregarCondicion();
-                  }}
                   inputRef={inputRef}
                   sx={{ flex: 1 }}
                   slotProps={{
@@ -603,49 +584,87 @@ const Pedidos = () => {
                   open={Boolean(filterAnchorEl)}
                   onClose={() => handleFilterClose()}
                 >
-                  {Object.entries(NOMBRES_FILTRO).map(([campo, nombre]) => (
-                    <MenuItem
-                      key={campo}
-                      onClick={() => handleFilterClose(campo)}
-                      selected={filtroCampo === campo}
-                    >
-                      {nombre}
-                    </MenuItem>
-                  ))}
+                  <MenuItem
+                    onClick={() => handleFilterClose("todo")}
+                    selected={filtroCampo === "todo"}
+                  >
+                    Todo
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("pedido")}
+                    selected={filtroCampo === "pedido"}
+                  >
+                    Pedido
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("NIT")}
+                    selected={filtroCampo === "NIT"}
+                  >
+                    NIT
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("cliente")}
+                    selected={filtroCampo === "cliente"}
+                  >
+                    Cliente
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("vendedor")}
+                    selected={filtroCampo === "vendedor"}
+                  >
+                    Vendedor
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("ciudad")}
+                    selected={filtroCampo === "ciudad"}
+                  >
+                    Ciudad
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("especial")}
+                    selected={filtroCampo === "especial"}
+                  >
+                    Especial
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("aut_sistema")}
+                    selected={filtroCampo === "aut_sistema"}
+                  >
+                    Aut. Sistema
+                  </MenuItem>
+                  <MenuItem
+                    onClick={() => handleFilterClose("aut_nombre")}
+                    selected={filtroCampo === "aut_nombre"}
+                  >
+                    Autorizado
+                  </MenuItem>
                 </Menu>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<AddIcon />}
-                  onClick={agregarCondicion}
-                  disabled={!busqueda.trim()}
-                  title="Agregar esta condición y seguir filtrando por otro campo"
-                  sx={{ whiteSpace: "nowrap", height: 40 }}
-                >
-                  Agregar
-                </Button>
+
+                {filtroCampo !== "todo" && (
+                  <Chip
+                    label={`Filtrando por: ${
+                      filtroCampo === "pedido"
+                        ? "Pedido"
+                        : filtroCampo === "NIT"
+                          ? "NIT"
+                          : filtroCampo === "cliente"
+                            ? "Cliente"
+                            : filtroCampo === "vendedor"
+                              ? "Vendedor"
+                              : filtroCampo === "ciudad"
+                                ? "Ciudad"
+                                : filtroCampo === "especial"
+                                  ? "Especial"
+                                  : filtroCampo === "aut_sistema"
+                                    ? "Aut. Sistema"
+                                    : "Autorizado"
+                    }`}
+                    size="small"
+                    onDelete={() => setFiltroCampo("todo")}
+                    sx={{ ml: 1 }}
+                  />
+                )}
               </Box>
-              {/* Condiciones activas: todas se cumplen a la vez */}
-              {condiciones.length > 0 && (
-                <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1, mt: 1.5 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600, color: "text.secondary" }}>
-                    Filtros activos:
-                  </Typography>
-                  {condiciones.map((c, k) => (
-                    <Chip
-                      key={`${c.campo}-${c.texto}-${k}`}
-                      label={`${NOMBRES_FILTRO[c.campo] || "Todo"}: ${c.texto}`}
-                      size="small"
-                      color="success"
-                      variant="outlined"
-                      onDelete={() => quitarCondicion(k)}
-                    />
-                  ))}
-                  <Button size="small" onClick={quitarTodo} sx={{ color: "#D33" }}>
-                    Quitar todos
-                  </Button>
-                </Box>
-              )}
             </Paper>
             <Grid2
               container
@@ -719,8 +738,6 @@ const Pedidos = () => {
                   pageSizeOptions={[12, 20, 30]}
                   paginationMode="client"
                   disableRowSelectionOnClick
-                  // Un solo filtro: el de la barra de arriba (sin FILTROS en la tabla)
-                  disableColumnFilter
                   rowSelectionModel={modeloSeleccion(selectedRows)}
                   getRowId={(row) => row.PEDIDO}
                   sx={{
