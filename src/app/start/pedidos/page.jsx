@@ -124,7 +124,7 @@ const columns = [
   { field: "CIUDAD", headerName: "CIUDAD", width: 160 },
 ];
 
-// Nombre que se muestra en el botón "Buscar en:"
+// Nombre que se muestra en el botón "Buscar por:"
 // (en el mismo orden de las columnas de la tabla)
 const NOMBRES_FILTRO = {
   todo: "Todo",
@@ -612,8 +612,8 @@ const Pedidos = () => {
                           <Button
                             onClick={handleFilterClick}
                             size="small"
-                            title="Escoger en qué campo buscar"
-                            aria-label="Escoger en qué campo buscar"
+                            title="Escoger por qué campo buscar"
+                            aria-label="Escoger por qué campo buscar"
                             startIcon={<FilterAltIcon fontSize="small" />}
                             endIcon={<ArrowDropDownIcon />}
                             sx={{
@@ -632,7 +632,7 @@ const Pedidos = () => {
                           >
                             {condicionesActivas.length > 0
                               ? `Filtros (${condicionesActivas.length})`
-                              : `Buscar en: ${NOMBRES_FILTRO[filtroCampo] || "Todo"}`}
+                              : `Buscar por: ${NOMBRES_FILTRO[filtroCampo] || "Todo"}`}
                           </Button>
                         </InputAdornment>
                       ),
@@ -703,7 +703,7 @@ const Pedidos = () => {
                   <Box sx={{ p: 2 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
                     <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
-                      Buscar el texto en:
+                      Buscar por:
                     </Typography>
                     <TextField
                       select
