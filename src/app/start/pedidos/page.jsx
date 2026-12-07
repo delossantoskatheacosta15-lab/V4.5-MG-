@@ -122,16 +122,23 @@ const columns = [
 ];
 
 // Nombre que se muestra en el botón "Buscar en:"
+// (en el mismo orden de las columnas de la tabla)
 const NOMBRES_FILTRO = {
   todo: "Todo",
+  fecha: "Fecha",
   pedido: "Pedido",
+  estado: "Estado",
   NIT: "NIT",
   cliente: "Cliente",
   vendedor: "Vendedor",
-  ciudad: "Ciudad",
+  a_fact: "A Fact",
+  impreso: "IMP",
+  aut_nombre: "Autorizado",
   especial: "Especial",
   aut_sistema: "Aut. Sistema",
-  aut_nombre: "Autorizado",
+  usuario_mg: "Usuario MG",
+  departamento: "Departamento",
+  ciudad: "Ciudad",
 };
 
 const Pedidos = () => {
@@ -302,6 +309,23 @@ const Pedidos = () => {
           return campoIncluye(pedido.COMENTARIO_CXC);
         case "aut_nombre":
           return campoIncluye(pedido.AUTORIZADONOM);
+        case "fecha":
+          // Como se ve en la tabla (p. ej. "7 dic 2026")
+          return campoIncluye(fDate(pedido.FECHA_PEDIDO));
+        case "estado":
+          return campoIncluye(pedido.ESTADO);
+        case "a_fact": {
+          // Se compara sin puntos: "896872" o "896.872" encuentran 896.872
+          const soloDigitos = (v) => String(v ?? "").replace(/[^0-9]/g, "");
+          const buscado = soloDigitos(busqueda);
+          return Boolean(buscado) && soloDigitos(Math.round(Number(pedido.TOTAL_A_FACTURAR) || 0)).includes(buscado);
+        }
+        case "impreso":
+          return campoIncluye(pedido.IMPRESO);
+        case "usuario_mg":
+          return campoIncluye(pedido.U_EDITADOPOR);
+        case "departamento":
+          return campoIncluye(pedido.DEPTO);
         case "todo":
         default:
           return (
@@ -584,81 +608,20 @@ const Pedidos = () => {
                   open={Boolean(filterAnchorEl)}
                   onClose={() => handleFilterClose()}
                 >
-                  <MenuItem
-                    onClick={() => handleFilterClose("todo")}
-                    selected={filtroCampo === "todo"}
-                  >
-                    Todo
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("pedido")}
-                    selected={filtroCampo === "pedido"}
-                  >
-                    Pedido
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("NIT")}
-                    selected={filtroCampo === "NIT"}
-                  >
-                    NIT
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("cliente")}
-                    selected={filtroCampo === "cliente"}
-                  >
-                    Cliente
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("vendedor")}
-                    selected={filtroCampo === "vendedor"}
-                  >
-                    Vendedor
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("ciudad")}
-                    selected={filtroCampo === "ciudad"}
-                  >
-                    Ciudad
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("especial")}
-                    selected={filtroCampo === "especial"}
-                  >
-                    Especial
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("aut_sistema")}
-                    selected={filtroCampo === "aut_sistema"}
-                  >
-                    Aut. Sistema
-                  </MenuItem>
-                  <MenuItem
-                    onClick={() => handleFilterClose("aut_nombre")}
-                    selected={filtroCampo === "aut_nombre"}
-                  >
-                    Autorizado
-                  </MenuItem>
+                  {Object.entries(NOMBRES_FILTRO).map(([campo, nombre]) => (
+                    <MenuItem
+                      key={campo}
+                      onClick={() => handleFilterClose(campo)}
+                      selected={filtroCampo === campo}
+                    >
+                      {nombre}
+                    </MenuItem>
+                  ))}
                 </Menu>
 
                 {filtroCampo !== "todo" && (
                   <Chip
-                    label={`Filtrando por: ${
-                      filtroCampo === "pedido"
-                        ? "Pedido"
-                        : filtroCampo === "NIT"
-                          ? "NIT"
-                          : filtroCampo === "cliente"
-                            ? "Cliente"
-                            : filtroCampo === "vendedor"
-                              ? "Vendedor"
-                              : filtroCampo === "ciudad"
-                                ? "Ciudad"
-                                : filtroCampo === "especial"
-                                  ? "Especial"
-                                  : filtroCampo === "aut_sistema"
-                                    ? "Aut. Sistema"
-                                    : "Autorizado"
-                    }`}
+                    label={`Filtrando por: ${NOMBRES_FILTRO[filtroCampo] || "Todo"}`}
                     size="small"
                     onDelete={() => setFiltroCampo("todo")}
                     sx={{ ml: 1 }}
