@@ -27,7 +27,7 @@ import {
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
 import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
-import { modeloSeleccion, idsSeleccion } from "@/app/utils/seleccionGrid";
+import { modeloSeleccion } from "@/app/utils/seleccionGrid";
 import { ordenarPorFechaDesc } from "@/app/utils/ordenarPorFecha";
 
 const quitarTildes = (texto) =>
@@ -429,6 +429,34 @@ const Pedidos = () => {
     [router, setPedido, allOrders, filtroCampo, busqueda], // <-- agregar dependencias
   );
 
+  // Solo el número de pedido abre el pedido (clic en el resto de la fila no hace nada)
+  const columnas = useMemo(
+    () =>
+      columns.map((col) =>
+        col.field !== "PEDIDO"
+          ? col
+          : {
+              ...col,
+              renderCell: (params) => (
+                <Link
+                  href={`/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(params.value ?? "")}`}
+                  onClick={(e) => {
+                    // Ctrl/Cmd + clic: abrir en otra pestaña como un enlace normal
+                    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleSelection([String(params.value)]);
+                  }}
+                  style={{ color: "#00796b", fontWeight: 600, textDecoration: "underline" }}
+                >
+                  {params.value}
+                </Link>
+              ),
+            },
+      ),
+    [handleSelection],
+  );
+
   const handleNuevoPedido = () => {
     localStorage.removeItem("clienteTemp");
     localStorage.removeItem("cotizacionTemp");
@@ -666,14 +694,14 @@ const Pedidos = () => {
                       ? []
                       : ordenarPorFechaDesc(filteredOrders, "FECHA_PEDIDO")
                   }
-                  columns={columns}
+                  columns={columnas}
                   localeText={esES.components.MuiDataGrid.defaultProps.localeText}
                   loading={cargando && filteredOrders.length === 0}
                   paginationModel={paginationModel}
                   onPaginationModelChange={handlePaginationModelChange}
                   pageSizeOptions={[12, 20, 30]}
                   paginationMode="client"
-                  onRowSelectionModelChange={(modelo, detalles) => handleSelection(idsSeleccion(modelo, detalles))}
+                  disableRowSelectionOnClick
                   rowSelectionModel={modeloSeleccion(selectedRows)}
                   getRowId={(row) => row.PEDIDO}
                   sx={{
@@ -684,15 +712,9 @@ const Pedidos = () => {
                       overflow: "hidden !important",
                     },
                     // --- MEJORA: Borde de color en filas interactivas ---
-                    "& .MuiDataGrid-row": {
-                      cursor: "pointer",
-                      transition: "all 0.2s ease",
-                      "&:hover": {
-                        outline: "1px solid #26794f",
-                        outlineOffset: "-1px",
-                        borderRadius: "4px",
-                        backgroundColor: "rgba(25, 118, 210, 0.04)",
-                      },
+                    // La fila ya no se abre con clic: solo el enlace del pedido
+                    "& .MuiDataGrid-row:hover": {
+                      backgroundColor: "rgba(25, 118, 210, 0.04)",
                     },
                   }}
                   slots={{
