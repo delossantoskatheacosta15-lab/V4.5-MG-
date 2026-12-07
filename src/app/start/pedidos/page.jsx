@@ -27,6 +27,7 @@ import {
   Chip,
 } from "@mui/material";
 import FilterAltIcon from "@mui/icons-material/FilterAlt";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import Swal from "sweetalert2";
 import { useSearchParams } from "next/navigation";
 import { modeloSeleccion } from "@/app/utils/seleccionGrid";
@@ -119,6 +120,19 @@ const columns = [
   { field: "DEPTO", headerName: "DEPARTAMENTO", width: 190 },
   { field: "CIUDAD", headerName: "CIUDAD", width: 160 },
 ];
+
+// Nombre que se muestra en el botón "Buscar en:"
+const NOMBRES_FILTRO = {
+  todo: "Todo",
+  pedido: "Pedido",
+  NIT: "NIT",
+  cliente: "Cliente",
+  vendedor: "Vendedor",
+  ciudad: "Ciudad",
+  especial: "Especial",
+  aut_sistema: "Aut. Sistema",
+  aut_nombre: "Autorizado",
+};
 
 const Pedidos = () => {
   const router = useRouter();
@@ -527,17 +541,27 @@ const Pedidos = () => {
                     input: {
                       startAdornment: (
                         <InputAdornment position="start">
-                          <IconButton
+                          {/* Botón con texto para que se entienda que es un filtro */}
+                          <Button
                             onClick={handleFilterClick}
-                            edge="start"
                             size="small"
+                            title="Escoger en qué campo buscar"
+                            aria-label="Escoger en qué campo buscar"
+                            startIcon={<FilterAltIcon fontSize="small" />}
+                            endIcon={<ArrowDropDownIcon />}
                             sx={{
-                              color:
-                                filtroCampo !== "todo" ? "primary.main" : "#D33",
+                              ml: -1,
+                              mr: 0.5,
+                              textTransform: "none",
+                              fontWeight: 600,
+                              whiteSpace: "nowrap",
+                              color: filtroCampo !== "todo" ? "primary.main" : "#D33",
+                              borderRight: "1px solid rgba(0,0,0,0.15)",
+                              borderRadius: 0,
                             }}
                           >
-                            <FilterAltIcon fontSize="small" />
-                          </IconButton>
+                            Buscar en: {NOMBRES_FILTRO[filtroCampo] || "Todo"}
+                          </Button>
                         </InputAdornment>
                       ),
                       endAdornment: busqueda && (
