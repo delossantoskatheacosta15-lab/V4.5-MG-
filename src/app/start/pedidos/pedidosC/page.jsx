@@ -3191,7 +3191,8 @@ export const PedidosC = () => {
     setPedido([actualizado]);
   };
 
-  const confirmarProductosAlGuardar = async () => {
+  // auto = true: se agregan los productos nuevos sin preguntar (al cerrar con ✖)
+  const confirmarProductosAlGuardar = async (auto = false) => {
     const productosNuevosPendientes = Object.entries(rowsEditados).filter(
       ([_, cambio]) =>
         cambio.tipo === "AGREGAR" &&
@@ -3202,7 +3203,7 @@ export const PedidosC = () => {
       return { confirmado: true, productosConfirmados: [] };
     }
 
-    const confirmacion = await Swal.fire({
+    const confirmacion = auto ? { isConfirmed: true } : await Swal.fire({
       title: `¿Agregar ${productosNuevosPendientes.length} producto(s) al pedido?`,
       html: `
       <div style="text-align: center; font-size: 12px;">
@@ -3289,7 +3290,11 @@ export const PedidosC = () => {
     };
   };
 
-  const guardarEncabezadoPedido = async () => {
+  // opciones.sinPreguntas = true (al cerrar con ✖): guarda sin preguntar nada.
+  // No actualiza disponibilidad ni envía a cartera (eso se hace con GUARDAR).
+  // Ojo: onClick pasa el evento como primer argumento, por eso se revisa === true.
+  const guardarEncabezadoPedido = async (opciones) => {
+    const sinPreguntas = opciones?.sinPreguntas === true;
     if (pedidoSinEdicion) {
       Swal.fire({
         icon: "info",
@@ -3303,7 +3308,7 @@ export const PedidosC = () => {
     }
 
     try {
-      const resultadoConfirmacion = await confirmarProductosAlGuardar();
+      const resultadoConfirmacion = await confirmarProductosAlGuardar(sinPreguntas);
 
       if (!resultadoConfirmacion.confirmado) {
         Swal.fire({
@@ -3507,7 +3512,7 @@ export const PedidosC = () => {
 
       setCambiosPendientesGuardar(true);
 
-      const { isConfirmed: actualizarDisp } = await Swal.fire({
+      const { isConfirmed: actualizarDisp } = sinPreguntas ? { isConfirmed: false } : await Swal.fire({
         title: "¿Actualizar disponibilidad?",
         text: "¿Deseas actualizar la disponibilidad de los productos ahora?",
         icon: "question",
@@ -3561,6 +3566,7 @@ export const PedidosC = () => {
 
       // Mensaje final del guardado (después de disponibilidad y cartera)
       const avisoFinal = async (extra = null) => {
+        if (sinPreguntas && !extra) return; // al cerrar no hace falta el aviso
         await Swal.fire(
           extra || {
             icon: fallidos > 0 ? "warning" : "success",
@@ -3651,7 +3657,7 @@ export const PedidosC = () => {
       }
 
       // ¿Enviar a cartera? Solo si hay algo para facturar (total a facturar > 0)
-      const { isConfirmed: enviarCartera } = await Swal.fire({
+      const { isConfirmed: enviarCartera } = sinPreguntas ? { isConfirmed: false } : await Swal.fire({
         title: "¿Enviar a cartera?",
         text: "¿Deseas enviar este pedido a cartera?",
         icon: "question",
@@ -4711,7 +4717,7 @@ export const PedidosC = () => {
     Swal.fire({
       title: "¿Cerrar Pedido?",
       text: editandoEncabezado
-        ? "Los cambios se guardarán y luego se cerrará el pedido."
+        ? "Los cambios se guardarán automáticamente y se cerrará el pedido."
         : "¿Deseas cerrar el Pedido actual?",
       icon: "question",
       showCancelButton: true,
@@ -4730,7 +4736,7 @@ export const PedidosC = () => {
         // Si se está editando, primero se guarda (igual que con GUARDAR).
         // Si no se pudo guardar, el pedido se queda abierto para no perder nada.
         if (editandoEncabezado && !pedidoSinEdicion) {
-          const guardado = await guardarEncabezadoPedido();
+          const guardado = await guardarEncabezadoPedido({ sinPreguntas: true });
           if (!guardado?.success) return;
         }
         // Limpiar storage
