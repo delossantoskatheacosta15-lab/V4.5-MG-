@@ -391,7 +391,8 @@ const Pedidos = () => {
     irAPrimeraPagina();
   };
   const agregarCondicion = () =>
-    setCondiciones((prev) => [...prev, { campo: "vendedor", valor: "" }]);
+    // Sin campo escogido: el usuario selecciona la columna que quiera
+    setCondiciones((prev) => [...prev, { campo: "", valor: "" }]);
   const quitarCondicion = (indice) => {
     setCondiciones((prev) => prev.filter((_, k) => k !== indice));
     irAPrimeraPagina();
@@ -685,6 +686,17 @@ const Pedidos = () => {
                         value={c.campo}
                         onChange={(e) => cambiarCondicion(k, { campo: e.target.value, valor: "" })}
                         sx={{ width: 170, flexShrink: 0 }}
+                        slotProps={{
+                          select: {
+                            displayEmpty: true,
+                            renderValue: (v) =>
+                              v ? (
+                                NOMBRES_FILTRO[v]
+                              ) : (
+                                <span style={{ color: "rgba(0,0,0,0.45)" }}>Seleccionar</span>
+                              ),
+                          },
+                        }}
                       >
                         {Object.entries(NOMBRES_FILTRO)
                           .filter(([campo]) => campo !== "todo")
@@ -699,10 +711,15 @@ const Pedidos = () => {
                         size="small"
                         fullWidth
                         options={opcionesCampo[c.campo] || []}
+                        disabled={!c.campo}
                         inputValue={c.valor || ""}
                         onInputChange={(_, valor) => cambiarCondicion(k, { valor })}
                         renderInput={(params) => (
-                          <TextField {...params} placeholder="Escoge o escribe" autoFocus={!c.valor} />
+                          <TextField
+                            {...params}
+                            placeholder={c.campo ? "Escoge o escribe" : "Escoge la columna"}
+                            autoFocus={Boolean(c.campo) && !c.valor}
+                          />
                         )}
                       />
                       <IconButton
