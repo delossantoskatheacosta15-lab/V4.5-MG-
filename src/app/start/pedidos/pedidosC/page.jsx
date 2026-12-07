@@ -4749,6 +4749,14 @@ export const PedidosC = () => {
         // Olvidar el pedido cerrado para que no aparezca al abrir otro
         setPedido([]);
         if (clienteP?.PEDIDO) borrarBorradorEdicion(clienteP.PEDIDO);
+        // Pedido creado desde una cotización (aunque se haya recargado la página)
+        const volverA = clienteP?.PEDIDO
+          ? sessionStorage.getItem(`volverA:${String(clienteP.PEDIDO).trim()}`)
+          : null;
+        if (clienteP?.PEDIDO) {
+          sessionStorage.removeItem(`volverA:${String(clienteP.PEDIDO).trim()}`);
+        }
+        const destino = from || volverA;
 
         const rutas = {
           pendientes: "/start/Depurar_Pendientes",
@@ -4764,14 +4772,14 @@ export const PedidosC = () => {
           buscarProd: "/start/buscarProd/?volver=1",
         };
 
-        if (from && rutas[from]) {
-          if (from === "pendientes") {
+        if (destino && rutas[destino]) {
+          if (destino === "pendientes") {
             const vendedor = clienteP?.VENDEDOR || "";
             const params = vendedor ? { vendedor } : {};
             const encoded = encodeParams(params);
-            router.push(`${rutas[from]}?data=${encoded}`);
+            router.push(`${rutas[destino]}?data=${encoded}`);
           } else {
-            router.push(rutas[from]);
+            router.push(rutas[destino]);
           }
         } else {
           router.push("../");

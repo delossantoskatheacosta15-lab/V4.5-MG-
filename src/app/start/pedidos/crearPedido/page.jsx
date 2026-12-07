@@ -284,6 +284,14 @@ const CrearPedido = () => {
       localStorage.removeItem("pedidoEnProgreso");
       sessionStorage.removeItem("pedidoBackup");
       const idPedido = String(nuevoPedidoId).trim();
+      const vieneDeCotizacion =
+        vieneDeCotizacionRef.current ||
+        sessionStorage.getItem("crearPedidoDesdeCotizacion") === "1";
+      sessionStorage.removeItem("crearPedidoDesdeCotizacion");
+      // El pedido recuerda que vino de una cotización: al cerrarlo vuelve allá
+      if (vieneDeCotizacion) {
+        sessionStorage.setItem(`volverA:${idPedido}`, "cotizaciones");
+      }
 
       // Si el pedido viene de una cotización ya trae productos: se guardan
       // de una vez en el pedido nuevo para que no se pierdan.
@@ -332,7 +340,7 @@ const CrearPedido = () => {
 
       router.push(
         `/start/pedidos/pedidosC?pedidoId=${encodeURIComponent(idPedido)}&nuevo=1${
-          vieneDeCotizacionRef.current ? "&from=cotizaciones" : ""
+          vieneDeCotizacion ? "&from=cotizaciones" : ""
         }`,
       );
       Swal.close();
@@ -519,6 +527,8 @@ const CrearPedido = () => {
     if (cotizacionParaPedido) {
       const datos = JSON.parse(cotizacionParaPedido);
       vieneDeCotizacionRef.current = true;
+      // También en sessionStorage por si la pantalla se vuelve a montar
+      sessionStorage.setItem("crearPedidoDesdeCotizacion", "1");
       setSelectedClient(datos.cliente || null);
       const articulos = datos.articulos || [];
       setSelectedArticles(articulos);
@@ -584,7 +594,11 @@ const CrearPedido = () => {
         localStorage.removeItem("cotizacionEnEdicion");
         localStorage.removeItem("pedidoEnProgreso");
         localStorage.removeItem("pedidoEnEdicion");
-        router.push("/start/pedidos");
+        const vieneDeCotizacion =
+          vieneDeCotizacionRef.current ||
+          sessionStorage.getItem("crearPedidoDesdeCotizacion") === "1";
+        sessionStorage.removeItem("crearPedidoDesdeCotizacion");
+        router.push(vieneDeCotizacion ? "/start/cotizaciones" : "/start/pedidos");
       }
     });
   };
