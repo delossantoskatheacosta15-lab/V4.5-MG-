@@ -656,18 +656,51 @@ const Pedidos = () => {
                   open={Boolean(filterAnchorEl)}
                   onClose={() => handleFilterClose()}
                   anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-                  slotProps={{ paper: { sx: { p: 2, pt: 4.5, width: 520, maxWidth: "95vw", position: "relative" } } }}
+                  slotProps={{
+                    paper: {
+                      sx: {
+                        width: 540,
+                        maxWidth: "95vw",
+                        mt: 0.75,
+                        borderRadius: 2,
+                        overflow: "hidden",
+                        boxShadow: "0 12px 32px rgba(0,0,0,0.18)",
+                      },
+                    },
+                  }}
                 >
-                  {/* X para cerrar el cuadro (los filtros se quedan puestos) */}
-                  <IconButton
-                    size="small"
-                    aria-label="Cerrar filtros"
-                    title="Cerrar"
-                    onClick={() => handleFilterClose()}
-                    sx={{ position: "absolute", top: 6, right: 6 }}
+                  {/* Cabecera con título y X para cerrar (los filtros se quedan puestos) */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1,
+                      px: 2,
+                      py: 1.25,
+                      bgcolor: "primary.main",
+                      color: "primary.contrastText",
+                    }}
                   >
-                    <GridCloseIcon fontSize="small" />
-                  </IconButton>
+                    <FilterAltIcon fontSize="small" />
+                    <Typography sx={{ fontWeight: 700, fontSize: 15, flex: 1 }}>
+                      Filtros
+                    </Typography>
+                    <IconButton
+                      size="small"
+                      aria-label="Cerrar filtros"
+                      title="Cerrar"
+                      onClick={() => handleFilterClose()}
+                      sx={{
+                        color: "inherit",
+                        bgcolor: "rgba(255,255,255,0.15)",
+                        transition: "background-color .15s, transform .15s",
+                        "&:hover": { bgcolor: "rgba(255,255,255,0.3)", transform: "rotate(90deg)" },
+                      }}
+                    >
+                      <GridCloseIcon fontSize="small" />
+                    </IconButton>
+                  </Box>
+                  <Box sx={{ p: 2 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
                     <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: "nowrap" }}>
                       Buscar el texto en:
@@ -752,15 +785,35 @@ const Pedidos = () => {
                       </IconButton>
                     </Box>
                   ))}
-                  <Box sx={{ display: "flex", justifyContent: "space-between", mt: 1 }}>
-                    <Button size="small" startIcon={<AddIcon />} onClick={agregarCondicion}>
+                  </Box>
+                  {/* Pie con las acciones */}
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      px: 2,
+                      py: 1.25,
+                      bgcolor: "grey.50",
+                      borderTop: "1px solid",
+                      borderColor: "divider",
+                    }}
+                  >
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      startIcon={<AddIcon />}
+                      onClick={agregarCondicion}
+                      sx={{ textTransform: "none", fontWeight: 600, borderRadius: 1.5 }}
+                    >
                       Agregar condición
                     </Button>
                     <Button
                       size="small"
-                      sx={{ color: "#D33" }}
+                      color="error"
                       disabled={condiciones.length === 0 && filtroCampo === "todo"}
                       onClick={quitarTodosLosFiltros}
+                      sx={{ textTransform: "none", fontWeight: 600 }}
                     >
                       Quitar todos
                     </Button>
